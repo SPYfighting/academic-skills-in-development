@@ -42,7 +42,7 @@ def render_chart(data, bbox, style):
     categories, series[{label, values, color?}], y_min, y_max, evidence.
     """
     x0, y0, w, h = [float(v) for v in bbox]
-    family = style.get("font_family", "Arial").split(",")[0].strip()
+    family = style.get("font_family", "Arial")
     text_color = style.get("text_color", "#111111")
     muted = style.get("muted", "#666666")
     grid = "#E3E7ED"
@@ -59,9 +59,17 @@ def render_chart(data, bbox, style):
         if not isinstance(s, dict):
             s = {"label": "series %d" % (i + 1), "values": s}
         vals = [_num(v) for v in (s.get("values") or [])]
+        raw_err = s.get("errors", s.get("yerr", s.get("error")))
+        if isinstance(raw_err, (int, float)):
+            errs = [float(raw_err)] * len(vals)
+        elif isinstance(raw_err, list):
+            errs = [_num(x) for x in raw_err]
+        else:
+            errs = [None] * len(vals)
         series.append({
             "label": str(s.get("label") or "series %d" % (i + 1)),
             "values": vals,
+            "errors": errs,
             "color": s.get("color") or palette[i % len(palette)],
         })
     if not series:
@@ -165,6 +173,28 @@ def render_chart(data, bbox, style):
                     continue
                 out.append('<circle cx="%.1f" cy="%.1f" r="4" fill="%s" fill-opacity="0.85" '
                            'stroke="#222222" stroke-width="0.6"/>' % (xs[i], sy(v), s["color"]))
+
+    # Error bars (symmetric). Missing or non-numeric errors are skipped.
+    for si, s in enumerate(series):
+        for i, v in enumerate(s["values"]):
+            if v is None or i >= n:
+                continue
+            e = s["errors"][i] if i < len(s["errors"]) else None
+            if e is None or e <= 0:
+                continue
+            if chart == "bar":
+                cx = px0 + pw * (i + 0.5) / n
+            elif chart == "grouped_bar":
+                slot = pw / n
+                gw = slot * 0.78
+                bw = gw / max(1, len(series))
+                cx = px0 + slot * (i + 0.5) - gw / 2 + bw * (si + 0.5)
+            else:
+                cx = px0 + pw * (i + 0.5) / n
+            y_hi, y_lo = sy(v + e), sy(v - e)
+            out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#222222" stroke-width="1.1"/>' % (cx, y_hi, cx, y_lo))
+            out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#222222" stroke-width="1.1"/>' % (cx - 4, y_hi, cx + 4, y_hi))
+            out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#222222" stroke-width="1.1"/>' % (cx - 4, y_lo, cx + 4, y_lo))
 
     # X tick labels
     for i, c in enumerate(cats[:n]):

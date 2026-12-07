@@ -52,7 +52,22 @@ def wrap_text(text, max_width, size):
                 cur = word
         if cur:
             lines.append(cur)
-    return lines or [""]
+    # Break overlong unspaced tokens (notably Chinese labels) by character.
+    fixed = []
+    for line in lines:
+        if text_width(line, size) <= max_width:
+            fixed.append(line)
+            continue
+        cur = ""
+        for ch in line:
+            if text_width(cur + ch, size) <= max_width or not cur:
+                cur += ch
+            else:
+                fixed.append(cur)
+                cur = ch
+        if cur:
+            fixed.append(cur)
+    return fixed or [""]
 
 
 def _mix(hex_color, white=0.86):
@@ -316,7 +331,7 @@ def _edge_style(rel, style):
 def render_svg(spec):
     style = spec["style"]
     canvas = spec["canvas"]
-    family = style["font_family"].split(",")[0].strip()
+    family = style["font_family"]
     panels, positions, bboxes = layout(spec)
     W, H = canvas["width"], canvas["height"]
     out = []

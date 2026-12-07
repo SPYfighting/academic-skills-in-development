@@ -120,6 +120,11 @@ def normalize_spec(raw, base_dir=None):
 
     style = dict(DEFAULT_STYLE)
     style.update(raw.get("style") or {})
+    labels = " ".join(str(e.get("label", "")) for e in _as_list(raw.get("entities")) if isinstance(e, dict))
+    if any(ord(ch) > 0x2E80 for ch in labels) and str(style.get("font_family", "")).startswith("Arial"):
+        import platform
+        style["font_family"] = ("Arial Unicode MS, PingFang SC, Arial, sans-serif" if platform.system() == "Darwin"
+                                else "Noto Sans CJK SC, Source Han Sans SC, DejaVu Sans, sans-serif")
     if not isinstance(style.get("palette"), list) or not style["palette"]:
         style["palette"] = OKABE_ITO
     spec["style"] = style
