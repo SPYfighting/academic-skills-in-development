@@ -131,7 +131,7 @@ Read `/app/output/result.json`:
 - `status: partial` — usable output with explicit limits. This is honest and acceptable; do not relabel it success.
 - `status: failed` — no valid figure. Explain the blocking input in `errors`.
 
-Confirm every `output_contract` field exists. If a required field is `null`, either fill it or explain it in `uncertainties`.
+Confirm every `output_contract` field exists. If the contract names exact artifact paths, copy the produced files to those paths and keep the canonical files as well. If a required field is `null`, either fill it or explain it in `uncertainties`.
 
 ## Source-preserving edit mode
 
@@ -177,6 +177,7 @@ See `references/diagram-grammar.md` for layout and labeling rules.
 | No `case.json` | Use `task.md` and the files present; record the missing contract in `uncertainties` |
 | No tabular data for a requested chart | Do not invent values; omit the chart or draw a clearly labeled schematic with no numeric axis, and mark partial |
 | Only a raster figure | Reconstruct from the text/table evidence if possible; label the reconstruction; do not OCR numbers as measurements |
+| Vector PDF source | Use the provided PDF render/convert tool to obtain an editable SVG, then edit that SVG; if conversion is unavailable, regenerate and mark the lost source preservation |
 | Editable source missing | Fall back to generation; record the lost source-preservation |
 | Font missing | Use the reported fallback font; inspect the PNG; record the substitution |
 | PDF/PNG export fails | Try the next renderer; if all fail, keep the SVG and mark partial with the exact error |
