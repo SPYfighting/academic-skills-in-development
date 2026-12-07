@@ -353,9 +353,20 @@ def main(argv=None):
     profile = discover(args.input, args.work)
     spec_path = Path(args.work) / "spec.json"
     if not spec_path.exists():
-        write_json(spec_path, _template(profile))
-        print("Created template spec at %s; fill it from the sources, then run: python run.py render --spec %s" % (spec_path, spec_path))
-        return 3
+        # Guarantee a usable draft instead of stopping with no artifacts.
+        from auto_spec import build as build_auto
+        draft = build_auto(profile)
+        if not draft.get("entities"):
+            svg_candidates = [f for f in profile.get("files", []) if f.get("suffix") == ".svg"]
+            if svg_candidates:
+                draft = {
+                    "case_id": profile.get("case_id"), "mode": "edit",
+                    "source_svg": svg_candidates[0]["abs"], "edit_operations": [],
+                    "uncertainties": ["No editable text/table draft was found; the source SVG is copied unchanged and must be edited after review."],
+                }
+        write_json(Path(args.work) / "spec.auto.json", draft)
+        write_json(spec_path, draft)
+        print("No spec.json found; generated a reviewable draft at %s. Rendering it now as a partial result." % (Path(args.work) / "spec.auto.json"))
     code, result, _ = render_case(spec_path, args.output, args.work, args.input, profile)
     print(json.dumps({"status": result.get("status"), "case_id": result.get("case_id"),
                       "outputs": result.get("outputs")}, ensure_ascii=False, indent=2))

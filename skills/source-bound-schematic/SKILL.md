@@ -117,6 +117,8 @@ python scripts/run.py render \
 
 The renderer lays out panels, draws semantic nodes and edges, builds charts from the supplied values, exports PDF/PNG with fallbacks, runs QA, and writes `result.json`.
 
+If the agent cannot finish a reviewed `spec.json` in time, `python scripts/run.py all --input /input --work /app/work --output /app/output` will generate a conservative draft from notes/tables and render it as `partial`. Review that draft and replace it when possible; do not present the draft as a fully verified result.
+
 ### 5. Inspect the preview
 
 Open `figure.png` and check:

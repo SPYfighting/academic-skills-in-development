@@ -141,7 +141,7 @@ def build(profile):
     for f in profile.get("files", []):
         suffix = f.get("suffix")
         preview = f.get("preview")
-        if suffix in (".md", ".txt") and isinstance(preview, str):
+        if suffix in (".md", ".txt", ".pdf") and isinstance(preview, str):
             e, r, ev = extract_from_text(preview, Path(f["path"]).name)
             # Keep IDs unique across files.
             offset = len(entities)
