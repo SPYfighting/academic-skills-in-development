@@ -1,0 +1,12 @@
+{
+  "case_id": "synthetic-demo-01",
+  "task_type": "editable_relationship_schematic",
+  "sources": ["notes.md", "expression.csv"],
+  "output_contract": {
+    "summary": "one-sentence result",
+    "editable_source": "path to SVG",
+    "preview": "path to PNG",
+    "evidence_count": "integer"
+  },
+  "constraints": {"canvas": [1200, 800], "formats": ["svg", "pdf", "png"], "dpi": 300}
+}

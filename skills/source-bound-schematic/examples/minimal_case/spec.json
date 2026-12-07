@@ -1,0 +1,219 @@
+{
+  "case_id": "synthetic-demo-01",
+  "title": "Synthetic LPS-induced inflammatory signalling",
+  "task_type": "editable_relationship_schematic",
+  "canvas": {
+    "width": 1200,
+    "height": 800
+  },
+  "panels": [
+    {
+      "id": "A",
+      "title": "Signalling mechanism"
+    },
+    {
+      "id": "B",
+      "title": "TNF expression"
+    }
+  ],
+  "entities": [
+    {
+      "id": "E1",
+      "label": "LPS",
+      "type": "stimulus",
+      "panel": "A",
+      "evidence": [
+        "EV1"
+      ]
+    },
+    {
+      "id": "E2",
+      "label": "TLR4",
+      "type": "receptor",
+      "panel": "A",
+      "evidence": [
+        "EV2"
+      ]
+    },
+    {
+      "id": "E3",
+      "label": "MyD88",
+      "type": "protein",
+      "panel": "A",
+      "evidence": [
+        "EV3"
+      ]
+    },
+    {
+      "id": "E4",
+      "label": "NF-κB",
+      "type": "protein",
+      "panel": "A",
+      "evidence": [
+        "EV4"
+      ]
+    },
+    {
+      "id": "E5",
+      "label": "IκB",
+      "type": "protein",
+      "panel": "A",
+      "evidence": [
+        "EV5"
+      ]
+    },
+    {
+      "id": "E6",
+      "label": "TNF",
+      "type": "gene",
+      "panel": "A",
+      "evidence": [
+        "EV6"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1",
+      "label": "Cytoplasm",
+      "members": [
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "panel": "A"
+    }
+  ],
+  "relations": [
+    {
+      "id": "R1",
+      "source": "E1",
+      "target": "E2",
+      "type": "activation",
+      "label": "activates",
+      "evidence": [
+        "EV2"
+      ]
+    },
+    {
+      "id": "R2",
+      "source": "E2",
+      "target": "E3",
+      "type": "activation",
+      "label": "recruits",
+      "evidence": [
+        "EV3"
+      ]
+    },
+    {
+      "id": "R3",
+      "source": "E3",
+      "target": "E4",
+      "type": "activation",
+      "label": "activates",
+      "evidence": [
+        "EV4"
+      ]
+    },
+    {
+      "id": "R4",
+      "source": "E5",
+      "target": "E4",
+      "type": "inhibition",
+      "label": "retains",
+      "evidence": [
+        "EV5"
+      ]
+    },
+    {
+      "id": "R5",
+      "source": "E4",
+      "target": "E6",
+      "type": "activation",
+      "label": "induces",
+      "evidence": [
+        "EV6"
+      ]
+    }
+  ],
+  "data": [
+    {
+      "id": "D1",
+      "panel": "B",
+      "chart": "bar",
+      "title": "TNF mRNA (fold change)",
+      "x_label": "Condition",
+      "y_label": "Fold change",
+      "categories": [
+        "WT",
+        "TLR4-/-",
+        "MyD88-/-"
+      ],
+      "series": [
+        {
+          "label": "LPS 0 h",
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "color": "#0072B2"
+        },
+        {
+          "label": "LPS 4 h",
+          "values": [
+            6.2,
+            1.4,
+            1.2
+          ],
+          "color": "#D55E00"
+        }
+      ],
+      "evidence": [
+        "EV6"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV1",
+      "source": "notes.md",
+      "locator": "sentence 1",
+      "quote": "LPS activates TLR4."
+    },
+    {
+      "id": "EV2",
+      "source": "notes.md",
+      "locator": "sentence 1",
+      "quote": "LPS activates TLR4."
+    },
+    {
+      "id": "EV3",
+      "source": "notes.md",
+      "locator": "sentence 2",
+      "quote": "TLR4 recruits MyD88."
+    },
+    {
+      "id": "EV4",
+      "source": "notes.md",
+      "locator": "sentence 3",
+      "quote": "MyD88 activates NF-kB."
+    },
+    {
+      "id": "EV5",
+      "source": "notes.md",
+      "locator": "sentence 4",
+      "quote": "IkB retains NF-kB in the cytoplasm."
+    },
+    {
+      "id": "EV6",
+      "source": "notes.md + expression.csv",
+      "locator": "sentence 5; rows 2-4",
+      "quote": "NF-kB induces TNF; TNF mRNA values at 0 h and 4 h."
+    }
+  ],
+  "uncertainties": [
+    "Synthetic example; values are illustrative and not experimental."
+  ]
+}

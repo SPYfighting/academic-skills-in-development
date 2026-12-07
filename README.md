@@ -15,6 +15,12 @@ skills/<skill-name>/                 可复用技能：SKILL.md、scripts、refe
 submissions/<period>/<challenge>/    每道题的提交记录：challenge id、attempt id、分数、所用 skill commit
 ```
 
+## 技能
+
+| Skill | 用途 | 状态 |
+|-|-|-|
+| [source-bound-schematic](skills/source-bound-schematic/) | 从材料抽取实体/关系/数据，生成或编辑可追溯的科研示意图（SVG/PDF/PNG），带证据表与导出检查 | 开发中，已通过本地合成案例 |
+
 ## 技能来源
 
 - 新写的比赛技能直接放在 `skills/`。

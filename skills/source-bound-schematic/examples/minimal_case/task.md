@@ -1,0 +1,1 @@
+Create an editable relationship schematic from the synthetic notes and expression table. Show the LPS → TLR4 → MyD88 → NF-kB → TNF chain and the inhibitory retention of NF-kB by IkB. Add a bar chart of the supplied TNF mRNA values. Every entity, arrow, and value must trace to a source record.

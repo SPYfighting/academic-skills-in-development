@@ -1,0 +1,21 @@
+{
+  "case_id": "CASE_ID",
+  "title": "",
+  "task_type": "editable_relationship_schematic",
+  "canvas": {"width": 1200, "height": 800, "background": "#FFFFFF"},
+  "style": {
+    "font_family": "Arial, Helvetica, sans-serif",
+    "font_size": 14,
+    "line_width": 1.6
+  },
+  "panels": [
+    {"id": "A", "title": ""}
+  ],
+  "entities": [],
+  "relations": [],
+  "groups": [],
+  "data": [],
+  "evidence": [],
+  "uncertainties": [],
+  "edit_operations": []
+}
