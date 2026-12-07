@@ -159,6 +159,29 @@ def build(profile):
                 for ent in e:
                     ent["evidence"] = [item["id"] if x == old else x for x in ent["evidence"]]
             entities.extend(e); relations.extend(r); evidence.extend(ev)
+    # Merge duplicate entity labels across files and remap relation endpoints.
+    global_by_label = {}
+    remap = {}
+    merged = []
+    for ent in entities:
+        key = ent["label"].strip().lower()
+        if key in global_by_label:
+            target = global_by_label[key]
+            for ev in ent.get("evidence", []):
+                if ev not in target["evidence"]:
+                    target["evidence"].append(ev)
+            remap[ent["id"]] = target["id"]
+        else:
+            new_id = "E%d" % (len(merged) + 1)
+            remap[ent["id"]] = new_id
+            ent["id"] = new_id
+            merged.append(ent)
+            global_by_label[key] = ent
+    for rel in relations:
+        rel["source"] = remap.get(rel["source"], rel["source"])
+        rel["target"] = remap.get(rel["target"], rel["target"])
+    entities = [e for e in merged]
+
     data, data_ev = None, None
     for f in profile.get("files", []):
         if f.get("suffix") == ".csv":

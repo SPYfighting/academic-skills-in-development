@@ -5,13 +5,13 @@
 - 题目页：https://play.bohrium.com/challenge/challenge-98e5a474/overview
 - 提交路线：Harbor（`playground submit`）
 - 技能：`skills/source-bound-schematic/`（开发中）
-- 状态：进行中
+- 状态：已提交，评分中
 
 ## 提交记录
 
 | 时间 | attempt id | 分数 | 结果 | 说明 |
 |-|-|-|-|-|
-| — | — | — | — | 尚未提交 |
+| 2026-12-07T12:18:54Z | 149972 | pending | submitted / evaluating | 第 1 次；skill commit `c0fd58b`；bundle `e8bba54b…` |
 
 ## 备注
 
