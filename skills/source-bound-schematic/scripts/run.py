@@ -265,6 +265,19 @@ def render_case(spec_path, output_dir, work_dir, input_dir=None, profile=None):
     contract = (profile or {}).get("output_contract") if profile else None
     if contract is None and (work_dir / "case_profile.json").exists():
         contract = load_json(work_dir / "case_profile.json").get("output_contract")
+    result["artifacts"] = [
+        {"path": outputs["editable_source"], "type": "figure", "format": "svg"},
+        {"path": outputs.get("pdf"), "type": "figure", "format": "pdf"},
+        {"path": outputs.get("preview_png"), "type": "figure", "format": "png"},
+        {"path": outputs["evidence"], "type": "data", "format": "json"},
+        {"path": outputs["qa"], "type": "data", "format": "json"},
+    ]
+    result["result"] = {
+        "summary": _lookup(result, "summary"),
+        "status": result["status"],
+        "counts": result["counts"],
+        "outputs": outputs,
+    }
     missing_contract = _apply_contract(result, contract, outputs) if contract else []
     if missing_contract:
         result["uncertainties"].append("output_contract fields not filled: " + ", ".join(missing_contract))
@@ -289,8 +302,25 @@ def main(argv=None):
     a.add_argument("--input", default="/input")
     a.add_argument("--output", default="/app/output")
     a.add_argument("--work", default="/app/work")
+    au = sub.add_parser("autospec")
+    au.add_argument("--input", default="/input")
+    au.add_argument("--work", default="/app/work")
+    au.add_argument("--write-spec", action="store_true", help="write spec.json directly instead of spec.auto.json")
     sub.add_parser("doctor")
     args = ap.parse_args(argv)
+
+    if args.cmd == "autospec":
+        from auto_spec import build as build_auto
+        profile = discover(args.input, args.work)
+        spec = build_auto(profile)
+        target = Path(args.work) / ("spec.json" if args.write_spec else "spec.auto.json")
+        write_json(target, spec)
+        print(json.dumps({"path": str(target), "entities": len(spec["entities"]),
+                          "relations": len(spec["relations"]), "data": len(spec["data"]),
+                          "evidence": len(spec["evidence"]),
+                          "next": "Review every entity/relation/value, then copy or rename to spec.json and render."},
+                         ensure_ascii=False, indent=2))
+        return 0
 
     if args.cmd == "doctor":
         import platform

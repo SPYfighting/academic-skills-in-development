@@ -63,7 +63,15 @@ If the source labels conflict with the task's domain label, trust the source.
 
 ### 3. Write `/app/work/spec.json`
 
-Use `templates/spec.template.json` and `references/spec-format.md`. Minimum viable spec:
+If the case is mainly notes plus a table, create a draft first:
+
+```bash
+python scripts/run.py autospec --input /input --work /app/work
+```
+
+Review `/app/work/spec.auto.json` against the sources, fix wrong entities/arrows, then copy it to `spec.json`. The draft only recognizes explicit verbs such as activates, inhibits, binds, transports, and phosphorylates; it does not replace reading the source.
+
+Use `templates/spec.template.json` and `references/spec-format.md` for a manual spec. Minimum viable spec:
 
 ```json
 {
