@@ -5,6 +5,7 @@
 | 2026-12-08 07:12 | 150516 | 53 | scored / partial | 首次 Harbor 提交；bundle SHA-256 `373adcfaa53bb2cc7a1de047701a4a73c8c40d0f97ccf36e53b89c60776ca38e`；配额 1/5；Skill commit `f42406dba6a424f999b545af545cc046d3649403` |
 | 2026-12-08 09:50 | 150662 | 58.33 | scored / partial | 第二版 Harbor 提交；bundle SHA-256 `137dba89c4394019077c76e01d77e53718f0dbf79c2305ddec36e53f8ba086f9`；配额 2/5；Skill commit `97e9cda` |
 | 2026-12-08 13:27 | 150916 | 58.33 | scored / partial | 第三版 Harbor 提交；bundle SHA-256 `65f0076c8efdfdffd5081867548112868051ffd2e84296f2958ae1dee5f3758e`；配额 3/5；Skill commit `c38914d`；tag `faithful-rewrite-v1.2.0` |
+| 2026-12-08 14:51 | 151064 | 待评分 | submitted / evaluating | 第四版 Harbor 提交；bundle SHA-256 `fb802956d02b9949e388184fd0612fecd1b2de888c926d7ece1ef625c664e132`；配额 4/5；Skill commit `8c60103`；tag `faithful-rewrite-v1.3.0` |
 
 ## 第四版改动
 
