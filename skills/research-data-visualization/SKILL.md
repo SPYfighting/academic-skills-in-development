@@ -1,0 +1,88 @@
+---
+name: research-data-visualization
+description: "Turn discovered CSV/TSV/Excel/JSON/SQLite research data into auditable statistical figures with deterministic chart selection, explicit cleaning, units/error/n labels, editable SVG, vector PDF, 300 dpi PNG, recomputed QA, and output-contract-aware result.json. Use for research plotting tasks where every mark must trace to source data; not for decorative illustration, image beautification, or inventing missing scientific facts."
+---
+
+# Research data visualization
+
+把一张科研图做成可复跑的证据链：发现真实 schema → 记录清洗 → 按数据类型与分析目的选图 → 计算并标注 → 导出可编辑 SVG/PDF/PNG → 回算 QA → 写完整 `result.json`。
+
+## 运行契约
+
+评测环境会把本 Skill 安装到 `/skills/weekly-skill`。原始输入是 `/input/case.json` 与 `/input/task.md`，材料文件也在 `/input` 下。工作目录用 `/app/work`，最终产物用 `/app/output`。
+
+```bash
+python /skills/weekly-skill/scripts/run.py discover --input /input --work /app/work
+python /skills/weekly-skill/scripts/run.py all --input /input --work /app/work --output /app/output
+```
+
+`all` 会优先读取 `/app/work/plan.json`；没有 plan 时自动生成保守 plan。Agent 应先读 `task.md` 和 `case_profile.json`。只有当自动选型不能表达任务语义时，才写 `plan.json`，然后重跑 `all`。不要手工修改生成图或结果 JSON；修正 plan 后重跑。
+
+## 工作流
+
+1. **发现**：运行 `discover`，确认 `case_id`、`output_contract`、真实文件、表名、列名、类型、缺失与样本。不得根据题目标题猜字段。
+2. **读题**：以 `task.md` 为最高任务依据，回读 `case.json` 的约束。记录单位、比较关系、时间顺序、显著性要求和导出规格。
+3. **计划**：默认使用自动计划。需要精确控制时写 `plan.json`，字段见 `references/plan-schema.md`。每个 chart 只引用 discovered schema 中存在的列。
+4. **执行**：运行 `all`。Runner 会先保存 partial `result.json`，再逐图生成；单图失败不会抹掉已完成的图。
+5. **验收**：读取 `/app/output/qa.json` 与 `result.json`。required check 失败时，修正 plan 或数据路径后重跑；不得把失败写成成功。
+6. **交付**：确认 `result.json` 含 `case_id` 和 `output_contract` 全部字段，图表、图注、代码、来源、清洗记录和 QA 均存在。
+
+## 自动选型规则
+
+- 连续变量关系 → 散点；有序时间 → 折线；分组摘要 → 零基线柱图；分布 → 箱线/直方图；多变量相关 → 热图；纯分类 → 计数柱图。
+- 饼图一律拒绝并改为柱图；无序分类不画折线；柱图基线为零；对数轴仅在数据全为正且任务明确要求时使用。
+- 颜色使用 Okabe-Ito 色盲友好 palette，并用 hatch、marker 或 linestyle 做冗余编码。
+- 默认字体不小于 7 pt；SVG 保留 live text；PDF 使用 Type 42 字体；PNG 默认 300 dpi。
+- 柱图默认均值 ± SD，并标 n；plan 可明确改为 SEM、95% CI 或 none。不要自行把 SD 写成 SEM/CI。
+- 显著性只在 plan 明确给出检验时计算；默认不添加 p 值或星号。
+
+## 输入支持
+
+- CSV/TSV/TXT：自动尝试 UTF-8、GB18030、UTF-16 与常见分隔符。
+- JSON/JSONL：数组、`data`/`records`/`rows`/`items` 容器。
+- Excel：读取所有 sheet；需要平台提供 `openpyxl` 或相应引擎。
+- SQLite：只读枚举表并查询，记录实际 SQL；不修改源数据库。
+- 单表最多读取 200,000 行；超限会记录 truncated，不静默当作全量。
+
+## 输出
+
+| 文件 | 内容 |
+|-|-|
+| `result.json` | `case_id`、status、summary、charts、statistics、sources、changes、QA、uncertainties，以及 `output_contract` 全部字段 |
+| `figure.svg` / `figure.pdf` / `figure.png` | 第一张图的可编辑源、矢量导出与 300 dpi 预览 |
+| `figures/*` | 后续图表，同名 SVG/PDF/PNG |
+| `captions.md` | 每图独立图注，含 n、误差定义、统计与限制 |
+| `analysis.json` | plan、来源、清洗、统计、选图理由与不确定性 |
+| `changes.json` | 每次过滤、类型转换、缺失行剔除、宽表转长表等真实记录 |
+| `qa.json` | 数据回算、源文件哈希、SVG 活文本、PDF 字体、PNG DPI 与契约检查 |
+| `code/` | 本次实际运行的 Python 源码 |
+| `environment.json` / `run.log` | 实际版本、平台、命令式日志与错误 |
+
+## 不可违反
+
+1. 不发明数据、单位、样本量、显著性、软件状态或分数。
+2. 不静默插补；缺失行剔除、重复行处理、异常值处理都写入 `changes.json`。
+3. 每个图都能回到源文件、表/字段、哈希与实际绘图数据。
+4. 部分结果必须标记 `partial` 并说明限制；不能把 render pending 或失败写成可见/成功。
+5. 不提交预制正式案例答案；本 Skill 必须在评测案例上实际运行。
+6. 资源限制：最多 50 个 UTF-8 文本文件、单文件 500KB、总计 2MB、无符号链接。
+
+## 失败处理
+
+| 情况 | 动作 |
+|-|-|
+| 没有可读表 | 写 partial `result.json`，列出文件与加载错误；不造图 |
+| 列不存在 | 修正 plan；Runner 记录错误并继续其他图 |
+| 全部缺失/无有效行 | 不画空图；记录 excluded rows 与原因 |
+| 类别过多 | 显示前 30 类并记录 truncation；建议分面或重新分组 |
+| 中文字体缺失 | 记录字体回退与 glyph 风险；检查 PDF/PNG |
+| PDF/PNG 导出失败 | 保留已成功格式，写 partial 与真实错误 |
+| `output_contract` 字段无法填充 | 字段置 null，写入 uncertainties，status=partial |
+| SQLite 查询失败 | 记录表名与错误；不修改数据库 |
+
+## 示例与扩展
+
+- 最小示例：`examples/minimal_case/`，明确是合成示例，不是正式测试答案。
+- Plan 字段：`references/plan-schema.md`。
+- 选型与编码理由：`references/chart-selection.md`。
+- 验收清单：`references/qa-checklist.md`。

@@ -1,6 +1,14 @@
 # 版本与比赛记录
 
-本仓库记录 Bohrium Playground 挑战 `challenge-98e5a474`（Creating and Editing Scientific Diagrams）的五轮提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
+本仓库记录 Bohrium Playground 比赛技能的版本、提交与复盘。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
+
+## research-data-visualization v1 — 2026-12-08
+
+- Challenge：`challenge-9562cc8d` / `ARMI:2611.000056v1`
+- Attempt：pending first submission
+- 变更：新增确定性 Runner；支持 CSV/TSV/JSON/JSONL/Excel/SQLite、长表/宽表、自动选型、显式清洗、统计与显著性、SVG/PDF/PNG、数据回算 QA、`output_contract` 填充
+- 本地验证：中文合成长表 21/21、Iris CSV 20/20、Wine SQLite 21/21、宽表时间序列 13/13
+- 结果：等待 Harbor；不把本地 QA 当作隐藏分数
 
 ## v5 — 2026-12-08
 

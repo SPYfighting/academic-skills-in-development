@@ -139,3 +139,12 @@ skills/source-bound-schematic/
 docs/                        评审说明、架构图、示例图
 CHANGELOG.md                 版本、attempt、分数与复盘
 ```
+
+
+## Research data visualization
+
+评审说明：[research-data-visualization.md](research-data-visualization.md)。
+
+`skills/research-data-visualization/` is the deterministic baseline for `challenge-9562cc8d`. It discovers the actual tabular schema, records cleaning, selects charts from data type and task keywords, computes statistics, exports editable SVG/PDF/300-dpi PNG, recomputes QA from source, and fills the case output contract.
+
+Local validation used UCI Iris CSV, UCI Wine SQLite, a Chinese long-table case with missing/duplicate records, and a wide time-series case. Hidden Harbor results are recorded only after scoring.
