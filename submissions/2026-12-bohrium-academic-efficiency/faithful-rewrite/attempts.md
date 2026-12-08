@@ -3,7 +3,7 @@
 | 时间（UTC） | attempt id | 分数 | 状态 | 说明 |
 |-|-|-|-|-|
 | 2026-12-08 07:12 | 150516 | 53 | scored / partial | 首次 Harbor 提交；bundle SHA-256 `373adcfaa53bb2cc7a1de047701a4a73c8c40d0f97ccf36e53b89c60776ca38e`；配额 1/5；Skill commit `f42406dba6a424f999b545af545cc046d3649403` |
-| 2026-12-08 09:50 | 150662 | 待评分 | submitted / evaluating | 第二版 Harbor 提交；bundle SHA-256 `137dba89c4394019077c76e01d77e53718f0dbf79c2305ddec36e53f8ba086f9`；配额 2/5；Skill commit `97e9cda` |
+| 2026-12-08 09:50 | 150662 | 58.33 | scored / partial | 第二版 Harbor 提交；bundle SHA-256 `137dba89c4394019077c76e01d77e53718f0dbf79c2305ddec36e53f8ba086f9`；配额 2/5；Skill commit `97e9cda` |
 
 ## 第二版改动
 
@@ -20,3 +20,9 @@
 - GitHub 公共 API 未登录访问：HTTP 200。
 - 本地回归：9 目标合成案例、34 条保真记录、0 自动检查错误；4 类失败路径通过。
 - 官方 P01 Word 未包含在公开下载中，已在 `P01_RUN_RECORD.md` 如实记录。
+
+## 结果对比
+
+- 第一次：53.00/100。
+- 第二次：58.33/100，提高 5.33 分。
+- 两次均为 Harbor 完整评分、0 执行错误、partial；评分日志不向选手开放，无法获得 R/V/S 分项。

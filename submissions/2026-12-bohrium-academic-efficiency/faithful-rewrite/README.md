@@ -7,7 +7,8 @@
 - Current skill version: 1.1.0
 - Skill commit: `97e9cda`
 - First attempt: `150516`, score 53/100, partial
-- Second attempt: `150662`, submitted / evaluating; score pending
+- Second attempt: `150662`, score 58.33/100, partial
+- Score change: +5.33
 - Quota: 2 of 5 used
 - Second bundle SHA-256: `137dba89c4394019077c76e01d77e53718f0dbf79c2305ddec36e53f8ba086f9`
 - Second-version focus: fixed Harbor paths, broader target labels, fidelity summaries, output aliases and concise examples
