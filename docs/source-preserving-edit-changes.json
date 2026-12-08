@@ -1,0 +1,22 @@
+{
+  "mode": "edit",
+  "operations": [
+    {
+      "index": 0,
+      "op": "replace_text",
+      "id": "text-17",
+      "ok": true,
+      "old": "TNF",
+      "new": "TNF-alpha"
+    },
+    {
+      "index": 1,
+      "op": "reverse_arrow",
+      "id": "path-6",
+      "ok": true,
+      "target_id": "path-6",
+      "old": "url(#arrow-blue)",
+      "new": "url(#arrow-blue)"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="LPS-induced inflammatory signalling">
+<defs>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0072B2" id="path-1" /></marker>
+<marker id="arrow-pink" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#CC79A7" id="path-2" /></marker>
+<marker id="arrow-cyan" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#56B4E9" id="path-3" /></marker>
+<marker id="arrow-orange" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E69F00" id="path-4" /></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7F7F7F" id="path-5" /></marker>
+</defs>
+<rect id="background" x="0" y="0" width="1200" height="800" fill="#FFFFFF" />
+<text x="600.0" y="40.3" font-family="Arial" font-size="18.0" fill="#111111" text-anchor="middle" font-weight="bold" id="text-1">
+<tspan x="600.0" dy="0.0">LPS-induced inflammatory signalling</tspan>
+</text>
+<g id="layer-panels">
+<g id="panel-A" data-panel-id="A">
+<rect x="36.0" y="64.0" width="778.1" height="618.0" rx="10" fill="#FFFFFF" stroke="#D9DEE7" stroke-width="1" />
+<text x="54.0" y="91.0" font-family="Arial" font-size="20.0" fill="#333333" text-anchor="middle" font-weight="bold" id="text-2">
+<tspan x="54.0" dy="0.0">A</tspan>
+</text>
+<text x="74.0" y="84.0" font-family="Arial" font-size="12" fill="#666666" id="text-3">Signalling mechanism</text>
+</g>
+<g id="panel-B" data-panel-id="B">
+<rect x="838.1" y="64.0" width="325.9" height="618.0" rx="10" fill="#FFFFFF" stroke="#D9DEE7" stroke-width="1" />
+<text x="856.1" y="91.0" font-family="Arial" font-size="20.0" fill="#333333" text-anchor="middle" font-weight="bold" id="text-4">
+<tspan x="856.1" dy="0.0">B</tspan>
+</text>
+<text x="876.1" y="84.0" font-family="Arial" font-size="12" fill="#666666" id="text-5">TNF expression</text>
+</g>
+</g>
+<g id="layer-groups">
+<g id="group-G1" data-group-id="G1">
+<rect x="205.0" y="300.0" width="440.0" height="162.0" rx="14" fill="none" stroke="#9AA4B2" stroke-width="1.2" stroke-dasharray="6 4" />
+<text x="213.0" y="314.0" font-family="Arial" font-size="11" fill="#5B6573" id="text-6">Cytoplasm</text>
+</g>
+</g>
+<g id="layer-edges">
+<g id="relation-R1" data-relation-id="R1" data-evidence="EV2">
+<path d="M 159.0 341.0 Q 191.0 357.0 223.0 341.0" fill="none" stroke="#0072B2" stroke-width="2.00" stroke-dasharray="none" id="path-6" marker-start="url(#arrow-blue)" />
+</g>
+<rect x="164.4" y="351.0" width="53.2" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.94" />
+<text x="191.0" y="362.0" font-family="Arial" font-size="10.5" fill="#666666" text-anchor="middle" id="text-7">activates</text>
+<g id="relation-R2" data-relation-id="R2" data-evidence="EV3">
+<path d="M 315.0 341.0 Q 347.0 357.0 379.0 341.0" fill="none" stroke="#0072B2" stroke-width="2.00" stroke-dasharray="none" marker-end="url(#arrow-blue)" id="path-7" />
+</g>
+<rect x="323.0" y="351.0" width="48.0" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.94" />
+<text x="347.0" y="362.0" font-family="Arial" font-size="10.5" fill="#666666" text-anchor="middle" id="text-8">recruits</text>
+<g id="relation-R3" data-relation-id="R3" data-evidence="EV4">
+<path d="M 471.0 341.0 Q 503.0 357.0 535.0 341.0" fill="none" stroke="#0072B2" stroke-width="2.00" stroke-dasharray="none" marker-end="url(#arrow-blue)" id="path-8" />
+</g>
+<rect x="476.4" y="351.0" width="53.2" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.94" />
+<text x="503.0" y="362.0" font-family="Arial" font-size="10.5" fill="#666666" text-anchor="middle" id="text-9">activates</text>
+<g id="relation-R4" data-relation-id="R4" data-evidence="EV5">
+<path d="M 469.9 398.0 Q 503.2 392.2 527.3 368.6" fill="none" stroke="#D55E00" stroke-width="2.20" stroke-dasharray="none" id="path-9" />
+<line x1="531.0" y1="375.7" x2="523.6" y2="361.4" stroke="#D55E00" stroke-width="3.40" id="line-1" />
+</g>
+<rect x="485.4" y="388.3" width="42.8" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.94" />
+<text x="506.8" y="399.3" font-family="Arial" font-size="10.5" fill="#666666" text-anchor="middle" id="text-10">retains</text>
+<g id="relation-R5" data-relation-id="R5" data-evidence="EV6">
+<path d="M 627.0 341.0 Q 659.0 357.0 691.0 341.0" fill="none" stroke="#0072B2" stroke-width="2.00" stroke-dasharray="none" marker-end="url(#arrow-blue)" id="path-10" />
+</g>
+<rect x="637.7" y="351.0" width="42.8" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.94" />
+<text x="659.0" y="362.0" font-family="Arial" font-size="10.5" fill="#666666" text-anchor="middle" id="text-11">induces</text>
+</g>
+<g id="layer-nodes">
+<g id="entity-E1" data-entity-id="E1" data-entity-type="stimulus" data-evidence="EV1">
+<polygon points="78.1,318.0 148.0,318.0 159.0,341.0 148.0,364.0 78.1,364.0 67.0,341.0" fill="#E5F0F7" stroke="#0072B2" stroke-width="2.20" id="polygon-1" />
+<text x="113.0" y="345.9" font-family="Arial" font-size="14.0" fill="#111111" text-anchor="middle" font-weight="normal" id="text-12">
+<tspan x="113.0" dy="0.0">LPS</tspan>
+</text>
+</g>
+<g id="entity-E2" data-entity-id="E2" data-entity-type="receptor" data-evidence="EV2">
+<rect x="223.0" y="318.0" width="92.0" height="46.0" rx="10.0" fill="#F7F9FC" stroke="#D55E00" stroke-width="2.20" /><line x1="228.0" y1="330.9" x2="228.0" y2="351.1" stroke="#D55E00" stroke-width="1.6" id="line-2" /><line x1="232.0" y1="330.9" x2="232.0" y2="351.1" stroke="#D55E00" stroke-width="1.6" id="line-3" />
+<text x="269.0" y="345.9" font-family="Arial" font-size="14.0" fill="#111111" text-anchor="middle" font-weight="normal" id="text-13">
+<tspan x="269.0" dy="0.0">TLR4</tspan>
+</text>
+</g>
+<g id="entity-E3" data-entity-id="E3" data-entity-type="protein" data-evidence="EV3">
+<rect x="379.0" y="318.0" width="92.0" height="46.0" rx="12.0" fill="#F7F9FC" stroke="#009E73" stroke-width="2.20" />
+<text x="425.0" y="345.9" font-family="Arial" font-size="14.0" fill="#111111" text-anchor="middle" font-weight="normal" id="text-14">
+<tspan x="425.0" dy="0.0">MyD88</tspan>
+</text>
+</g>
+<g id="entity-E4" data-entity-id="E4" data-entity-type="protein" data-evidence="EV4">
+<rect x="535.0" y="318.0" width="92.0" height="46.0" rx="12.0" fill="#F7F9FC" stroke="#009E73" stroke-width="2.20" />
+<text x="581.0" y="345.9" font-family="Arial" font-size="14.0" fill="#111111" text-anchor="middle" font-weight="normal" id="text-15">
+<tspan x="581.0" dy="0.0">NF-κB</tspan>
+</text>
+</g>
+<g id="entity-E5" data-entity-id="E5" data-entity-type="protein" data-evidence="EV5">
+<rect x="379.0" y="398.0" width="92.0" height="46.0" rx="12.0" fill="#F7F9FC" stroke="#009E73" stroke-width="2.20" />
+<text x="425.0" y="425.9" font-family="Arial" font-size="14.0" fill="#111111" text-anchor="middle" font-weight="normal" id="text-16">
+<tspan x="425.0" dy="0.0">IκB</tspan>
+</text>
+</g>
+<g id="entity-E6" data-entity-id="E6" data-entity-type="gene" data-evidence="EV6">
+<rect x="691.0" y="318.0" width="92.0" height="46.0" fill="#F7F9FC" stroke="#CC79A7" stroke-width="2.20" />
+<text x="737.0" y="345.9" font-family="Arial" font-size="14.0" fill="#111111" text-anchor="middle" font-weight="normal" id="text-17">
+<tspan x="737.0" dy="0">TNF-alpha</tspan>
+</text>
+</g>
+</g>
+<g id="layer-data">
+<g class="data-panel" data-data-id="D1" id="g-1">
+<text x="1001.0" y="116.0" font-family="Arial" font-size="13" fill="#111111" text-anchor="middle" font-weight="bold" id="text-18">TNF mRNA (fold change)</text>
+<line x1="920.1" y1="622.0" x2="1122.0" y2="622.0" stroke="#E3E7ED" stroke-width="0.8" id="line-4" />
+<text x="912.1" y="625.5" font-family="Arial" font-size="10" fill="#666666" text-anchor="end" font-weight="normal" id="text-19">0</text>
+<line x1="920.1" y1="501.0" x2="1122.0" y2="501.0" stroke="#E3E7ED" stroke-width="0.8" id="line-5" />
+<text x="912.1" y="504.5" font-family="Arial" font-size="10" fill="#666666" text-anchor="end" font-weight="normal" id="text-20">2</text>
+<line x1="920.1" y1="380.0" x2="1122.0" y2="380.0" stroke="#E3E7ED" stroke-width="0.8" id="line-6" />
+<text x="912.1" y="383.5" font-family="Arial" font-size="10" fill="#666666" text-anchor="end" font-weight="normal" id="text-21">4</text>
+<line x1="920.1" y1="259.0" x2="1122.0" y2="259.0" stroke="#E3E7ED" stroke-width="0.8" id="line-7" />
+<text x="912.1" y="262.5" font-family="Arial" font-size="10" fill="#666666" text-anchor="end" font-weight="normal" id="text-22">6</text>
+<line x1="920.1" y1="138.0" x2="1122.0" y2="138.0" stroke="#E3E7ED" stroke-width="0.8" id="line-8" />
+<text x="912.1" y="141.5" font-family="Arial" font-size="10" fill="#666666" text-anchor="end" font-weight="normal" id="text-23">8</text>
+<line x1="920.1" y1="138.0" x2="920.1" y2="622.0" stroke="#333333" stroke-width="1.1" id="line-9" />
+<line x1="920.1" y1="622.0" x2="1122.0" y2="622.0" stroke="#333333" stroke-width="1.1" id="line-10" />
+<text transform="translate(872.1 380.0) rotate(-90)" font-family="Arial" font-size="11" fill="#111111" text-anchor="middle" id="text-24">Fold change</text>
+<text x="1001.0" y="666.0" font-family="Arial" font-size="11" fill="#111111" text-anchor="middle" font-weight="normal" id="text-25">Condition</text>
+<rect x="929.1" y="561.5" width="23.1" height="60.5" fill="#0072B2" stroke="#222222" stroke-width="0.6" />
+<rect x="996.4" y="561.5" width="23.1" height="60.5" fill="#0072B2" stroke="#222222" stroke-width="0.6" />
+<rect x="1063.7" y="561.5" width="23.1" height="60.5" fill="#0072B2" stroke="#222222" stroke-width="0.6" />
+<rect x="955.3" y="246.9" width="23.1" height="375.1" fill="#D55E00" stroke="#222222" stroke-width="0.6" />
+<rect x="1022.6" y="537.3" width="23.1" height="84.7" fill="#D55E00" stroke="#222222" stroke-width="0.6" />
+<rect x="1089.9" y="549.4" width="23.1" height="72.6" fill="#D55E00" stroke="#222222" stroke-width="0.6" />
+<text x="953.7" y="638.0" font-family="Arial" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal" id="text-26">WT</text>
+<line x1="953.7" y1="622.0" x2="953.7" y2="626.0" stroke="#333333" stroke-width="1" id="line-11" />
+<text x="1021.0" y="638.0" font-family="Arial" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal" id="text-27">TLR4-/-</text>
+<line x1="1021.0" y1="622.0" x2="1021.0" y2="626.0" stroke="#333333" stroke-width="1" id="line-12" />
+<text x="1088.3" y="638.0" font-family="Arial" font-size="10" fill="#111111" text-anchor="middle" font-weight="normal" id="text-28">MyD88-/-</text>
+<line x1="1088.3" y1="622.0" x2="1088.3" y2="626.0" stroke="#333333" stroke-width="1" id="line-13" />
+<line x1="920.1" y1="130.0" x2="936.1" y2="130.0" stroke="#0072B2" stroke-width="3" id="line-14" />
+<text x="941.1" y="133.5" font-family="Arial" font-size="10" fill="#111111" text-anchor="start" font-weight="normal" id="text-29">LPS 0 h</text>
+<line x1="991.5" y1="130.0" x2="1007.5" y2="130.0" stroke="#D55E00" stroke-width="3" id="line-15" />
+<text x="1012.5" y="133.5" font-family="Arial" font-size="10" fill="#111111" text-anchor="start" font-weight="normal" id="text-30">LPS 4 h</text>
+</g>
+</g>
+<g id="layer-legend">
+<rect x="40.0" y="691.0" width="12" height="12" fill="#CC79A7" stroke="#333333" stroke-width="0.6" />
+<text x="64.0" y="700.0" font-family="Arial" font-size="10.5" fill="#111111" id="text-31">gene</text>
+<rect x="600.0" y="691.0" width="12" height="12" fill="#009E73" stroke="#333333" stroke-width="0.6" />
+<text x="624.0" y="700.0" font-family="Arial" font-size="10.5" fill="#111111" id="text-32">protein</text>
+<rect x="40.0" y="713.0" width="12" height="12" fill="#D55E00" stroke="#333333" stroke-width="0.6" />
+<text x="64.0" y="722.0" font-family="Arial" font-size="10.5" fill="#111111" id="text-33">receptor</text>
+<rect x="600.0" y="713.0" width="12" height="12" fill="#0072B2" stroke="#333333" stroke-width="0.6" />
+<text x="624.0" y="722.0" font-family="Arial" font-size="10.5" fill="#111111" id="text-34">stimulus</text>
+<line x1="40.0" y1="741.0" x2="58.0" y2="741.0" stroke="#0072B2" stroke-width="2" id="line-16" />
+<text x="64.0" y="744.0" font-family="Arial" font-size="10.5" fill="#111111" id="text-35">activation</text>
+<line x1="600.0" y1="741.0" x2="618.0" y2="741.0" stroke="#D55E00" stroke-width="2" id="line-17" />
+<line x1="618.0" y1="736.0" x2="618.0" y2="746.0" stroke="#D55E00" stroke-width="2" id="line-18" />
+<text x="624.0" y="744.0" font-family="Arial" font-size="10.5" fill="#111111" id="text-36">inhibition</text>
+</g>
+<text x="40" y="792" font-family="Arial" font-size="9" fill="#7A8494" id="text-37">Source: see evidence.json; generated from the supplied materials; no values were added.</text>
+</svg>
