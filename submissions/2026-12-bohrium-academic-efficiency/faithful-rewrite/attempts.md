@@ -4,6 +4,14 @@
 |-|-|-|-|-|
 | 2026-12-08 07:12 | 150516 | 53 | scored / partial | 首次 Harbor 提交；bundle SHA-256 `373adcfaa53bb2cc7a1de047701a4a73c8c40d0f97ccf36e53b89c60776ca38e`；配额 1/5；Skill commit `f42406dba6a424f999b545af545cc046d3649403` |
 | 2026-12-08 09:50 | 150662 | 58.33 | scored / partial | 第二版 Harbor 提交；bundle SHA-256 `137dba89c4394019077c76e01d77e53718f0dbf79c2305ddec36e53f8ba086f9`；配额 2/5；Skill commit `97e9cda` |
+| 2026-12-08 13:27 | 150916 | 待评分 | submitted / evaluating | 第三版 Harbor 提交；bundle SHA-256 `65f0076c8efdfdffd5081867548112868051ffd2e84296f2958ae1dee5f3758e`；配额 3/5；Skill commit `c38914d`；tag `faithful-rewrite-v1.2.0` |
+
+## 第三版改动
+
+- 读取 `/input/task.md`、共用任务、共用输出要求和 `output_contract`。
+- 分离 `review_note`、`review_flag` 与 `pending_review`；已解释差异不再强制 `partial`。
+- 保真片段空白归一化匹配；增加高亮/批注回退候选与内容控件标签识别。
+- 增加 C01-like、C02-like、C03-like 三个各 8 目标的聚焦回归案例。
 
 ## 第二版改动
 
