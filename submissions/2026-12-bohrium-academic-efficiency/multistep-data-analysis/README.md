@@ -5,9 +5,7 @@
 - 赛道：2026-12 学术效率 / analysis
 - 评分路线：`harbor_external_verifier`，使用 `playground submit`
 - Skill：`skills/replayable-scientific-analysis/`
-- 当前提交：attempt `150518`（2026-12-08 07:19 UTC）
-- 当前分数：72/100
-- Skill commit：`ac9461c0b1a9c0c65296ff826ac2977b50429ebf`
-- Bundle SHA-256：`5534b0b29f99f8318e57a6be280a3918762281581ecc9f5f480ef4d9eb3da20a`
-- 当前状态：`scored`，Harbor reward 0.72；评语：整体扎实，需更完整、更严谨
-- 说明：轨迹校验通过（748 JSONL events / 346 usable events）；dry-run 通过；正式提交已上传到 Harbor Worker。
+- v1：attempt `150518`，72/100；Skill commit `ac9461c0b1a9c0c65296ff826ac2977b50429ebf`；bundle SHA-256 `5534b0b29f99f8318e57a6be280a3918762281581ecc9f5f480ef4d9eb3da20a`。
+- v2：attempt `150670`（2026-12-08 09:59 UTC），待评分；Skill commit `3f956a5704362f3f7281b5eceebbcba375b81a3f`；bundle SHA-256 `7cdc402e49650363cde42dceee46a464004f4febf28750fe0f94914df68787eb`。
+- 当前状态：v2 `queued`；配额已用 2/5。
+- v2 验证：3/3 自动测试；UCI Concrete 50 项、Iris 43 项、Wine 43 项 QA 通过；轨迹 1291 events / 583 usable events；dry-run 通过。
