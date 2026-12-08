@@ -145,7 +145,16 @@ Confirm every `output_contract` field exists. If the contract names exact artifa
 
 ## Source-preserving edit mode
 
-When the task asks to modify an existing editable figure:
+When the task asks to modify an existing editable figure, first inventory the source and create an ID-annotated copy:
+
+```bash
+python scripts/run.py inventory --svg figure03.svg   --out /app/work/svg_inventory.json --prepared /app/work/source_with_ids.svg
+python scripts/run.py editplan --inventory /app/work/svg_inventory.json   --task /input/task.md --out /app/work/edit_plan.json
+```
+
+`svg_inventory.json` lists text labels, path endpoints, arrow markers, and the nearest node at each arrow end. `edit_plan.json` turns explicit requests such as "replace X with Y" or "reverse the arrow between A and B" into edit operations. Review the plan; use `source_with_ids.svg` as the source so the ids resolve.
+
+Then use:
 
 ```json
 {
@@ -187,7 +196,7 @@ See `references/diagram-grammar.md` for layout and labeling rules.
 | No `case.json` | Use `task.md` and the files present; record the missing contract in `uncertainties` |
 | No tabular data for a requested chart | Do not invent values; omit the chart or draw a clearly labeled schematic with no numeric axis, and mark partial |
 | Only a raster figure | Reconstruct from the text/table evidence if possible; label the reconstruction; do not OCR numbers as measurements |
-| Vector PDF source | Use the provided PDF render/convert tool to obtain an editable SVG, then edit that SVG; if conversion is unavailable, regenerate and mark the lost source preservation |
+| Vector PDF source | Run `python scripts/run.py convert --pdf figure03.pdf --out /app/work/source.svg`, then inventory/edit the converted SVG. If the PDF text is outlined (no `<text>` in the SVG), regenerate from the extracted text and mark the lost source preservation |
 | Editable source missing | Fall back to generation; record the lost source-preservation |
 | Font missing | Use the reported fallback font; inspect the PNG; record the substitution |
 | PDF/PNG export fails | Try the next renderer; if all fail, keep the SVG and mark partial with the exact error |

@@ -70,7 +70,8 @@ def _text_preview(path, limit=6000):
         if ext in PDF_EXT:
             if shutil.which("pdftotext"):
                 p = subprocess.run(["pdftotext", "-layout", str(path), "-"], capture_output=True, text=True, timeout=60)
-                return p.stdout[:limit]
+                pages = [x for x in p.stdout.split("\f")]
+                return {"pages": [{"page": i + 1, "text": page[:limit]} for i, page in enumerate(pages) if page.strip()]}
             return {"note": "pdftotext unavailable; install a PDF text tool or read the PDF visually"}
         if ext in OFFICE_EXT:
             return {"note": "office file; use the provided office renderer or python-pptx/openpyxl if available"}

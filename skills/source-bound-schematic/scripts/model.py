@@ -235,8 +235,10 @@ def validate_spec(spec):
     """Return (errors, warnings). Errors block rendering; warnings do not."""
     errors, warnings = [], []
     ents = {e["id"]: e for e in spec.get("entities", [])}
-    if not ents:
-        errors.append("no entities defined")
+    if not ents and not spec.get("data"):
+        errors.append("no entities or data defined")
+    elif not ents:
+        warnings.append("data-only figure: no mechanism entities")
     for rel in spec.get("relations", []):
         if rel["source"] not in ents:
             errors.append("relation %s has unknown source %s" % (rel["id"], rel["source"]))

@@ -151,6 +151,12 @@ def render_case(spec_path, output_dir, work_dir, input_dir=None, profile=None):
     mode = str(raw.get("mode") or ("edit" if raw.get("source_svg") and raw.get("edit_operations") else "generate"))
     if mode == "edit":
         errors, warnings = [], []
+        if not spec.get("evidence") and input_dir:
+            task_path = Path(input_dir) / "task.md"
+            if task_path.exists():
+                task_text = task_path.read_text(encoding="utf-8", errors="replace")
+                spec["evidence"] = [{"id": "EV-EDIT", "source": "task.md", "locator": "edit instruction",
+                                     "quote": task_text[:400]}]
         if not raw.get("source_svg"):
             errors.append("edit mode requires source_svg")
     else:
@@ -243,6 +249,20 @@ def render_case(spec_path, output_dir, work_dir, input_dir=None, profile=None):
         "qa": str(output_dir / "qa.json"),
         "run_log": str(output_dir / "run.log"),
     }
+    for extra in ("svg_inventory.json", "edit_plan.json"):
+        if (work_dir / extra).exists():
+            outputs[extra.replace(".json", "")] = str(work_dir / extra)
+    if mode == "edit":
+        import xml.etree.ElementTree as ET
+        root = ET.parse(str(svg_path)).getroot()
+        ns = "{http://www.w3.org/2000/svg}"
+        edit_texts = root.findall(".//" + ns + "text")
+        edit_arrows = [el for el in root.iter() if el.get("marker-end") or el.get("marker-start")]
+        counts = {"entities": len(edit_texts), "relations": len(edit_arrows),
+                  "data_panels": 0, "evidence": len(evidence)}
+    else:
+        counts = {"entities": len(spec["entities"]), "relations": len(spec["relations"]),
+                  "data_panels": len(spec["data"]), "evidence": len(evidence)}
     result = {
         "case_id": spec.get("case_id"),
         "status": status,
@@ -251,12 +271,7 @@ def render_case(spec_path, output_dir, work_dir, input_dir=None, profile=None):
         "generated_at": _now(),
         "mode": mode,
         "outputs": outputs,
-        "counts": {
-            "entities": len(spec["entities"]),
-            "relations": len(spec["relations"]),
-            "data_panels": len(spec["data"]),
-            "evidence": len(evidence),
-        },
+        "counts": counts,
         "checks": checks,
         "uncertainties": uncertainties,
         "warnings": warnings,
@@ -272,6 +287,9 @@ def render_case(spec_path, output_dir, work_dir, input_dir=None, profile=None):
         {"path": outputs["evidence"], "type": "data", "format": "json"},
         {"path": outputs["qa"], "type": "data", "format": "json"},
     ]
+    for key in ("svg_inventory", "edit_plan"):
+        if outputs.get(key):
+            result["artifacts"].append({"path": outputs[key], "type": "data", "format": "json"})
     result["result"] = {
         "summary": _lookup(result, "summary"),
         "status": result["status"],
@@ -306,6 +324,17 @@ def main(argv=None):
     au.add_argument("--input", default="/input")
     au.add_argument("--work", default="/app/work")
     au.add_argument("--write-spec", action="store_true", help="write spec.json directly instead of spec.auto.json")
+    iv = sub.add_parser("inventory")
+    iv.add_argument("--svg", required=True)
+    iv.add_argument("--out", default="/app/work/svg_inventory.json")
+    iv.add_argument("--prepared", default=None, help="write an ID-annotated SVG copy here")
+    ep = sub.add_parser("editplan")
+    ep.add_argument("--inventory", required=True)
+    ep.add_argument("--task", default="/input/task.md")
+    ep.add_argument("--out", default="/app/work/edit_plan.json")
+    cv = sub.add_parser("convert")
+    cv.add_argument("--pdf", required=True)
+    cv.add_argument("--out", required=True)
     sub.add_parser("doctor")
     args = ap.parse_args(argv)
 
@@ -322,6 +351,30 @@ def main(argv=None):
                          ensure_ascii=False, indent=2))
         return 0
 
+    if args.cmd == "inventory":
+        from svg_inventory import inventory
+        prepared = args.prepared or str(Path(args.out).with_suffix(".svg"))
+        inv = inventory(args.svg, prepared_svg=prepared)
+        write_json(args.out, inv)
+        print(json.dumps({"out": args.out, "prepared": prepared, "counts": inv["counts"]}, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.cmd == "editplan":
+        from svg_edit_plan import plan
+        inv = load_json(args.inventory)
+        task = Path(args.task).read_text(encoding="utf-8", errors="replace") if Path(args.task).exists() else ""
+        result = plan(task, inv)
+        write_json(args.out, result)
+        print(json.dumps({"out": args.out, "ops": result["count"], "unmatched": len(result["unmatched"])}, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.cmd == "convert":
+        from export import convert_pdf_to_svg
+        log = []
+        result = convert_pdf_to_svg(args.pdf, args.out, log)
+        print(json.dumps({"result": result, "log": log[-8:]}, ensure_ascii=False, indent=2))
+        return 0 if result.get("ok") else 1
+
     if args.cmd == "doctor":
         import platform
         import shutil
@@ -332,7 +385,7 @@ def main(argv=None):
                 print(mod + ":", "available")
             except Exception:
                 print(mod + ":", "missing")
-        for cmd in ("rsvg-convert", "inkscape", "soffice", "pdftoppm", "pdftotext", "pdffonts", "fc-match", "fc-list", "tesseract"):
+        for cmd in ("rsvg-convert", "inkscape", "soffice", "pdftocairo", "pdftoppm", "pdftotext", "pdffonts", "fc-match", "fc-list", "tesseract"):
             print(cmd + ":", shutil.which(cmd) or "missing")
         from export import _browser_path
         print("browser:", _browser_path() or "missing")
@@ -358,11 +411,27 @@ def main(argv=None):
         draft = build_auto(profile)
         if not draft.get("entities"):
             svg_candidates = [f for f in profile.get("files", []) if f.get("suffix") == ".svg"]
+            if not svg_candidates:
+                pdf_candidates = [f for f in profile.get("files", []) if f.get("suffix") == ".pdf"]
+                if pdf_candidates:
+                    from export import convert_pdf_to_svg
+                    converted = Path(args.work) / "converted_source.svg"
+                    conv = convert_pdf_to_svg(pdf_candidates[0]["abs"], converted, [])
+                    if conv.get("ok"):
+                        svg_candidates = [{"abs": str(converted)}]
             if svg_candidates:
+                from svg_inventory import inventory
+                from svg_edit_plan import plan as plan_edits
+                prepared = str(Path(args.work) / "source_with_ids.svg")
+                inv = inventory(svg_candidates[0]["abs"], prepared_svg=prepared)
+                task_text = profile.get("task_md_preview") or ""
+                edit_plan = plan_edits(task_text, inv)
+                write_json(Path(args.work) / "svg_inventory.json", inv)
+                write_json(Path(args.work) / "edit_plan.json", edit_plan)
                 draft = {
                     "case_id": profile.get("case_id"), "mode": "edit",
-                    "source_svg": svg_candidates[0]["abs"], "edit_operations": [],
-                    "uncertainties": ["No editable text/table draft was found; the source SVG is copied unchanged and must be edited after review."],
+                    "source_svg": inv.get("prepared_svg") or svg_candidates[0]["abs"], "edit_operations": edit_plan.get("ops", []),
+                    "uncertainties": ([] if edit_plan.get("ops") else ["No explicit edit operation was found; the source SVG is copied unchanged and must be edited after review."]),
                 }
         write_json(Path(args.work) / "spec.auto.json", draft)
         write_json(spec_path, draft)

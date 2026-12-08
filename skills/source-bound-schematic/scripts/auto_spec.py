@@ -11,15 +11,18 @@ from pathlib import Path
 
 
 EN_PATTERNS = [
-    (r"([^.;\n]{2,80}?)\s+(activates|induces|promotes|recruits|stimulates|upregulates)\s+([^.;\n]{2,80})", "activation"),
-    (r"([^.;\n]{2,80}?)\s+(inhibits|represses|suppresses|retains|blocks|downregulates)\s+([^.;\n]{2,80})", "inhibition"),
-    (r"([^.;\n]{2,80}?)\s+(binds|interacts with|associates with)\s+([^.;\n]{2,80})", "binding"),
-    (r"([^.;\n]{2,80}?)\s+(transports|translocates)\s+([^.;\n]{2,80})", "transport"),
-    (r"([^.;\n]{2,80}?)\s+(phosphorylates|modifies|cleaves)\s+([^.;\n]{2,80})", "modification"),
+    (r"([^.;\n]{2,80}?)\s+(activates|induces|promotes|recruits|stimulates|upregulates|enhances|increases|stabilizes)\s+([^.;\n]{2,80})", "activation"),
+    (r"([^.;\n]{2,80}?)\s+(inhibits|represses|suppresses|retains|blocks|downregulates|decreases|reduces|prevents|destabilizes)\s+([^.;\n]{2,80})", "inhibition"),
+    (r"([^.;\n]{2,80}?)\s+(binds|interacts with|associates with|forms a complex with|colocalizes with)\s+([^.;\n]{2,80})", "binding"),
+    (r"([^.;\n]{2,80}?)\s+(transports|translocates|moves)\s+([^.;\n]{2,80})", "transport"),
+    (r"([^.;\n]{2,80}?)\s+(phosphorylates|modifies|cleaves|ubiquitinates|degrades)\s+([^.;\n]{2,80})", "modification"),
+    (r"([^.;\n]{2,80}?)\s+(is required for|is necessary for|is sufficient for)\s+([^.;\n]{2,80})", "activation"),
 ]
-ZH_PATTERN = re.compile(r"([\u4e00-\u9fffA-Za-z0-9κβ\- ]{2,40}?)(激活|促进|诱导|招募|抑制|阻断|结合|转运)([\u4e00-\u9fffA-Za-z0-9κβ\- ]{2,40})")
+ZH_PATTERN = re.compile(r"([\u4e00-\u9fffA-Za-z0-9κβ\- ]{2,40}?)(激活|促进|诱导|招募|增强|上调|抑制|阻断|减弱|下调|结合|转运|稳定|降解)([\u4e00-\u9fffA-Za-z0-9κβ\- ]{2,40})")
 ZH_MAP = {"激活": "activation", "促进": "activation", "诱导": "activation", "招募": "activation",
-          "抑制": "inhibition", "阻断": "inhibition", "结合": "binding", "转运": "transport"}
+          "增强": "activation", "上调": "activation",
+          "抑制": "inhibition", "阻断": "inhibition", "减弱": "inhibition", "下调": "inhibition",
+          "结合": "binding", "转运": "transport", "稳定": "activation", "降解": "inhibition"}
 
 
 def _clean(label):
@@ -52,7 +55,7 @@ def _sentences(text):
     return [p.strip() for p in parts if p.strip()]
 
 
-def extract_from_text(text, source_name):
+def extract_from_text(text, source_name, locator_prefix=""):
     entities, relations, evidence = [], [], []
     by_label = {}
     for idx, sent in enumerate(_sentences(text), 1):
@@ -96,44 +99,62 @@ def extract_from_text(text, source_name):
                                       "source": by_label[subj.lower()], "target": by_label[obj.lower()],
                                       "type": ZH_MAP[verb], "label": verb, "evidence": [ev_id]})
         if matched:
-            evidence.append({"id": ev_id, "source": source_name, "locator": "sentence %d" % idx, "quote": sent[:300]})
+            locator = ("%s, sentence %d" % (locator_prefix, idx)) if locator_prefix else ("sentence %d" % idx)
+            evidence.append({"id": ev_id, "source": source_name, "locator": locator, "quote": sent[:300]})
     return entities, relations, evidence
 
 
-def extract_table(path):
-    with open(str(path), newline="", encoding="utf-8-sig", errors="replace") as fh:
-        rows = list(csv.reader(fh))
+def extract_rows(rows, source_name):
     if len(rows) < 2:
         return None, None
-    header = rows[0]
-    body = [r for r in rows[1:] if any(c.strip() for c in r)]
+    header = [str(x).strip() if x is not None else "" for x in rows[0]]
+    body = [r for r in rows[1:] if any(str(c).strip() for c in r if c is not None)]
     if len(header) < 2 or not body:
         return None, None
-    categories = [r[0].strip() for r in body]
+    categories = [str(r[0]).strip() if r[0] is not None else "" for r in body]
     series = []
     for col in range(1, len(header)):
         vals = []
         ok = 0
         for r in body:
-            if col >= len(r):
+            if col >= len(r) or r[col] is None:
                 vals.append(None); continue
-            raw = r[col].strip().replace(",", "").replace("%", "")
+            raw = str(r[col]).strip().replace(",", "").replace("%", "")
             try:
                 vals.append(float(raw)); ok += 1
             except ValueError:
                 vals.append(None)
         if ok >= max(2, len(body) // 2):
-            series.append({"label": header[col].strip() or "series %d" % col, "values": vals})
+            series.append({"label": header[col] or "series %d" % col, "values": vals})
     if not series:
         return None, None
     chart = "bar" if len(categories) <= 6 else "line"
     data = {"id": "D1", "panel": "B", "chart": chart,
-            "title": "", "x_label": header[0].strip(), "y_label": series[0]["label"],
-            "categories": categories, "series": series,
-            "evidence": ["EV%d" % 1]}
-    ev = {"id": "EV1", "source": Path(path).name, "locator": "rows 2-%d" % len(rows),
+            "title": "", "x_label": header[0], "y_label": series[0]["label"],
+            "categories": categories, "series": series, "evidence": ["EV1"]}
+    ev = {"id": "EV1", "source": Path(source_name).name, "locator": "rows 2-%d" % len(rows),
           "quote": "columns: " + ", ".join(header)}
     return data, ev
+
+
+def extract_table(path):
+    suffix = Path(path).suffix.lower()
+    rows = []
+    if suffix in (".csv", ".tsv"):
+        with open(str(path), newline="", encoding="utf-8-sig", errors="replace") as fh:
+            rows = list(csv.reader(fh))
+    elif suffix == ".xlsx":
+        try:
+            import openpyxl
+            wb = openpyxl.load_workbook(str(path), read_only=True, data_only=True)
+            ws = wb.active
+            rows = [list(r) for r in ws.iter_rows(values_only=True)]
+            wb.close()
+        except Exception:
+            return None, None
+    else:
+        return None, None
+    return extract_rows(rows, Path(path).name)
 
 
 def build(profile):
@@ -141,8 +162,17 @@ def build(profile):
     for f in profile.get("files", []):
         suffix = f.get("suffix")
         preview = f.get("preview")
-        if suffix in (".md", ".txt", ".pdf") and isinstance(preview, str):
-            e, r, ev = extract_from_text(preview, Path(f["path"]).name)
+        page_chunks = []
+        if suffix in (".md", ".txt") and isinstance(preview, str):
+            page_chunks = [("", preview)]
+        elif suffix == ".pdf" and isinstance(preview, dict):
+            page_chunks = [("p.%d" % p.get("page", i + 1), p.get("text", ""))
+                           for i, p in enumerate(preview.get("pages", []))]
+        if page_chunks:
+            e, r, ev = [], [], []
+            for prefix, chunk in page_chunks:
+                ce, cr, cev = extract_from_text(chunk, Path(f["path"]).name, prefix)
+                e.extend(ce); r.extend(cr); ev.extend(cev)
             # Keep IDs unique across files.
             offset = len(entities)
             for item in e:
@@ -182,20 +212,26 @@ def build(profile):
         rel["target"] = remap.get(rel["target"], rel["target"])
     entities = [e for e in merged]
 
-    data, data_ev = None, None
+    data_items = []
     for f in profile.get("files", []):
         if f.get("suffix") == ".csv":
             data, data_ev = extract_table(f["abs"])
             if data:
-                break
-    if data:
-        # Re-number the data evidence ID and attach it to the data item.
-        data_ev["id"] = "EV%d" % (len(evidence) + 1)
-        data["evidence"] = [data_ev["id"]]
-        evidence.append(data_ev)
-    panels = [{"id": "A", "title": ""}]
-    if data:
-        panels.append({"id": "B", "title": ""})
+                data_ev["id"] = "EV%d" % (len(evidence) + 1)
+                data["evidence"] = [data_ev["id"]]
+                data["id"] = "D%d" % (len(data_items) + 1)
+                data["panel"] = chr(66 + len(data_items)) if len(data_items) < 24 else "B"
+                evidence.append(data_ev)
+                data_items.append(data)
+    panels = [{"id": "A", "title": ""}] if entities else []
+    if not entities:
+        for i, item in enumerate(data_items):
+            item["panel"] = chr(65 + i) if i < 26 else "A"
+            panels.append({"id": item["panel"], "title": ""})
+    else:
+        for item in data_items:
+            if item["panel"] not in [p["id"] for p in panels]:
+                panels.append({"id": item["panel"], "title": ""})
     spec = {
         "case_id": profile.get("case_id"),
         "title": "",
@@ -204,7 +240,7 @@ def build(profile):
         "entities": entities,
         "relations": relations,
         "groups": [],
-        "data": [data] if data else [],
+        "data": data_items,
         "evidence": evidence,
         "uncertainties": ["Auto-generated draft from notes/tables; review every entity, relation, and value against the source before rendering."],
     }

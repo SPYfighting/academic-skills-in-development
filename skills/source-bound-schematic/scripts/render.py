@@ -499,7 +499,7 @@ def render_svg(spec):
                 elif kind == "line-dot":
                     out.append('<circle cx="%.1f" cy="%.1f" r="3.5" fill="%s"/>' % (x + 18, y - 3, color))
             out.append('<text x="%.1f" y="%.1f" font-family="%s" font-size="10.5" fill="%s">%s</text>' % (x + 24, y, escape(family), style.get("text_color", "#111111"), escape(str(label))))
-        out.append("</g>")
+    out.append("</g>")
     out.append('<text x="40" y="%d" font-family="%s" font-size="9" fill="#7A8494">Source: see evidence.json; generated from the supplied materials; no values were added.</text>' % (H - 8, escape(family)))
     out.append("</svg>")
     meta = {
