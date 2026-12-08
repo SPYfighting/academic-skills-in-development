@@ -209,6 +209,20 @@ def normalize_spec(raw, base_dir=None):
         data.append(item)
     spec["data"] = data
 
+    scale_bars = []
+    for i, item in enumerate(_as_list(raw.get("scale_bars") or raw.get("scaleBars"))):
+        item = dict(item) if isinstance(item, dict) else {}
+        item.setdefault("id", "SB%d" % (i + 1))
+        item.setdefault("panel", panels[0]["id"] if panels else "A")
+        item.setdefault("length", 10)
+        item.setdefault("unit", "μm")
+        item.setdefault("label", "%s %s" % (item["length"], item["unit"]))
+        item.setdefault("pixel_length", 70)
+        item.setdefault("x", None)
+        item.setdefault("y", None)
+        scale_bars.append(item)
+    spec["scale_bars"] = scale_bars
+
     # Assign a stable color per entity type unless the entity already has one.
     type_order = []
     for ent in entities:

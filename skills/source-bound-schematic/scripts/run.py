@@ -418,6 +418,14 @@ def main(argv=None):
             svg_candidates = [f for f in profile.get("files", []) if f.get("suffix") == ".svg"]
             if not svg_candidates:
                 pdf_candidates = [f for f in profile.get("files", []) if f.get("suffix") == ".pdf"]
+                if not pdf_candidates:
+                    office_candidates = [f for f in profile.get("files", []) if f.get("suffix") in (".pptx", ".docx", ".xlsx")]
+                    if office_candidates:
+                        from export import convert_office_to_pdf
+                        converted_pdf = Path(args.work) / "converted_source.pdf"
+                        conv_office = convert_office_to_pdf(office_candidates[0]["abs"], converted_pdf, [])
+                        if conv_office.get("ok"):
+                            pdf_candidates = [{"abs": str(converted_pdf)}]
                 if pdf_candidates:
                     from export import convert_pdf_to_svg
                     converted = Path(args.work) / "converted_source.svg"

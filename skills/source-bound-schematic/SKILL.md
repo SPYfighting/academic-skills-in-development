@@ -198,6 +198,7 @@ See `references/diagram-grammar.md` for layout and labeling rules.
 | Only a raster figure | Reconstruct from the text/table evidence if possible; label the reconstruction; do not OCR numbers as measurements |
 | Vector PDF source | Run `python scripts/run.py convert --pdf figure03.pdf --out /app/work/source.svg`, then inventory/edit the converted SVG. If the PDF text is outlined (no `<text>` in the SVG), regenerate from the extracted text and mark the lost source preservation |
 | Editable source missing | Fall back to generation; record the lost source-preservation |
+| PPTX/DOCX/XLSX source | Convert to PDF with LibreOffice, then to SVG with `pdftocairo`, then inventory/edit; record the conversion chain |
 | Font missing | Use the reported fallback font; inspect the PNG; record the substitution |
 | PDF/PNG export fails | Try the next renderer; if all fail, keep the SVG and mark partial with the exact error |
 | Conflicting sources | Prefer the primary paper/table; record both statements and the choice |

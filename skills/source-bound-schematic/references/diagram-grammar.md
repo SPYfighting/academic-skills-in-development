@@ -42,6 +42,12 @@ Never use an arrowhead for inhibition. Never use a T-bar for activation. If the 
 - Chart series colors must match the chart legend; if a series has an explicit color, keep it.
 - Do not encode the same distinction with both color and a second redundant channel unless the source does.
 
+## Scale bars
+
+- Draw a scale bar only when the task or source states its value and unit.
+- Keep the value label on the bar; do not infer a pixel-to-micrometre calibration from an image.
+- The bar's drawn length is a layout choice; the label is the scientific statement.
+
 ## Charts
 
 - Bar/grouped bar: categories on x, values on y, zero baseline for bar charts.

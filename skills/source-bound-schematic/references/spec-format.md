@@ -102,6 +102,17 @@ Groups draw a dashed enclosure around their members. The enclosure is a visual g
 - `y_min`/`y_max` are optional; let the renderer choose otherwise.
 - Every chart must cite the table or text that supplied its values.
 
+## Scale bar
+
+```json
+{"id": "SB1", "panel": "A", "length": 10, "unit": "μm", "label": "10 μm", "pixel_length": 70}
+```
+
+- `length`/`unit` are the scientific value shown on the bar.
+- `pixel_length` is the drawn length in SVG units; it is intentionally separate from the value.
+- `x`/`y` are optional; omit them to place the bar at the bottom-left of the panel.
+- The scale bar is a figure annotation, not a measurement of the image pixels.
+
 ## Evidence
 
 ```json

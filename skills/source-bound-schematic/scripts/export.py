@@ -166,6 +166,23 @@ def export_png(svg_path, png_path, log, dpi=300):
     return {"ok": False, "method": None, "error": "no PNG renderer available"}
 
 
+def convert_office_to_pdf(src_path, pdf_path, log):
+    """Convert PPTX/DOCX/XLSX to PDF with LibreOffice when available."""
+    src_path, pdf_path = str(src_path), str(pdf_path)
+    if not _which("soffice"):
+        return {"ok": False, "method": None, "error": "LibreOffice (soffice) unavailable"}
+    Path(pdf_path).parent.mkdir(parents=True, exist_ok=True)
+    outdir = str(Path(pdf_path).parent)
+    if _run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", outdir, src_path], log, timeout=180):
+        candidate = Path(outdir) / (Path(src_path).stem + ".pdf")
+        if candidate.exists():
+            if str(candidate) != pdf_path:
+                shutil.move(str(candidate), pdf_path)
+            if Path(pdf_path).stat().st_size > 500:
+                return {"ok": True, "method": "libreoffice"}
+    return {"ok": False, "method": None, "error": "office→PDF conversion failed"}
+
+
 def convert_pdf_to_svg(pdf_path, svg_path, log):
     """Convert a vector PDF to SVG when a Poppler/Inkscape/LO converter exists."""
     pdf_path, svg_path = str(pdf_path), str(svg_path)

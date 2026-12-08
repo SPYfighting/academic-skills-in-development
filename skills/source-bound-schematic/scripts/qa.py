@@ -91,6 +91,12 @@ def check_svg(svg_path, spec, meta):
             errs = s.get("errors") or []
             if errs and len(errs) != len(vals):
                 data_ok = False; data_detail.append("%s/%s: %d errors vs %d values" % (d.get("id"), s.get("label"), len(errs), len(vals)))
+    scale_bars = spec.get("scale_bars", [])
+    if scale_bars:
+        found = [el for el in root.iter() if "scale-bar" in (el.get("class") or "")]
+        checks.append({"name": "scale_bar_present", "ok": len(found) >= len(scale_bars),
+                       "detail": "%d/%d scale bars" % (len(found), len(scale_bars))})
+
     checks.append({"name": "data_contract", "ok": data_ok, "detail": "; ".join(data_detail) if data_detail else "ok"})
 
     # Arrow markers

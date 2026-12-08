@@ -282,6 +282,22 @@ def build(profile):
             item["chart"] = "line"
         elif "bar" in task_hint or "柱状" in task_hint:
             item["chart"] = "bar"
+    scale_bars = []
+    task_text = str(profile.get("task_md_preview") or "")
+    patterns = [
+        r"scale\s*bar[^0-9]*([0-9.]+)\s*(μm|um|nm|mm)",
+        r"([0-9.]+)\s*(μm|um|nm|mm)\s*(?:scale\s*bar|比例尺)",
+        r"比例尺[^0-9]*([0-9.]+)\s*(μm|um|nm|mm)",
+    ]
+    m = None
+    for pat in patterns:
+        m = re.search(pat, task_text, re.I)
+        if m:
+            break
+    if m:
+        unit = "μm" if m.group(2).lower() == "um" else m.group(2)
+        scale_bars.append({"id": "SB1", "panel": "A", "length": float(m.group(1)), "unit": unit,
+                           "label": "%s %s" % (m.group(1), unit), "pixel_length": 70})
     panels = [{"id": "A", "title": ""}] if entities else []
     if not entities:
         for i, item in enumerate(data_items):
@@ -300,6 +316,7 @@ def build(profile):
         "relations": relations,
         "groups": [],
         "data": data_items,
+        "scale_bars": scale_bars,
         "evidence": evidence,
         "uncertainties": ["Auto-generated draft from notes/tables; review every entity, relation, and value against the source before rendering."],
     }
