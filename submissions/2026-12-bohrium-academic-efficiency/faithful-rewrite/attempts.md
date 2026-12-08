@@ -3,6 +3,14 @@
 | 时间（UTC） | attempt id | 分数 | 状态 | 说明 |
 |-|-|-|-|-|
 | 2026-12-08 07:12 | 150516 | 53 | scored / partial | 首次 Harbor 提交；bundle SHA-256 `373adcfaa53bb2cc7a1de047701a4a73c8c40d0f97ccf36e53b89c60776ca38e`；配额 1/5；Skill commit `f42406dba6a424f999b545af545cc046d3649403` |
+| 2026-12-08 09:50 | 150662 | 待评分 | submitted / evaluating | 第二版 Harbor 提交；bundle SHA-256 `137dba89c4394019077c76e01d77e53718f0dbf79c2305ddec36e53f8ba086f9`；配额 2/5；Skill commit `97e9cda` |
+
+## 第二版改动
+
+- 固定 `/skills/weekly-skill` 绝对路径并提供 `/app/submission` 回退。
+- 扩展裸编号、中文括号和批注编号识别。
+- 增加逐目标保真摘要、`replacements` 别名和作者要求/锁定文本 scope。
+- 增加短合成示例与 12–18 次工具调用目标。
 
 ## 提交前检查
 

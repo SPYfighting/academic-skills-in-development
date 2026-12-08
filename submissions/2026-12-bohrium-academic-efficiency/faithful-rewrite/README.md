@@ -5,8 +5,10 @@
 - Route: Harbor external verifier via `playground submit`
 - Skill: `skills/faithful-rewrite/`
 - Current skill version: 1.1.0
+- Skill commit: `97e9cda`
 - First attempt: `150516`, score 53/100, partial
-- Second attempt: preparation complete; submission pending
-- Quota after first attempt: 1 of 5 used
+- Second attempt: `150662`, submitted / evaluating; score pending
+- Quota: 2 of 5 used
+- Second bundle SHA-256: `137dba89c4394019077c76e01d77e53718f0dbf79c2305ddec36e53f8ba086f9`
 - Second-version focus: fixed Harbor paths, broader target labels, fidelity summaries, output aliases and concise examples
 - Public material issue: official P01 Word is absent from the public download; recorded in `skills/faithful-rewrite/P01_RUN_RECORD.md`
