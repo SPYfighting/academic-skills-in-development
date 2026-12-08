@@ -1,0 +1,43 @@
+{
+  "schema_version": "faithful-rewrite-config/v1",
+  "skill_version": "1.0.0",
+  "paths": {
+    "default_input": "/input/case.json",
+    "default_work": "/app/work",
+    "default_output": "/app/output"
+  },
+  "budget": {
+    "max_model_requests": 64,
+    "wall_time_seconds": 900,
+    "max_response_tokens_including_reasoning": 16384
+  },
+  "checks": {
+    "min_fidelity_rows": 3,
+    "max_length_ratio": 1.35,
+    "status_terms": [
+      "拟", "计划", "预计", "待", "尚未", "未开展", "未验证", "待冻结", "设计值", "概念", "方案",
+      "planned", "plan", "proposed", "expected", "pending", "not yet", "unmeasured", "untested",
+      "design value", "concept", "will", "future work", "constructed example", "hypothetical"
+    ],
+    "hedge_terms": [
+      "可能", "或许", "部分", "倾向于", "提示", "建议", "尚待", "初步",
+      "may", "might", "could", "suggest", "possibly", "perhaps", "partially", "preliminary", "tend"
+    ],
+    "negation_terms": [
+      "不", "未", "无", "非", "否", "并非", "仅", "只", "除非", "而非",
+      "not", "no", "never", "without", "neither", "nor", "only", "unless", "rather than"
+    ],
+    "stronger_claim_terms": [
+      "有力证实", "无疑", "充分证明", "普遍适用", "关键决定因素", "彻底解决", "显著提升",
+      "conclusively proves", "undoubtedly", "strongly proves", "proves that", "guarantees",
+      "applies to all", "key determinant", "fully resolves"
+    ],
+    "stock_phrases": [
+      "众所周知", "随着……的快速发展", "发挥着不可替代的作用", "提供了新的思路", "具有广泛的推广价值",
+      "一方面……另一方面", "首先……其次……最后", "不仅……而且", "赋能", "闭环", "抓手",
+      "in recent years", "has attracted increasing attention", "plays an irreplaceable role",
+      "sheds new light on", "not only ... but also", "firstly ... secondly ... finally",
+      "has important theoretical and practical significance"
+    ]
+  }
+}
