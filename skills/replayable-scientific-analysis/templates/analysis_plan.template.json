@@ -1,0 +1,18 @@
+{
+  "case_id": "COPY_FROM_CASE_JSON",
+  "title": "TASK_SPECIFIC_TITLE",
+  "sources": [],
+  "cleaning": {},
+  "analyses": [],
+  "figures": [],
+  "report": {
+    "title": "Analysis report",
+    "summary": "Write the task-specific context after reading the real materials.",
+    "conclusions": [],
+    "limitations": []
+  },
+  "contract_values": {},
+  "artifacts": {},
+  "uncertainties": [],
+  "pending_human": []
+}

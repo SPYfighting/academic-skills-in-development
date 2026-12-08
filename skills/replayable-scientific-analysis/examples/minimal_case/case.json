@@ -1,0 +1,12 @@
+{
+  "case_id": "synthetic-demo-001",
+  "task_type": "multi_step_data_analysis",
+  "output_contract": {
+    "cleaned_data": {"type": "path", "required": true},
+    "summary_statistics": {"type": "object", "required": true},
+    "group_comparison": {"type": "object", "required": true},
+    "figures": {"type": "list", "required": true},
+    "report": {"type": "path", "required": true},
+    "quality": {"type": "object", "required": true}
+  }
+}

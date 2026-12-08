@@ -37,6 +37,7 @@ submissions/<period>/<challenge>/    每道题的提交记录：challenge id、a
 | Skill | 用途 | 状态 |
 |-|-|-|
 | [source-bound-schematic](skills/source-bound-schematic/) | 从材料抽取实体/关系/数据，生成或编辑可追溯的科研示意图（SVG/PDF/PNG），带证据表与导出检查 | v3 最佳 69/100；v5 为最新功能版 |
+| [replayable-scientific-analysis](skills/replayable-scientific-analysis/) | 将 CSV/TSV/JSON/SQLite 推进为可复算的清洗、统计、作图、报告与契约回填结果 | 2026-12 analysis 提交候选 |
 
 ## 技能来源
 

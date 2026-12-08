@@ -1,0 +1,91 @@
+{
+  "case_id": "synthetic-demo-001",
+  "title": "Synthetic two-group analysis",
+  "sources": [
+    {
+      "id": "main",
+      "path": "data.csv",
+      "type": "csv"
+    }
+  ],
+  "cleaning": {
+    "main": [
+      {
+        "op": "drop_duplicates",
+        "subset": [
+          "sample_id",
+          "condition",
+          "replicate",
+          "measurement",
+          "notes"
+        ],
+        "keep": "first"
+      },
+      {
+        "op": "to_numeric",
+        "columns": [
+          "measurement"
+        ],
+        "errors": "coerce"
+      },
+      {
+        "op": "flag_outliers",
+        "columns": [
+          "measurement"
+        ],
+        "method": "iqr",
+        "threshold": 1.5
+      }
+    ]
+  },
+  "analyses": [
+    {
+      "id": "describe",
+      "type": "descriptive",
+      "dataset": "main",
+      "columns": [
+        "measurement"
+      ],
+      "group_by": "condition"
+    },
+    {
+      "id": "compare",
+      "type": "group_compare",
+      "dataset": "main",
+      "numeric": "measurement",
+      "group": "condition",
+      "test": "auto"
+    }
+  ],
+  "figures": [
+    {
+      "id": "measurement_by_condition",
+      "type": "box",
+      "dataset": "main",
+      "x": "condition",
+      "y": "measurement",
+      "title": "Measurement by condition"
+    }
+  ],
+  "report": {
+    "title": "Synthetic analysis report",
+    "summary": "This example demonstrates the Skill interface using synthetic data.",
+    "conclusions": [
+      "The example is not evidence about a real treatment."
+    ],
+    "limitations": [
+      "Very small synthetic groups; no biological inference is intended."
+    ]
+  },
+  "contract_values": {},
+  "artifacts": {
+    "cleaned_data": "cleaned/main.csv",
+    "figures": [
+      "figures/measurement_by_condition.png",
+      "figures/measurement_by_condition.svg"
+    ],
+    "report": "report.md"
+  },
+  "uncertainties": [],
+  "pending_human": []
+}

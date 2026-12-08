@@ -1,0 +1,9 @@
+sample_id,condition,replicate,measurement,notes
+S001,control,1,10.2,ok
+S002,control,2,11.1,ok
+S003,control,3,,missing
+S004,treatment,1,14.4,ok
+S005,treatment,2,15.0,ok
+S006,treatment,3,99.0,instrument flag
+S006,treatment,3,99.0,instrument flag
+S007,treatment,4,14.8,ok

@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Independent structural and numerical checks for a scientific analysis run."""
+import argparse
+import hashlib
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+
+def utc_now():
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+
+
+def write_json(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(str(tmp), str(path))
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with Path(path).open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def keys_of(contract):
+    if isinstance(contract, dict):
+        return list(contract.keys())
+    if isinstance(contract, list):
+        return [x if isinstance(x, str) else (x.get("name") or x.get("key") or x.get("field"))
+                for x in contract if isinstance(x, str) or isinstance(x, dict)]
+    return []
+
+
+def close(a, b, tol=1e-8):
+    if a is None or b is None:
+        return a is None and b is None
+    try:
+        return math.isclose(float(a), float(b), rel_tol=tol, abs_tol=tol)
+    except Exception:
+        return a == b
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--input", required=True)
+    ap.add_argument("--work", required=True)
+    ap.add_argument("--output", required=True)
+    ap.add_argument("--plan", required=True)
+    args = ap.parse_args()
+    inp, work, out = Path(args.input).resolve(), Path(args.work).resolve(), Path(args.output).resolve()
+    profile = read_json(work / "case_profile.json")
+    plan = read_json(args.plan)
+    result = read_json(out / "result.json")
+    checks, errors = [], []
+
+    def check(name, ok, detail=""):
+        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+        if not ok:
+            errors.append({"name": name, "detail": detail})
+
+    check("case_id", str(result.get("case_id")) == str(profile.get("case_id")),
+          f"result={result.get('case_id')} profile={profile.get('case_id')}")
+    check("plan_case_id", str(plan.get("case_id")) == str(profile.get("case_id")),
+          f"plan={plan.get('case_id')} profile={profile.get('case_id')}")
+
+    contract = profile.get("output_contract")
+    keys = keys_of(contract)
+    mirror = result.get("output_contract") if isinstance(result.get("output_contract"), dict) else {}
+    for key in keys:
+        if not key:
+            continue
+        present = key in result and key in mirror
+        nonnull = result.get(key) is not None and mirror.get(key) is not None
+        required = contract.get(key, {}).get("required", True) if isinstance(contract, dict) and isinstance(contract.get(key), dict) else True
+        check("contract_field:" + str(key), present and (nonnull or not required),
+              f"present={present} nonnull={nonnull} required={required}")
+
+    for f in profile.get("files", []):
+        p = inp / f["path"]
+        check("input_hash:" + f["path"], p.is_file() and sha256(p) == f.get("sha256"),
+              "input changed or missing")
+
+    artifacts = result.get("artifact_inventory") or result.get("artifacts") or {}
+    for group in ("cleaned", "analyses", "figures", "reports"):
+        for art in artifacts.get(group, []):
+            for key in ("path", "editable", "table"):
+                rel = art.get(key)
+                if rel:
+                    check(f"artifact:{group}:{art.get('id', rel)}:{key}", (out / rel).is_file(), rel)
+
+    ledger_path = out / "cleaning_ledger.json"
+    ledger = read_json(ledger_path) if ledger_path.is_file() else []
+    for art in artifacts.get("cleaned", []):
+        sid = art.get("id")
+        steps = [x for x in ledger if x.get("dataset") == sid]
+        expected_rows = None
+        source = next((s for s in plan.get("sources", []) if s.get("id") == sid), None)
+        if source:
+            # The first ledger row carries the post-load count; later rows chain from it.
+            if steps:
+                expected_rows = steps[-1].get("rows_after")
+        actual_rows = len(pd.read_csv(out / art["path"])) if (out / art["path"]).is_file() else None
+        check("cleaned_rows:" + str(sid), expected_rows is None or expected_rows == actual_rows,
+              f"ledger={expected_rows} csv={actual_rows}")
+        for i, step in enumerate(steps):
+            if i == 0:
+                check("ledger_start:" + str(sid), step.get("rows_before") is not None, "missing rows_before")
+            else:
+                check("ledger_chain:" + str(sid) + ":" + str(i),
+                      step.get("rows_before") == steps[i - 1].get("rows_after"),
+                      f"{step.get('rows_before')} != {steps[i-1].get('rows_after')}")
+
+    # Recompute descriptive analyses independently from cleaned CSVs.
+    cleaned = {a.get("id"): out / a["path"] for a in artifacts.get("cleaned", []) if (out / a["path"]).is_file()}
+    for spec in plan.get("analyses", []):
+        if spec.get("type") != "descriptive":
+            continue
+        aid = spec.get("id")
+        payload = (result.get("analysis_details") or result.get("analyses") or {}).get(aid) or {}
+        csv_path = out / payload.get("csv", "")
+        if spec.get("dataset") not in cleaned or not csv_path.is_file():
+            check("descriptive_recompute:" + str(aid), False, "missing cleaned data or analysis CSV")
+            continue
+        df = pd.read_csv(cleaned[spec["dataset"]])
+        reported = pd.read_csv(csv_path)
+        group = spec.get("group_by")
+        groups = [(None, df)] if not group else df.groupby(group, dropna=False, sort=False)
+        expected = []
+        cols = spec.get("columns") or [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
+        for g, sub in groups:
+            for c in cols:
+                s = pd.to_numeric(sub[c], errors="coerce").dropna()
+                expected.append({"group": g, "column": c, "n": len(s), "mean": s.mean(),
+                                 "sd": s.std(ddof=1), "median": s.median()})
+        exp = pd.DataFrame(expected)
+        ok = len(exp) == len(reported)
+        if ok:
+            for _, row in exp.iterrows():
+                match = reported[(reported.get("column") == row["column"]) &
+                                 ((reported.get("group").isna()) if row["group"] is None else (reported.get("group") == row["group"]))]
+                if len(match) != 1:
+                    ok = False; break
+                got = match.iloc[0]
+                for col in ("n", "mean", "sd", "median"):
+                    if not close(row[col], got.get(col)):
+                        ok = False; break
+                if not ok: break
+        check("descriptive_recompute:" + str(aid), ok, "reported statistics differ from cleaned data")
+
+    for fig in result.get("figure_details") or result.get("figures") or []:
+        if not isinstance(fig, dict):
+            continue
+        svg = out / fig.get("editable", "")
+        if svg.is_file():
+            text = svg.read_text(encoding="utf-8", errors="replace")
+            check("svg_editable_text:" + str(fig.get("id")), "<text" in text, "SVG has no live text elements")
+        png = out / fig.get("path", "")
+        check("png_exists:" + str(fig.get("id")), png.is_file() and png.stat().st_size > 1000, "PNG missing or too small")
+
+    report = out / "report.md"
+    check("report_exists", report.is_file() and report.stat().st_size > 200, "report missing or empty")
+    if report.is_file():
+        text = report.read_text(encoding="utf-8", errors="replace")
+        check("report_has_sections", all(x in text for x in ("## Data sources", "## Cleaning", "## Analysis", "## Limitations")),
+              "report is missing required sections")
+
+    qa = {"schema_version": "scientific-analysis-qa/v1", "generated_at": utc_now(),
+          "case_id": result.get("case_id"), "status": "passed" if not errors else "failed",
+          "checks": checks, "errors": errors,
+          "limits": ["Structural and selected numerical checks only; scientific validity still requires task-specific review."]}
+    write_json(out / "qa.json", qa)
+    print(json.dumps({"status": qa["status"], "checks": len(checks), "errors": errors}, ensure_ascii=False))
+    return 0 if not errors else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
