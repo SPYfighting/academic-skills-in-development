@@ -6,8 +6,8 @@
 - 评分路线：`harbor_external_verifier`，使用 `playground submit`
 - Skill：`skills/replayable-scientific-analysis/`
 - 当前提交：attempt `150518`（2026-12-08 07:19 UTC）
-- 当前分数：待评分
+- 当前分数：待评分（评测中）
 - Skill commit：`ac9461c0b1a9c0c65296ff826ac2977b50429ebf`
 - Bundle SHA-256：`5534b0b29f99f8318e57a6be280a3918762281581ecc9f5f480ef4d9eb3da20a`
-- 当前状态：`queued`，排队位置约 690
+- 当前状态：`evaluating`，Worker 已接收
 - 说明：轨迹校验通过（748 JSONL events / 346 usable events）；dry-run 通过；正式提交已上传到 Harbor Worker。
