@@ -61,7 +61,7 @@ The first submission scored 68.3333/100 with no execution error. v2 changes one 
 - Agent plans remain authoritative when explicit; conflicts are preserved and reported as warnings instead of silently rewritten.
 - Result mapping is type-aware for JSON Schema output contracts and includes units, axis labels, legend labels, export formats, DPI, counts, and significance.
 
-Local validation added a synthetic unit/SEM/ANOVA/panel/JSON-Schema case (18/18 QA) and an explicit-plan conflict case (preserved plan + visible warning). No hidden score is claimed.
+Local validation added a synthetic unit/SEM/ANOVA/panel/JSON-Schema case (18/18 QA) and an explicit-plan conflict case (preserved plan + visible warning). No hidden score is claimed. The v2 attempt `150671` is submitted and evaluating; quota 2/5.
 
 ![Contract-driven example](research-data-visualization-contract.png)
 

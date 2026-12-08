@@ -32,4 +32,8 @@ These are local checks, not Harbor results. The first Harbor submission is queue
 - Baseline: v1 attempt `150524`, 68.3333/100.
 - Single variable: compile task/case/schema requirements into `contract_report.json`, enforce coverage in QA, and use type-aware output-contract mapping.
 - Local validation: all v1 regressions passed; contract-semantics case 18/18; explicit plan conflict preserved with warning.
-- Attempt: pending second submission.
+- Attempt: `150671` (submitted / evaluating)
+- Skill commit: `d2664a1e861db37bf5d38a48bc61ccc7cf3d5cbe`
+- Bundle SHA-256: `dc2865a782673400ab5709df8edae4c11d603e4425bbec755ee28d3142ed9d26`
+- Worker job: `120935`
+- Quota: 2/5 used
