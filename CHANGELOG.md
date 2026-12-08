@@ -5,11 +5,11 @@
 ## research-data-visualization v2 — 2026-12-08
 
 - Baseline：v1 attempt `150524`，68.3333 / 100
-- Attempt：`150671`（submitted / evaluating；job `120935`）
+- Attempt：`150671`（scored / partial；job `120935`）
 - 单一变量：契约驱动执行；新增 `contract` 子命令、`contract_report.json`、任务语义/输出契约覆盖 QA、类型感知 result 映射
 - 明确提取：图型、列名、单位、SD/SEM/95% CI、显著性、对数轴、面板与 JSON Schema 字段；不推断未陈述事实
 - 本地验证：v1 全部回归通过；新增契约语义案例 18/18；显式 plan 冲突保留并报告 warning
-- 结果：待 Harbor；若回退则回到 v1 `bbfd314`
+- 结果：**68.3333 / 100，delta 0.0**；摘要与 v1 相同，契约驱动执行未带来可测量增益
 - Bundle SHA-256：`dc2865a782673400ab5709df8edae4c11d603e4425bbec755ee28d3142ed9d26`；配额 2/5
 
 ## research-data-visualization v1 — 2026-12-08
