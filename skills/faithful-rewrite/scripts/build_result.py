@@ -122,12 +122,12 @@ def check_fidelity_rows(target: dict, edit: dict, minimum: int = 3) -> tuple[lis
         if not point or not status:
             errors.append(f"fidelity row {i} lacks point or status")
         if status in ("preserved", "bounded", "needs_author_check"):
-            if original and original not in (target.get("source_quote") or target.get("text") or ""):
+            if original and norm(original) not in norm(target.get("source_quote") or target.get("text") or ""):
                 errors.append(f"fidelity row {i} original span not found verbatim: {original!r}")
-            if revised and revised not in edit.get("replacement", ""):
+            if revised and norm(revised) not in norm(edit.get("replacement", "")):
                 errors.append(f"fidelity row {i} revised span not found verbatim: {revised!r}")
         elif status.startswith("deleted"):
-            if original and original not in (target.get("source_quote") or target.get("text") or ""):
+            if original and norm(original) not in norm(target.get("source_quote") or target.get("text") or ""):
                 errors.append(f"fidelity row {i} deleted span not found verbatim: {original!r}")
         cleaned.append({
             "point": point,
@@ -139,19 +139,32 @@ def check_fidelity_rows(target: dict, edit: dict, minimum: int = 3) -> tuple[lis
     return cleaned, errors + warnings
 
 
-def automatic_checks(target: dict, edit: dict, cfg: dict, locked_spans: list[str]) -> tuple[dict, list[str], list[str]]:
+def automatic_checks(target: dict, edit: dict, cfg: dict, locked_spans: list[str], fidelity_rows: list[dict] | None = None, review_note: str = "") -> tuple[dict, list[str], list[str], list[str]]:
     original = strip_target_label((target.get("source_quote") or target.get("text") or ""), target["id"])
     replacement = str(edit.get("replacement") or "").strip()
     errors = []
     warnings = []
+    explained = []
     checks = {}
+    fidelity_rows = fidelity_rows or []
+
+    def add_warning(message: str, is_explained: bool = False):
+        (explained if is_explained else warnings).append(message)
 
     numbers = multiset_diff(original, replacement, NUMBER_RE)
     checks["numbers"] = numbers
     if numbers["missing"] or numbers["added"]:
-        (errors if numbers["added"] else warnings).append(
-            f"number difference missing={numbers['missing']} added={numbers['added']}"
+        repeat_spans = [r.get("original", "") for r in fidelity_rows if str(r.get("status", "")).startswith("deleted (repeat)")]
+        number_explained = (
+            not numbers["added"]
+            and bool(numbers["missing"])
+            and all(any(num in span for span in repeat_spans) for num in numbers["missing"])
         )
+        message = f"number difference missing={numbers['missing']} added={numbers['added']}"
+        if numbers["added"]:
+            errors.append(message)
+        else:
+            add_warning(message, number_explained)
 
     citations = {}
     for name, pattern in (
@@ -169,7 +182,7 @@ def automatic_checks(target: dict, edit: dict, cfg: dict, locked_spans: list[str
     codes = multiset_diff(original, replacement, CODE_RE)
     checks["codes"] = codes
     if codes["missing"] or codes["added"]:
-        warnings.append(f"code difference missing={codes['missing']} added={codes['added']}")
+        add_warning(f"code difference missing={codes['missing']} added={codes['added']}", bool(review_note) and not codes["added"])
 
     c = cfg.get("checks", {})
     status_missing = term_diff(original, replacement, c.get("status_terms", []))
@@ -184,19 +197,29 @@ def automatic_checks(target: dict, edit: dict, cfg: dict, locked_spans: list[str
     checks["status_terms_missing"] = status_missing
     checks["hedge_terms_missing"] = hedge_missing
     checks["negation_terms_missing"] = negation_missing
+    stock_spans = [r.get("original", "") for r in fidelity_rows if str(r.get("status", "")).startswith("deleted (stock phrasing)")]
     for label, items in (("status", status_missing), ("hedge", hedge_missing), ("negation", negation_missing)):
         if items:
-            warnings.append(f"{label} term count reduced: {items}")
+            term_explained = all(any(str(item["term"]).lower() in span.lower() for span in stock_spans) for item in items)
+            if label == "negation":
+                neg_in_stock = negation_count(" ".join(stock_spans), c.get("negation_terms", []))
+                term_explained = neg_in_stock >= max(0, neg_original - neg_revised)
+                if not term_explained and review_note:
+                    term_explained = any(
+                        "exception" in str(r.get("point", "")).lower() or "例外" in str(r.get("point", ""))
+                        for r in fidelity_rows
+                    )
+            add_warning(f"{label} term count reduced: {items}", term_explained)
 
     stronger = find_terms(replacement, c.get("stronger_claim_terms", []))
     checks["stronger_claim_terms_added"] = stronger
     if stronger:
-        warnings.append(f"stronger claim wording present: {stronger}")
+        add_warning(f"stronger claim wording present: {stronger}")
 
     stock = find_terms(replacement, c.get("stock_phrases", []))
     checks["stock_phrases_remaining"] = stock
     if stock:
-        warnings.append(f"stock phrasing remains: {stock}")
+        add_warning(f"stock phrasing remains: {stock}")
 
     lock_missing = [s for s in locked_spans if s in original and s not in replacement]
     checks["locked_spans_missing"] = lock_missing
@@ -204,21 +227,22 @@ def automatic_checks(target: dict, edit: dict, cfg: dict, locked_spans: list[str
         errors.append(f"locked span missing from replacement: {lock_missing}")
 
     if LABEL_RE.search(replacement):
-        warnings.append("replacement still contains an E## target label")
+        add_warning("replacement still contains an E## target label")
 
     orig_lang = "zh" if cjk_ratio(original) >= 0.2 else "en"
     rev_lang = "zh" if cjk_ratio(replacement) >= 0.2 else "en"
     checks["language"] = {"original": orig_lang, "replacement": rev_lang}
     if orig_lang != rev_lang:
-        warnings.append(f"language changed from {orig_lang} to {rev_lang}")
+        add_warning(f"language changed from {orig_lang} to {rev_lang}")
 
     ratio = len(replacement) / max(1, len(original))
     checks["length_ratio"] = round(ratio, 3)
     if ratio > c.get("max_length_ratio", 1.35):
-        warnings.append(f"replacement is {ratio:.2f}x original length; check for retained padding")
+        add_warning(f"replacement is {ratio:.2f}x original length; check for retained padding", bool(review_note))
 
+    checks["explained_warnings"] = explained
     checks["ok"] = not errors and not warnings
-    return checks, errors, warnings
+    return checks, errors, warnings, explained
 
 
 def md_escape(s: str) -> str:
@@ -289,6 +313,8 @@ def main() -> int:
     fidelity_table = []
     fidelity_summaries = []
     uncertainties = list(global_warnings)
+    review_notes = []
+    any_pending_review = False
     for target in targets:
         tid = target["id"]
         edit = edits.get(tid)
@@ -304,23 +330,34 @@ def main() -> int:
         rows, row_messages = check_fidelity_rows(target, edit, int(cfg.get("checks", {}).get("min_fidelity_rows", 3)))
         for msg in row_messages:
             (global_errors if "lacks" in msg or "not found" in msg or "not an object" in msg else global_warnings).append(f"{tid}: {msg}")
-        checks, errors, warnings = automatic_checks(target, edit, cfg, targets_doc.get("locked_spans", []))
+        review_note = str(edit.get("review_note") or "").strip()
+        review_flag = str(edit.get("review_flag") or "").strip()
+        checks, errors, warnings, explained = automatic_checks(
+            target, edit, cfg, targets_doc.get("locked_spans", []), rows, review_note
+        )
         for msg in errors:
             global_errors.append(f"{tid}: {msg}")
         for msg in warnings:
             global_warnings.append(f"{tid}: {msg}")
-        review_flag = str(edit.get("review_flag") or "").strip()
+        for msg in explained:
+            review_notes.append(f"{tid}: {msg}")
+        if review_note:
+            review_notes.append(f"{tid}: {review_note}")
         if review_flag:
             uncertainties.append(f"{tid}: {review_flag}")
         fidelity_summary = edit.get("fidelity_summary") or {}
         if not isinstance(fidelity_summary, dict):
             fidelity_summary = {}
+        pending_review = bool(review_flag) or bool(fidelity_summary.get("pending_review"))
+        any_pending_review = any_pending_review or pending_review
+        if pending_review and not review_flag:
+            uncertainties.append(f"{tid}: pending author review requested in fidelity_summary")
         summary_row = {
             "id": tid,
             "fact_preserved": fidelity_summary.get("fact_preserved"),
             "evidence_preserved": fidelity_summary.get("evidence_preserved"),
             "strength_preserved": fidelity_summary.get("strength_preserved"),
-            "pending_review": bool(review_flag) or bool(fidelity_summary.get("pending_review")),
+            "pending_review": pending_review,
         }
         passage = {
             "id": tid,
@@ -333,7 +370,9 @@ def main() -> int:
             "fidelity_checklist": rows,
             "fidelity_summary": summary_row,
             "automatic_checks": checks,
+            "review_note": review_note,
             "review_flag": review_flag,
+            "pending_review": pending_review,
         }
         passages.append(passage)
         for row in rows:
@@ -342,13 +381,13 @@ def main() -> int:
 
     if global_errors:
         status = "failed"
-    elif global_warnings or uncertainties:
+    elif not targets:
+        status = "unable_to_determine"
+        uncertainties.append("No numbered targets were available to rewrite.")
+    elif len(passages) < len(targets) or global_warnings or any_pending_review:
         status = "partial"
     else:
         status = "success"
-    if not targets:
-        status = "unable_to_determine"
-        uncertainties.append("No numbered targets were available to rewrite.")
 
     result = {
         "case_id": targets_doc.get("case_id", ""),
@@ -376,6 +415,7 @@ def main() -> int:
             "fidelity_checklist_by_target": fidelity_summaries,
             "fidelity_summary": fidelity_summaries,
             "fidelity_table": fidelity_table,
+            "review_notes": review_notes,
             "replacements": [
                 {"id": p["id"], "replacement": p["replacement"], "action": p["action"]}
                 for p in passages
@@ -417,6 +457,8 @@ def main() -> int:
                 "delivered": len(passages),
                 "errors": len(global_errors),
                 "warnings": len(global_warnings),
+                "explained_warnings": len(review_notes),
+                "pending_review": any_pending_review,
             },
         },
     }

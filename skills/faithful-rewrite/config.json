@@ -1,6 +1,6 @@
 {
   "schema_version": "faithful-rewrite-config/v1",
-  "skill_version": "1.1.0",
+  "skill_version": "1.2.0",
   "paths": {
     "default_input": "/input/case.json",
     "default_work": "/app/work",
@@ -12,7 +12,7 @@
     "max_response_tokens_including_reasoning": 16384
   },
   "checks": {
-    "min_fidelity_rows": 3,
+    "min_fidelity_rows": 1,
     "max_length_ratio": 1.35,
     "status_terms": [
       "拟",

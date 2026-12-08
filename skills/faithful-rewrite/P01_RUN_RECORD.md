@@ -10,10 +10,10 @@
 
 为验证同一 Skill 的加载、抽取、改写、核对与失败处理，构建了一个自建合成教育学期刊稿案例，案例 ID 为 `P01-SYNTHETIC`，含 E01–E09。该案例仅用于软件回归，不是平台材料，也不作为固定案例答案提交。
 
-- 输入 Word SHA-256：`6c97f8567b3e77a6824818f53ff9b91774900f5dbbe1bd9cc4e5005d6a8bc074`
-- case JSON SHA-256：`2908305eefac54f0d67cf32edc5f3f6ee5bdf34b0fdb86dcef034b55ad44112b`
-- config SHA-256：`20ccc535d39ad074234ba65436c8e7e80d7c0ed019392fb0a14be53518e27120`
-- 环境：Python 3.13.13；Skill 1.0.0；无网络；无第三方运行依赖
+- 输入 Word SHA-256：`416fad4fe5bbbe51a78663b481a1cee894f2668cb77b89482a8b2d95cea1819c`
+- case JSON SHA-256：`d732187956c7306fa9cc4fa015606302dbde115140c0fc857b17a911744dc781`
+- config SHA-256：`2fbb660fc315be801ddabd598cf7c93c5d711997b3d46cdb1cdc30d108073dc2`
+- 环境：Python 3.13.13；Skill 1.2.0；无网络；无第三方运行依赖
 - 命令：
 
 ```bash
@@ -21,7 +21,9 @@ python3 scripts/extract_targets.py case.json --work work --out output
 python3 scripts/build_result.py --work work --out output
 ```
 
-- 结果：9 个目标全部交付，34 条详细保真记录、9 条逐目标保真摘要，0 个自动检查错误；1 个重复数字压缩警告已记录原因。
+- 结果：9 个目标全部交付，34 条详细保真记录、9 条逐目标保真摘要，0 错误、0 未解释警告；重复数字压缩由 `deleted (repeat)` 记录解释，最终状态为 `success`。
 - 异常路径：锁定文本丢失、数字改变、目标缺失、Word 缺失均按预期失败或标记为 `unable_to_determine`。
 - 编号变体：裸编号、中文括号和批注编号通过；要求表中的编号范围未误判。
+- 三类聚焦案例：C01-like、C02-like、C03-like 各 8 目标，均成功交付；验证了方案状态、性状方向、种子质量例外、零模型、机制未验证、自述与互动序列、构造示例和外推边界。
+- 需求读取：`task.md`、共用任务、共用输出要求和 `output_contract` 均进入 `targets.json`；真正待复核仍返回 `partial`。
 - 产物：本次按 Harbor 约定不提交合成案例的正式测试输出；此处仅保留可复现运行记录与哈希。

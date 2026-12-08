@@ -245,6 +245,31 @@ def extract_locked_spans(case: dict, comments: dict[str, dict], requirement_para
     return spans
 
 
+
+def read_optional_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except Exception:
+        return ""
+
+
+def content_control_target_ids(p: ET.Element, parents: dict[ET.Element, ET.Element]) -> list[str]:
+    ids = []
+    cur = parents.get(p)
+    while cur is not None:
+        if cur.tag == qn("sdtPr"):
+            for child in list(cur):
+                if child.tag in (qn("tag"), qn("alias")):
+                    val = child.attrib.get(qn("val"), "")
+                    m = TARGET_RE.search(val)
+                    if m:
+                        tid = f"E{int(m.group(1)):02d}"
+                        if tid not in ids:
+                            ids.append(tid)
+        cur = parents.get(cur)
+    return ids
+
+
 def strip_labels(text: str, target_id: str) -> str:
     patterns = [
         rf"\[{re.escape(target_id)}\]",
@@ -259,7 +284,7 @@ def strip_labels(text: str, target_id: str) -> str:
     return out.strip()
 
 
-def skeleton(case_id: str, evidence: list[dict], status: str, uncertainties: list[str], source: dict, version: str = "1.1.0") -> dict:
+def skeleton(case_id: str, evidence: list[dict], status: str, uncertainties: list[str], source: dict, version: str = "1.2.0") -> dict:
     return {
         "case_id": case_id,
         "result": {
@@ -298,9 +323,9 @@ def main() -> int:
     input_path = Path(args.input).expanduser().resolve()
     try:
         cfg = load_json(Path(__file__).resolve().parent.parent / "config.json")
-        skill_version = str(cfg.get("skill_version", "1.1.0"))
+        skill_version = str(cfg.get("skill_version", "1.2.0"))
     except Exception:
-        skill_version = "1.1.0"
+        skill_version = "1.2.0"
 
     if input_path.suffix.lower() == ".docx":
         case = {"case_id": input_path.stem, "material": {"path": input_path.name, "filename": input_path.name}}
@@ -317,12 +342,27 @@ def main() -> int:
             return 0
 
     case_id = str(case.get("case_id") or case.get("id") or case_path.parent.name)
+    task_md_candidates = [Path("/input/task.md"), case_path.parent / "task.md"]
+    task_md_path = next((p for p in task_md_candidates if p.is_file()), None)
+    task_md_text = read_optional_text(task_md_path) if task_md_path else ""
+    common_paths = {}
+    common_texts = {}
+    for key in ("common_task", "common_output"):
+        rel = case.get(key)
+        if isinstance(rel, str) and rel.strip():
+            cp = (case_path.parent / rel).resolve()
+            common_paths[key] = str(cp)
+            common_texts[key] = read_optional_text(cp)
+    output_contract = case.get("output_contract") or {}
     material = case.get("material") or {}
     docx_path = resolve_material(case_path, case, str(input_path) if input_path.suffix.lower() == ".docx" else None)
     source = {
         "case_path": str(case_path),
         "material_declared": material,
         "resolved_material": str(docx_path) if docx_path else None,
+        "task_md_path": str(task_md_path) if task_md_path else None,
+        "common_paths": common_paths,
+        "output_contract": output_contract,
     }
     if docx_path is None:
         msg = "Word material not found; no manuscript text was reconstructed from the case description."
@@ -366,6 +406,9 @@ def main() -> int:
                         tid = f"E{int(next(g for g in m.groups() if g)):02d}"
                         if tid not in ids:
                             ids.append(tid)
+                for tid in content_control_target_ids(p, parents):
+                    if tid not in ids:
+                        ids.append(tid)
                 rec = {
                     "paragraph_index": idx,
                     "text": text,
@@ -407,6 +450,18 @@ def main() -> int:
         print(msg)
         return 0
 
+    fallback_candidates = []
+    if not evidence:
+        for rec in paragraphs:
+            if rec["highlighted_spans"] or rec["comments"]:
+                fallback_candidates.append({
+                    "paragraph_index": rec["paragraph_index"],
+                    "text": rec["text"],
+                    "highlighted_spans": rec["highlighted_spans"],
+                    "comments": rec["comments"],
+                    "reason": "Highlighted or commented paragraph has no reliable E## identifier; manual inspection required.",
+                })
+
     evidence.sort(key=lambda x: (x["paragraph_index"], x["id"]))
     target_ids = [e["id"] for e in evidence]
     duplicates = [k for k, v in Counter(target_ids).items() if v > 1]
@@ -426,7 +481,12 @@ def main() -> int:
         "case_id": case_id,
         "source": source,
         "case_metadata": {k: v for k, v in case.items() if k != "material"},
+        "task_md_text": task_md_text,
+        "common_task_text": common_texts.get("common_task", ""),
+        "common_output_text": common_texts.get("common_output", ""),
+        "output_contract": output_contract,
         "requirements": requirements,
+        "fallback_candidates": fallback_candidates,
         "locked_spans": locked_spans,
         "targets": evidence,
         "context": paragraphs,
@@ -444,6 +504,13 @@ def main() -> int:
             "issue": "",
             "change": "",
             "fidelity": [],
+            "fidelity_summary": {
+                "fact_preserved": None,
+                "evidence_preserved": None,
+                "strength_preserved": None,
+                "pending_review": False,
+            },
+            "review_note": "",
             "review_flag": "",
         }
         for ev in evidence
@@ -454,7 +521,12 @@ def main() -> int:
 
     status = "partial" if evidence else "unable_to_determine"
     if not evidence:
-        uncertainties.append("No numbered E## targets were found in paragraph text or attached comments.")
+        if fallback_candidates:
+            uncertainties.append(
+                f"No numbered E## targets were found; {len(fallback_candidates)} highlighted/commented fallback candidate(s) require manual inspection."
+            )
+        else:
+            uncertainties.append("No numbered E## targets were found in paragraph text, comments or content-control tags.")
     result = skeleton(case_id, evidence, status, uncertainties, source, skill_version)
     result["run_record"]["steps"].append("write targets.json and edits template")
     write_json(out / "result.json", result)

@@ -1,6 +1,6 @@
 # faithful-rewrite
 
-A reusable Skill for faithful, drop-in rewriting of numbered scientific passages. Version 1.1.0 adds fixed Harbor paths, broader target-label recognition and per-target fidelity summaries.
+A reusable Skill for faithful, drop-in rewriting of numbered scientific passages. Version 1.2.0 adds common-instruction ingestion, explained-warning status semantics, normalized fidelity matching, fallback candidates and three focused regression cases.
 
 ## Quick start
 
@@ -14,7 +14,7 @@ Outputs:
 
 - `/app/output/result.json` — unified machine-readable result
 - `/app/output/result.md` — readable replacements and fidelity checklist
-- `/app/work/targets.json` — extracted source targets, comments, highlights and context
+- `/app/work/targets.json` — extracted source targets, comments, highlights, context, common instructions and output contract
 
 ## Requirements
 

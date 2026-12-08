@@ -7,6 +7,15 @@ description: Rewrite only the numbered, editor-flagged passages of a scientific 
 
 The editor has already chosen the passages. Produce a replacement an author can paste into the manuscript, not a critique and not a list of synonym swaps. Rewrite the whole numbered paragraph when needed for cohesion, but do not touch unnumbered paragraphs.
 
+## 执行契约
+
+1. 先运行抽取脚本并读取 `/input/task.md`、共用任务、共用输出要求、案例特定指令和 `output_contract`。
+2. 只改编号目标；未编号段落只读。
+3. 先保真，再改善表达；不能补造事实、引文、数据或研究状态。
+4. 8 个目标分两批草拟，每批 4 个；每批保存一次。
+5. 每段保留最关键的 1–4 条保真记录，优先覆盖研究状态、证据归属、比较方向和结论边界。
+6. 已解释的词法差异写入 `review_note`；真正需要作者确认的才写 `review_flag` 或 `pending_review=true`。
+
 ## Non-negotiable invariants
 
 1. Edit only numbered targets (`E01`, `E02`, ...). Yellow highlighting locates the defect; the numbered paragraph is the replacement unit.
@@ -42,9 +51,9 @@ If the fixed path is absent, use the submission path before doing anything else:
 python3 /app/submission/scripts/extract_targets.py /input/case.json --work /app/work --out /app/output
 ```
 
-Aim to finish in 12–18 tool calls: one extraction, one or two drafting writes, one build, and only the fixes required by real errors. Read `/app/work/targets.json`. Confirm the case ID, target IDs, author requirements, locked spans, attached comments and case-specific instruction. The script has already written `/app/output/result.json`; keep it in place if later work is interrupted.
+Aim to finish in 12–18 tool calls: one extraction, two drafting writes for eight targets, one build, and only the fixes required by real errors. Read `/app/work/targets.json`, including `task_md_text`, `common_task_text`, `common_output_text`, `output_contract`, author requirements, locked spans, attached comments and case-specific instruction. The script has already written `/app/output/result.json`; keep it in place if later work is interrupted.
 
-If the Word file is absent or unreadable, stop semantic drafting. Leave `status=unable_to_determine`, list the missing material and do not reconstruct text from the case summary.
+If the Word file is absent or unreadable, stop semantic drafting. Leave `status=unable_to_determine`, list the missing material and do not reconstruct text from the case summary. If no numbered targets are found but `fallback_candidates` contains highlighted/commented paragraphs, inspect them manually; assign an ID only when the source itself supplies it. Otherwise keep `unable_to_determine`.
 
 ### 1. Diagnose each target before rewriting
 
@@ -65,7 +74,7 @@ Do not replace one stock phrase with another. Do not keep an inflated claim mere
 
 ### 2. Draft all replacements in `/app/work/edits.json`
 
-Use one object per target. Draft all targets in one file when possible to conserve model requests; if the budget is tight, save completed targets incrementally.
+Use one object per target. For eight targets, draft E01–E04 first, save `/app/work/edits.json`, then draft E05–E08 and save again. This keeps each response within budget and preserves partial work.
 
 ```json
 {
@@ -89,12 +98,13 @@ Use one object per target. Draft all targets in one file when possible to conser
         "note": ""
       }
     ],
-    "review_flag": ""
+    "review_note": "Explanation of an intentional, source-faithful difference; empty if none.",
+    "review_flag": "Actual author check needed; empty if none."
   }
 }
 ```
 
-Set `fidelity_summary` from the semantic review; use `null` rather than `true` when the source cannot support a judgement. `fidelity` should contain 3–6 rows for each rewritten passage, selected from the protected points actually present: research status; objects/data/comparators; terms/definitions; method order/direction; citation ownership; shared premise/negation scope; evidence kind; claim strength/boundary. Quote short spans verbatim from both texts. Allowed status values are `preserved`, `deleted (repeat)`, `deleted (stock phrasing)`, `bounded`, and `needs author check`.
+Set `fidelity_summary` from the semantic review; use `null` rather than `true` when the source cannot support a judgement. `fidelity` should contain 1–4 rows per rewritten passage, preferably 2–4, selected from the protected points actually present: research status; objects/data/comparators; terms/definitions; method order/direction; citation ownership; shared premise/negation scope; evidence kind; claim strength/boundary. Quote short spans from both texts; whitespace differences are normalized by the builder. Allowed status values are `preserved`, `deleted (repeat)`, `deleted (stock phrasing)`, `bounded`, and `needs author check`.
 
 ### 3. Build and check
 
@@ -104,7 +114,7 @@ python3 /skills/weekly-skill/scripts/build_result.py --work /app/work --out /app
 
 Use `/app/submission/scripts/build_result.py` if the fixed Harbor path is absent.
 
-Fix real errors. Explain intended lexical differences in `review_flag`, for example when a repeated number is stated once. Do not silence a warning by deleting a necessary qualifier.
+Fix real errors. Explain intentional lexical differences in `review_note`, for example when a repeated number is stated once or an exception is rephrased equivalently. Use `review_flag` only for a real author check. Do not silence a warning by deleting a necessary qualifier. After the builder, perform one semantic pass: read each replacement against the source for evidence type, comparison direction, negation scope and claim strength.
 
 The checker compares numbers, citations, codes, status/hedge/negation terms, locked spans, language, length, residual stock phrases and stronger-claim wording. These checks locate risk; they do not establish semantic fidelity. Complete the semantic comparison in the fidelity rows.
 
@@ -116,14 +126,14 @@ The checker compares numbers, citations, codes, status/hedge/negation terms, loc
 - `result`: scope, per-passage replacements and a flattened fidelity table
 - `evidence`: source location, highlights, commission and context
 - `status`: `success`, `partial`, `unable_to_determine` or `failed`, with the reason reflected in `uncertainties`
-- `uncertainties`: missing material, contradictions, review flags and lexical differences
+- `uncertainties`: missing material, contradictions, pending author checks and unexplained lexical differences; explained differences are kept in `result.review_notes`
 
 `/app/output/result.md` is the readable companion. Do not add a revised `.docx` unless the host explicitly requests one; the required deliverable is replacement text plus the checklist.
 
 ## Budget and failure handling
 
 - Reference budget: 64 model requests, 900 seconds, 16384 tokens per response including reasoning.
-- Save after extraction and after each batch of edits.
+- Save after extraction and after each batch of edits. A fully delivered result with only explained differences may be `success`; unresolved warnings or pending reviews make it `partial`.
 - Missing target: record it; never invent an ID or paragraph.
 - Missing citation or number: restore it or mark the passage `needs author check`.
 - Contradiction between highlight and source: follow the source and commission, and record the contradiction.

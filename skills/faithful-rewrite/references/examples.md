@@ -46,3 +46,27 @@ These examples are invented to illustrate the workflow. They are not P01 or fixe
 > 先前研究报告的识别率为 95% [1]。本方案以该值为设计目标，尚未验证；该结果不适用于所有叶片类型。
 
 **Why it works**: the citation stays with the prior report, the design target remains unverified, and the exception keeps its original scope.
+
+## Example 4 — trait direction, exception and null model
+
+**Original**
+
+> [E04] 观测多样性低于零模型预期，说明氮添加显著降低了多样性。种子质量整体下降，只有豆科物种例外。
+
+**Replacement**
+
+> 观测多样性低于零模型预期。种子质量总体下降，豆科物种为例外。
+
+**Why it works**: the null-model comparison remains a comparison, the causal claim is removed, the seed-mass direction stays negative, and the legume exception keeps its exclusive scope.
+
+## Example 5 — self-report versus interaction sequence
+
+**Original**
+
+> [E05] Participants reported that code-switching helped them explain technical terms. The interaction sequence showed the teacher repeating a term after a student used it in Chinese.
+
+**Replacement**
+
+> Participants said code-switching helped them explain technical terms. In the interaction sequence, the teacher repeated a term after a student used it in Chinese.
+
+**Why it works**: the first sentence remains participant self-report; the second remains an observed sequence. The rewrite does not turn either into a general learning effect.
