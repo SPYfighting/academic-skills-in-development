@@ -76,6 +76,23 @@ def check_svg(svg_path, spec, meta):
             missing_types.append(typ)
     checks.append({"name": "legend_covers_entity_types", "ok": not missing_types, "detail": "missing: " + ", ".join(missing_types) if missing_types else "ok"})
 
+    # Data contract: categories, series lengths, labels, and error lengths.
+    data_ok, data_detail = True, []
+    for d in spec.get("data", []):
+        cats = d.get("categories") or []
+        if not d.get("series"):
+            data_ok = False; data_detail.append("%s: no series" % d.get("id"))
+        if not d.get("x_label") or not d.get("y_label"):
+            data_ok = False; data_detail.append("%s: missing axis label" % d.get("id"))
+        for s in d.get("series", []):
+            vals = s.get("values") or []
+            if cats and len(vals) != len(cats):
+                data_ok = False; data_detail.append("%s/%s: %d values vs %d categories" % (d.get("id"), s.get("label"), len(vals), len(cats)))
+            errs = s.get("errors") or []
+            if errs and len(errs) != len(vals):
+                data_ok = False; data_detail.append("%s/%s: %d errors vs %d values" % (d.get("id"), s.get("label"), len(errs), len(vals)))
+    checks.append({"name": "data_contract", "ok": data_ok, "detail": "; ".join(data_detail) if data_detail else "ok"})
+
     # Arrow markers
     defs = root.find(ns + "defs")
     checks.append({"name": "arrow_markers_defined", "ok": defs is not None and len(defs.findall(ns + "marker")) >= 4,

@@ -104,6 +104,16 @@ def extract_from_text(text, source_name, locator_prefix=""):
     return entities, relations, evidence
 
 
+def _norm_header(text):
+    text = re.sub(r"[\(\[].*?[\)\]]", "", str(text or ""))
+    return re.sub(r"[^a-z0-9]+", "", text.lower())
+
+
+def _error_base(text):
+    m = re.match(r"^(.*?)[\s_-]*(sd|sem|se|err|error|stdev|std)$", str(text or "").strip(), re.I)
+    return m.group(1).strip() if m else None
+
+
 def extract_rows(rows, source_name):
     if len(rows) < 2:
         return None, None
@@ -112,10 +122,9 @@ def extract_rows(rows, source_name):
     if len(header) < 2 or not body:
         return None, None
     categories = [str(r[0]).strip() if r[0] is not None else "" for r in body]
-    series = []
-    for col in range(1, len(header)):
-        vals = []
-        ok = 0
+
+    def numeric(col):
+        vals, ok = [], 0
         for r in body:
             if col >= len(r) or r[col] is None:
                 vals.append(None); continue
@@ -124,13 +133,55 @@ def extract_rows(rows, source_name):
                 vals.append(float(raw)); ok += 1
             except ValueError:
                 vals.append(None)
-        if ok >= max(2, len(body) // 2):
-            series.append({"label": header[col] or "series %d" % col, "values": vals})
+        return vals if ok >= max(2, len(body) // 2) else None
+
+    # Separate data columns from error columns such as WT_sd / KO_SEM.
+    error_cols = {}
+    for col in range(1, len(header)):
+        base = _error_base(header[col])
+        if base:
+            vals = numeric(col)
+            if vals is not None:
+                error_cols[col] = (base, vals)
+    series = []
+    used_error_cols = set()
+    for col in range(1, len(header)):
+        if col in error_cols:
+            continue
+        vals = numeric(col)
+        if vals is None:
+            continue
+        err_vals = None
+        base_key = _norm_header(header[col])
+        for ecol, (base, evals) in error_cols.items():
+            if ecol in used_error_cols:
+                continue
+            if _norm_header(base) == base_key:
+                err_vals = evals
+                used_error_cols.add(ecol)
+                break
+        item = {"label": header[col] or "series %d" % col, "values": vals}
+        if err_vals is not None:
+            item["errors"] = err_vals
+        series.append(item)
+    # If one unpaired error column remains and one series exists, attach it.
+    if len(series) == 1:
+        for ecol, (base, evals) in error_cols.items():
+            if ecol not in used_error_cols:
+                series[0]["errors"] = evals
+                used_error_cols.add(ecol)
+                break
     if not series:
         return None, None
     chart = "bar" if len(categories) <= 6 else "line"
+    y_label = series[0]["label"]
+    for col in range(1, len(header)):
+        m = re.search(r"[\(\[](.+?)[\)\]]", header[col])
+        if m:
+            y_label = m.group(1).strip()
+            break
     data = {"id": "D1", "panel": "B", "chart": chart,
-            "title": "", "x_label": header[0], "y_label": series[0]["label"],
+            "title": "", "x_label": header[0], "y_label": y_label,
             "categories": categories, "series": series, "evidence": ["EV1"]}
     ev = {"id": "EV1", "source": Path(source_name).name, "locator": "rows 2-%d" % len(rows),
           "quote": "columns: " + ", ".join(header)}
@@ -223,6 +274,14 @@ def build(profile):
                 data["panel"] = chr(66 + len(data_items)) if len(data_items) < 24 else "B"
                 evidence.append(data_ev)
                 data_items.append(data)
+    task_hint = str(profile.get("task_md_preview") or "").lower()
+    for item in data_items:
+        if "scatter" in task_hint or "散点" in task_hint:
+            item["chart"] = "scatter"
+        elif "line" in task_hint or "折线" in task_hint:
+            item["chart"] = "line"
+        elif "bar" in task_hint or "柱状" in task_hint:
+            item["chart"] = "bar"
     panels = [{"id": "A", "title": ""}] if entities else []
     if not entities:
         for i, item in enumerate(data_items):

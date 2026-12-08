@@ -276,6 +276,11 @@ def render_case(spec_path, output_dir, work_dir, input_dir=None, profile=None):
         "uncertainties": uncertainties,
         "warnings": warnings,
         "sources": [e.get("source") for e in evidence],
+        "data": [{"id": d.get("id"), "chart": d.get("chart"), "x_label": d.get("x_label"),
+                  "y_label": d.get("y_label"), "categories": len(d.get("categories") or []),
+                  "series": [{"label": x.get("label"), "values": len(x.get("values") or []),
+                              "has_errors": bool(x.get("errors"))} for x in d.get("series") or []],
+                  "evidence": d.get("evidence", [])} for d in spec.get("data", [])],
     }
     contract = (profile or {}).get("output_contract") if profile else None
     if contract is None and (work_dir / "case_profile.json").exists():
