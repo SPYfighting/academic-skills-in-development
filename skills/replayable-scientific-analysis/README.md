@@ -19,7 +19,16 @@ The hidden case supplies the task and data. The Skill supplies a repeatable exec
 
 ## Dependencies
 
-Python 3.9+. The full workflow uses pandas, NumPy, SciPy, statsmodels, and matplotlib. Discovery and contract checks use the standard library. See `requirements.txt`.
+Python 3.9+. The full workflow uses pandas, NumPy, SciPy, statsmodels, matplotlib, and scikit-learn for the optional classification baseline. Discovery and contract checks use the standard library. See `requirements.txt`.
+
+## v2 additions
+
+- Requirement-to-evidence coverage matrix.
+- Nested output-contract materialization and leaf-level gap reporting.
+- Validated many-to-one/one-to-many joins with unmatched-row accounting.
+- Reversible unit conversion and z-score/min-max standardization.
+- Optional standardized logistic-regression baseline with confusion matrix.
+- Independent recomputation of group tests, correlations, regressions, SQL outputs, and classification metrics.
 
 ## Minimal example
 

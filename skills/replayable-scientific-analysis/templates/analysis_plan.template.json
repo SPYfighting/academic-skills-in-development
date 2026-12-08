@@ -3,6 +3,8 @@
   "title": "TASK_SPECIFIC_TITLE",
   "sources": [],
   "cleaning": {},
+  "joins": [],
+  "requirements": [],
   "analyses": [],
   "figures": [],
   "report": {

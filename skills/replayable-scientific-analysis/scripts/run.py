@@ -7,6 +7,7 @@ import json
 import math
 import os
 import platform
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -42,6 +43,8 @@ def jsonable(obj):
         return {str(k): jsonable(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
         return [jsonable(v) for v in obj]
+    if isinstance(obj, np.ndarray):
+        return jsonable(obj.tolist())
     if isinstance(obj, (np.integer,)):
         return int(obj)
     if isinstance(obj, (np.floating,)):
@@ -93,7 +96,9 @@ def md_table(rows, columns=None):
     for _, row in df.iterrows():
         vals = []
         for v in row.tolist():
-            if pd.isna(v):
+            if isinstance(v, (list, dict, tuple, np.ndarray)):
+                vals.append(json.dumps(jsonable(v), ensure_ascii=False))
+            elif pd.isna(v):
                 vals.append("")
             elif isinstance(v, float):
                 vals.append(f"{v:.6g}")
@@ -103,26 +108,82 @@ def md_table(rows, columns=None):
     return "\n".join(lines)
 
 
-def contract_keys(contract):
+def _contract_name(item):
+    if isinstance(item, str):
+        return item
+    if isinstance(item, dict):
+        return item.get("name") or item.get("key") or item.get("field")
+    return None
+
+
+def contract_leaves(contract, prefix=""):
+    """Return (dot.path, spec) leaves while preserving nested contract shape."""
     if isinstance(contract, dict):
-        return [str(k) for k in contract.keys()]
+        meta = {"type", "required", "description", "format", "items", "enum"}
+        if meta.intersection(contract.keys()) and not any(k not in meta for k in contract):
+            return [(prefix.strip("."), contract)]
+        leaves = []
+        for key, value in contract.items():
+            path = (prefix + "." + str(key)).strip(".")
+            leaves.extend(contract_leaves(value, path))
+        return leaves
     if isinstance(contract, list):
-        out = []
-        for x in contract:
-            if isinstance(x, str):
-                out.append(x)
-            elif isinstance(x, dict):
-                name = x.get("name") or x.get("key") or x.get("field")
-                if name:
-                    out.append(str(name))
-        return out
-    return []
+        if prefix:
+            return [(prefix.strip("."), contract)]
+        leaves = []
+        for item in contract:
+            name = _contract_name(item)
+            if name:
+                leaves.append((str(name), item))
+        return leaves
+    return [(prefix.strip("."), contract)]
+
+
+def lookup_path(mapping, path):
+    if not isinstance(mapping, dict):
+        return None
+    if path in mapping:
+        return mapping[path]
+    cur = mapping
+    for part in re.split(r"[./]", path):
+        if not isinstance(cur, dict) or part not in cur:
+            return None
+        cur = cur[part]
+    return cur
+
+
+def set_path(mapping, path, value):
+    parts = re.split(r"[./]", path)
+    cur = mapping
+    for part in parts[:-1]:
+        nxt = cur.get(part)
+        if not isinstance(nxt, dict):
+            nxt = {}
+            cur[part] = nxt
+        cur = nxt
+    cur[parts[-1]] = value
 
 
 def is_required(spec):
     if isinstance(spec, dict):
         return spec.get("required", True) is not False
     return True
+
+
+def materialize_contract(contract, values, artifacts, defaults):
+    materialized, gaps = {}, []
+    for path, spec in contract_leaves(contract):
+        if not path:
+            continue
+        value = lookup_path(values, path)
+        if value is None:
+            value = lookup_path(artifacts, path)
+        if value is None:
+            value = defaults.get(path.split(".")[-1])
+        set_path(materialized, path, value)
+        if is_required(spec) and value is None:
+            gaps.append(path)
+    return materialized, gaps
 
 
 class Runner:
@@ -141,7 +202,7 @@ class Runner:
         if str(self.plan.get("case_id")) != self.case_id:
             raise ValueError("plan case_id does not match discovered case_id")
         self.contract = self.profile.get("output_contract")
-        self.keys = contract_keys(self.contract)
+        self.keys = [path for path, _ in contract_leaves(self.contract)]
         self.datasets = {}
         self.artifacts = {"cleaned": [], "analyses": [], "figures": [], "reports": [], "qa": []}
         self.cleaning_ledger = []
@@ -153,6 +214,8 @@ class Runner:
         self.log_lines = []
         self.result = {}
         self.contract_gaps = []
+        self.requirement_gaps = []
+        self.requirements_matrix = []
         self.out.mkdir(parents=True, exist_ok=True)
         self.work.mkdir(parents=True, exist_ok=True)
         (self.out / "cleaned").mkdir(exist_ok=True)
@@ -166,11 +229,41 @@ class Runner:
         with (self.out / "run.log").open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(jsonable(row), ensure_ascii=False) + "\n")
 
+    def evaluate_requirements(self):
+        matrix, gaps = [], []
+        for req in self.plan.get("requirements") or []:
+            rid = str(req.get("id") or len(matrix) + 1)
+            evidence = req.get("evidence") or []
+            resolved, missing = [], []
+            for item in evidence:
+                item = str(item)
+                if item in self.analysis_results:
+                    ok = self.analysis_results[item].get("status") != "failed"
+                    resolved.append({"reference": item, "kind": "analysis", "exists": ok})
+                    if not ok: missing.append(item)
+                elif (self.out / item).is_file():
+                    resolved.append({"reference": item, "kind": "artifact", "exists": True})
+                elif (self.inp / item).is_file():
+                    resolved.append({"reference": item, "kind": "source", "exists": True})
+                else:
+                    resolved.append({"reference": item, "kind": "unknown", "exists": False})
+                    missing.append(item)
+            required = req.get("required", True) is not False
+            covered = not missing if required else bool(resolved)
+            row = {"id": rid, "requirement": req.get("requirement") or req.get("description"),
+                   "required": required, "covered": covered, "evidence": resolved, "missing": missing}
+            matrix.append(row)
+            if required and not covered:
+                gaps.append(rid)
+        return matrix, gaps
+
     def checkpoint(self, status="running"):
+        self.requirements_matrix, self.requirement_gaps = self.evaluate_requirements()
         descriptive = next((v for v in self.analysis_results.values() if v.get("type") == "descriptive"), None)
         comparison = next((v for v in self.analysis_results.values() if v.get("type") == "group_compare"), None)
         correlation = next((v for v in self.analysis_results.values() if v.get("type") == "correlation"), None)
         regression = next((v for v in self.analysis_results.values() if v.get("type") == "regression"), None)
+        classification = next((v for v in self.analysis_results.values() if v.get("type") == "classification"), None)
         query_result = next((v for v in self.analysis_results.values() if v.get("type") == "sql"), None)
         defaults = {
             "cleaned_data": [x["path"] for x in self.artifacts["cleaned"]],
@@ -180,22 +273,24 @@ class Runner:
             "group_comparison": comparison,
             "correlation": correlation,
             "regression": regression,
+            "model": regression,
+            "classification": classification,
             "query_result": query_result,
             "cleaning_report": self.cleaning_ledger,
+            "requirements": self.requirements_matrix,
             "figures": [x["path"] for x in self.artifacts["figures"]],
             "report": "report.md" if (self.out / "report.md").is_file() else None,
             "sources": self.profile.get("files", []),
             "quality": {"status": status, "errors": self.errors},
             "changes": self.cleaning_ledger,
         }
-        values = {}
-        for key in self.keys:
-            if key in self.plan.get("contract_values", {}):
-                values[key] = self.plan["contract_values"][key]
-            elif key in self.plan.get("artifacts", {}):
-                values[key] = self.plan["artifacts"][key]
-            else:
-                values[key] = defaults.get(key)
+        values, gaps = materialize_contract(
+            self.contract,
+            self.plan.get("contract_values", {}),
+            self.plan.get("artifacts", {}),
+            defaults,
+        )
+        self.contract_gaps = gaps
         self.result = {
             "schema_version": "scientific-analysis-result/v1",
             "case_id": self.case_id,
@@ -225,6 +320,8 @@ class Runner:
             "uncertainty_details": self.uncertainties,
             "change_details": self.cleaning_ledger,
             "contract_gaps": self.contract_gaps,
+            "requirements_matrix": self.requirements_matrix,
+            "requirement_gaps": self.requirement_gaps,
             "runtime": {
                 "python": platform.python_version(),
                 "pandas": pd.__version__,
@@ -372,6 +469,44 @@ class Runner:
                     affected = df.index[missing_mask].tolist()
                     cells_changed = missing
                     details.update({"column": col, "fill_value": jsonable(fill), "strategy": step.get("strategy")})
+                elif op == "convert_unit":
+                    col = step["column"]
+                    factor = float(step.get("factor", 1.0))
+                    offset = float(step.get("offset", 0.0))
+                    before_values = pd.to_numeric(df[col], errors="coerce")
+                    df[col] = before_values * factor + offset
+                    cells_changed = int((before_values != df[col]).sum())
+                    details.update({"column": col, "factor": factor, "offset": offset,
+                                    "formula": f"{col} * {factor} + {offset}"})
+                elif op == "standardize":
+                    cols = step.get("columns", [])
+                    method = step.get("method", "zscore")
+                    in_place = bool(step.get("in_place", False))
+                    params = {}
+                    for c in cols:
+                        series = pd.to_numeric(df[c], errors="coerce")
+                        if method == "zscore":
+                            center = float(series.mean())
+                            scale = float(series.std(ddof=0))
+                            if not scale or pd.isna(scale):
+                                raise ValueError("zscore requires non-zero standard deviation: " + c)
+                            transformed = (series - center) / scale
+                            params[c] = {"center": center, "scale": scale}
+                            suffix = "__z"
+                        elif method == "minmax":
+                            center = float(series.min())
+                            scale = float(series.max() - series.min())
+                            if not scale or pd.isna(scale):
+                                raise ValueError("minmax requires non-zero range: " + c)
+                            transformed = (series - center) / scale
+                            params[c] = {"min": center, "range": scale}
+                            suffix = "__minmax"
+                        else:
+                            raise ValueError("unsupported standardization method: " + method)
+                        target = c if in_place else c + suffix
+                        df[target] = transformed
+                        cells_changed += int(series.notna().sum())
+                    details.update({"columns": cols, "method": method, "in_place": in_place, "parameters": params})
                 elif op == "flag_outliers":
                     cols = step.get("columns", [])
                     method = step.get("method", "iqr")
@@ -406,6 +541,48 @@ class Runner:
             self.artifacts["cleaned"].append({"id": sid, "path": rel, "rows": len(df),
                                                "columns": list(df.columns), "sha256": sha256(self.out / rel)})
             self.log("clean", "cleaned dataset saved", dataset=sid, path=rel, rows=len(df))
+        write_json(self.out / "cleaning_ledger.json", self.cleaning_ledger)
+
+    def run_joins(self):
+        for spec in self.plan.get("joins") or []:
+            jid = str(spec["id"])
+            left_id, right_id = str(spec["left"]), str(spec["right"])
+            if left_id not in self.datasets or right_id not in self.datasets:
+                raise KeyError("join references unknown dataset: " + left_id + ", " + right_id)
+            left = self.datasets[left_id]["df"]
+            right = self.datasets[right_id]["df"]
+            kwargs = {"how": spec.get("how", "inner"),
+                      "suffixes": tuple(spec.get("suffixes", ["_left", "_right"])),
+                      "indicator": True}
+            if spec.get("on") is not None:
+                kwargs["on"] = spec["on"]
+            else:
+                kwargs["left_on"] = spec["left_on"]
+                kwargs["right_on"] = spec["right_on"]
+            if spec.get("validate"):
+                kwargs["validate"] = spec["validate"]
+            self.log("join", "starting", join=jid, left=left_id, right=right_id, **kwargs)
+            merged = left.merge(right, **kwargs)
+            unmatched_left = int((merged["_merge"] == "left_only").sum())
+            unmatched_right = int((merged["_merge"] == "right_only").sum())
+            merged = merged.drop(columns=["_merge"])
+            row = {"dataset": jid, "step": "join", "op": "join", "rows_before": len(left) + len(right),
+                   "rows_after": len(merged), "rows_changed": len(merged) - len(left),
+                   "cells_changed": 0, "affected_rows": [], "affected_rows_truncated": False,
+                   "details": {"left": left_id, "right": right_id, "how": kwargs["how"],
+                               "on": spec.get("on"), "left_on": spec.get("left_on"),
+                               "right_on": spec.get("right_on"), "validate": spec.get("validate"),
+                               "unmatched_left": unmatched_left, "unmatched_right": unmatched_right,
+                               "left_rows": len(left), "right_rows": len(right)},
+                   "status": "completed"}
+            self.cleaning_ledger.append(row)
+            self.datasets[jid] = {"df": merged, "source": {"type": "join", **spec}}
+            rel = "cleaned/" + jid + ".csv"
+            merged.to_csv(self.out / rel, index=False, encoding="utf-8")
+            self.artifacts["cleaned"].append({"id": jid, "path": rel, "rows": len(merged),
+                                               "columns": list(merged.columns), "sha256": sha256(self.out / rel)})
+            self.log("join", "completed", join=jid, rows=len(merged), unmatched_left=unmatched_left,
+                     unmatched_right=unmatched_right)
         write_json(self.out / "cleaning_ledger.json", self.cleaning_ledger)
 
     def describe(self, spec):
@@ -562,6 +739,46 @@ class Runner:
             diagnostics["jarque_bera_error"] = str(exc)
         return pd.DataFrame(rows), {"type": "regression", "formula": formula, "diagnostics": diagnostics}
 
+    def classification(self, spec):
+        from sklearn.metrics import accuracy_score, balanced_accuracy_score, classification_report, confusion_matrix, roc_auc_score
+        from sklearn.model_selection import train_test_split
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import StandardScaler
+        from sklearn.linear_model import LogisticRegression
+        df = self.datasets[spec["dataset"]]["df"].copy()
+        target = spec["target"]
+        features = spec.get("features") or [c for c in df.columns if c != target]
+        data = df[features + [target]].dropna().copy()
+        X = data[features].apply(pd.to_numeric, errors="coerce")
+        y = data[target]
+        keep = X.notna().all(axis=1)
+        X, y = X.loc[keep], y.loc[keep]
+        if y.nunique() < 2:
+            raise ValueError("classification target needs at least two classes")
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y, test_size=float(spec.get("test_size", 0.25)),
+            random_state=int(spec.get("random_state", 42)), stratify=y)
+        model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=int(spec.get("max_iter", 2000))))
+        model.fit(X_train, y_train)
+        pred = model.predict(X_test)
+        labels = sorted(list(pd.unique(y)))
+        report = classification_report(y_test, pred, labels=labels, output_dict=True, zero_division=0)
+        table = pd.DataFrame(report).T.reset_index().rename(columns={"index": "class"})
+        metrics = {"type": "classification", "dataset": spec["dataset"], "target": target,
+                   "features": features, "n": len(data), "train_n": len(X_train), "test_n": len(X_test),
+                   "test_size": float(spec.get("test_size", 0.25)), "random_state": int(spec.get("random_state", 42)),
+                   "accuracy": accuracy_score(y_test, pred), "balanced_accuracy": balanced_accuracy_score(y_test, pred),
+                   "confusion_matrix": confusion_matrix(y_test, pred, labels=labels).tolist(),
+                   "labels": labels, "classification_report": report,
+                   "model": "standardized_logistic_regression"}
+        if len(labels) == 2:
+            try:
+                proba = model.predict_proba(X_test)[:, 1]
+                metrics["roc_auc"] = roc_auc_score((y_test == labels[1]).astype(int), proba)
+            except Exception as exc:
+                metrics["roc_auc_error"] = str(exc)
+        return table, metrics
+
     def run_analyses(self):
         for spec in self.plan.get("analyses", []):
             aid = str(spec["id"])
@@ -577,6 +794,8 @@ class Runner:
                     payload = {"type": typ, "dataset": spec["dataset"], **extra}
                 elif typ == "regression":
                     table, payload = self.regression(spec)
+                elif typ == "classification":
+                    table, payload = self.classification(spec)
                 elif typ == "sql":
                     path = self.resolve_source_path(spec["path"])
                     uri = "file:" + str(path).replace("?", "%3f").replace("#", "%23") + "?mode=ro"
@@ -646,6 +865,18 @@ class Runner:
                     ax.hist(pd.to_numeric(df[spec["y"]], errors="coerce").dropna(), bins=int(spec.get("bins", 20)),
                             color=spec.get("color", "#4C78A8"))
                     ax.set_xlabel(spec["y"]); ax.set_ylabel("count")
+                elif typ == "confusion_matrix":
+                    payload = self.analysis_results[spec["analysis"]]
+                    mat = np.asarray(payload["confusion_matrix"])
+                    labels = payload.get("labels") or list(range(mat.shape[0]))
+                    im = ax.imshow(mat, cmap="Blues")
+                    ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, rotation=45, ha="right")
+                    ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels)
+                    for i in range(mat.shape[0]):
+                        for j in range(mat.shape[1]):
+                            ax.text(j, i, str(int(mat[i, j])), ha="center", va="center",
+                                    color="white" if mat[i, j] > mat.max() / 2 else "black")
+                    fig.colorbar(im, ax=ax)
                 elif typ == "heatmap":
                     cols = spec.get("columns") or [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
                     method = "spearman" if str(spec.get("method", "pearson")).startswith("sp") else "pearson"
@@ -689,6 +920,12 @@ class Runner:
         for src in self.plan.get("sources", []):
             ds = self.datasets.get(src["id"])
             lines.append(f"- `{src['id']}`: `{src['path']}`" + (f"; {len(ds['df'])} rows loaded" if ds else ""))
+        lines += ["", "## Requirement coverage", ""]
+        if self.requirements_matrix:
+            lines.append(md_table([{k: r.get(k) for k in ("id", "requirement", "required", "covered", "missing")}
+                                   for r in self.requirements_matrix]))
+        else:
+            lines.append("No explicit requirement matrix was supplied in the plan.")
         lines += ["", "## Cleaning and row accounting", ""]
         if self.cleaning_ledger:
             lines.append(md_table([{k: r.get(k) for k in ("dataset", "step", "op", "rows_before", "rows_after", "rows_changed", "cells_changed", "status")}
@@ -706,6 +943,15 @@ class Runner:
                 if payload.get("method"): lines.append(" Method: `" + str(payload["method"]) + "`.")
                 if payload.get("p_value") is not None: lines.append(f" p-value: {payload['p_value']:.6g}.")
                 if payload.get("effect_size"): lines.append(" Effect size: " + json.dumps(jsonable(payload["effect_size"]), ensure_ascii=False) + ".")
+                if payload.get("type") == "group_compare":
+                    lines.append(f" The analysis used {payload.get('n')} complete observations; assumption checks and group sizes are retained in the JSON result.")
+                elif payload.get("type") == "regression":
+                    diag = payload.get("diagnostics") or {}
+                    lines.append(f" The model used {diag.get('n')} observations and R²={diag.get('r_squared')}; coefficients and diagnostics are in the JSON result.")
+                elif payload.get("type") == "classification":
+                    lines.append(f" The held-out test set contained {payload.get('test_n')} observations; the split seed and confusion matrix are retained.")
+                elif payload.get("type") == "correlation":
+                    lines.append(f" Correlation method: {payload.get('method')}; pairwise sample sizes are retained.")
                 lines.append("")
                 csv_path = self.out / payload["csv"]
                 if csv_path.is_file():
@@ -731,16 +977,10 @@ class Runner:
         self.log("report", "written", path="report.md")
 
     def finalize(self):
-        missing = []
-        for key in self.keys:
-            value = self.result.get("output_contract", {}).get(key)
-            required = is_required(self.contract.get(key)) if isinstance(self.contract, dict) else True
-            if required and value is None:
-                missing.append(key)
-        status = "completed" if not self.errors and not missing else "partial"
-        self.contract_gaps = missing
+        missing = list(self.contract_gaps)
+        status = "completed" if not self.errors and not missing and not self.requirement_gaps else "partial"
         self.checkpoint(status)
-        self.log("finalize", "finished", status=status, contract_gaps=missing, errors=len(self.errors))
+        self.log("finalize", "finished", status=status, contract_gaps=missing, requirement_gaps=self.requirement_gaps, errors=len(self.errors))
         return status
 
     def run(self):
@@ -749,6 +989,8 @@ class Runner:
             self.load_sources()
             self.checkpoint("running")
             self.clean()
+            self.checkpoint("running")
+            self.run_joins()
             self.checkpoint("running")
             self.run_analyses()
             self.render_figures()

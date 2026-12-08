@@ -38,6 +38,35 @@
       }
     ]
   },
+  "joins": [],
+  "requirements": [
+    {
+      "id": "R1",
+      "requirement": "Remove the exact duplicate row and retain the flagged outlier.",
+      "evidence": [
+        "cleaning_ledger.json"
+      ],
+      "required": true
+    },
+    {
+      "id": "R2",
+      "requirement": "Report descriptive statistics and a two-group comparison.",
+      "evidence": [
+        "describe",
+        "compare"
+      ],
+      "required": true
+    },
+    {
+      "id": "R3",
+      "requirement": "Provide a data-driven figure and readable report.",
+      "evidence": [
+        "figures/measurement_by_condition.png",
+        "report.md"
+      ],
+      "required": true
+    }
+  ],
   "analyses": [
     {
       "id": "describe",

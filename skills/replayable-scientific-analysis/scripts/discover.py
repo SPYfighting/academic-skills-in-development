@@ -214,6 +214,8 @@ def make_template(case_id, files):
         "title": "TASK_SPECIFIC_TITLE",
         "sources": sources,
         "cleaning": {s["id"]: [] for s in sources},
+        "joins": [],
+        "requirements": [],
         "analyses": [],
         "figures": [],
         "report": {"title": "Analysis report", "summary": "Read task.md and the data dictionary first.",
