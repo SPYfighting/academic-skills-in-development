@@ -11,4 +11,4 @@
 - 反馈边界：公开评语未提供分项扣分，不能据此确定降分原因。
 - v2 验证：3/3 自动测试；UCI Concrete 50 项、Iris 43 项、Wine 43 项 QA 通过；轨迹 1291 events / 583 usable events；dry-run 通过。
 
-- v3：待提交；以 v1 为基线，新增混合契约、建议式需求矩阵、计划预检与报告解读；默认不加入分类/连接。
+- v3：attempt `150914`（2026-12-08 13:25 UTC），待评分；Skill commit `3c7bc9fe97d2d6b5f90f95f7510fd98130a980f8`；bundle SHA-256 `19debfbd64912c57761b4838a4b3bf03c627568a8548a29035186676f4bb70e9`；配额已用 3/5。
