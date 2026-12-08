@@ -12,8 +12,8 @@
 
 - 输入 Word SHA-256：`416fad4fe5bbbe51a78663b481a1cee894f2668cb77b89482a8b2d95cea1819c`
 - case JSON SHA-256：`d732187956c7306fa9cc4fa015606302dbde115140c0fc857b17a911744dc781`
-- config SHA-256：`2fbb660fc315be801ddabd598cf7c93c5d711997b3d46cdb1cdc30d108073dc2`
-- 环境：Python 3.13.13；Skill 1.2.0；无网络；无第三方运行依赖
+- config SHA-256：`4476a82e72bb8fe46f93283a1ca781946857e2460ea5320fb00fcc3053b0b27e`
+- 环境：Python 3.13.13；Skill 1.3.0；无网络；无第三方运行依赖
 - 命令：
 
 ```bash
@@ -26,4 +26,5 @@ python3 scripts/build_result.py --work work --out output
 - 编号变体：裸编号、中文括号和批注编号通过；要求表中的编号范围未误判。
 - 三类聚焦案例：C01-like、C02-like、C03-like 各 8 目标，均成功交付；验证了方案状态、性状方向、种子质量例外、零模型、机制未验证、自述与互动序列、构造示例和外推边界。
 - 需求读取：`task.md`、共用任务、共用输出要求和 `output_contract` 均进入 `targets.json`；真正待复核仍返回 `partial`。
+- AI-pattern 案例：8 目标全部成功，模式码与受保护语义同时通过；覆盖虚假对比、收尾、三段式、限定词、权威、防御性免责、必要限制、中文动词和被动句。
 - 产物：本次按 Harbor 约定不提交合成案例的正式测试输出；此处仅保留可复现运行记录与哈希。

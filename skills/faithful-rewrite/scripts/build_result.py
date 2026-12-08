@@ -240,6 +240,12 @@ def automatic_checks(target: dict, edit: dict, cfg: dict, locked_spans: list[str
     if ratio > c.get("max_length_ratio", 1.35):
         add_warning(f"replacement is {ratio:.2f}x original length; check for retained padding", bool(review_note))
 
+    pattern_code = str(edit.get("pattern_code") or "").strip()
+    known_patterns = set(cfg.get("pattern_codes", []))
+    checks["pattern_code"] = {
+        "value": pattern_code,
+        "known": (not pattern_code) or pattern_code in known_patterns,
+    }
     checks["explained_warnings"] = explained
     checks["ok"] = not errors and not warnings
     return checks, errors, warnings, explained
@@ -365,6 +371,7 @@ def main() -> int:
             "action": "kept_unchanged" if kept else "rewrite",
             "original": (target.get("source_quote") or target.get("text") or ""),
             "replacement": replacement,
+            "pattern_code": str(edit.get("pattern_code") or "").strip(),
             "issue_diagnosed": str(edit.get("issue") or "").strip(),
             "change_made": str(edit.get("change") or "").strip(),
             "fidelity_checklist": rows,
@@ -404,6 +411,7 @@ def main() -> int:
             "rewrites": [
                 {
                     "id": p["id"],
+                    "pattern_code": p["pattern_code"],
                     "original": p["original"],
                     "rewrite": p["replacement"],
                     "change_note": p["change_made"],

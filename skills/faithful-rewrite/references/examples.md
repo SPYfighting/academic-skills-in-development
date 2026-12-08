@@ -70,3 +70,39 @@ These examples are invented to illustrate the workflow. They are not P01 or fixe
 > Participants said code-switching helped them explain technical terms. In the interaction sequence, the teacher repeated a term after a student used it in Chinese.
 
 **Why it works**: the first sentence remains participant self-report; the second remains an observed sequence. The rewrite does not turn either into a general learning effect.
+
+## Example 6 — false contrast and repeated closer
+
+**Original**
+
+> [E06] This framework is not just a diagnostic tool; it is a roadmap for better decisions. That is the real win.
+
+**Replacement**
+
+> This framework supports diagnosis and decision-making.
+
+**Why it works**: the negative half names no real alternative, and the closer only repeats the claim. The replacement keeps both supported functions without staging.
+
+## Example 7 — defensive disclaimer versus necessary limit
+
+**Original**
+
+> [E07] We do not claim that these cases represent every context. The analysis focuses on three hospitals from 2015 to 2023.
+
+**Replacement**
+
+> The analysis focuses on three hospitals from 2015 to 2023.
+
+**Why it works**: the first sentence is a defensive restatement of scope; the second gives the actual boundary. If the source instead said the design cannot estimate population effects, that limitation would stay.
+
+## Example 8 — Chinese redundant verb and stacked modifier
+
+**Original**
+
+> [E08] 本研究正在对系统进行全面测试，并计划在周五进行配置调整。该测试用于对系统的稳定性进行验证。
+
+**Replacement**
+
+> 本研究正在全面测试系统，并计划在周五调整配置。该测试用于验证系统稳定性。
+
+**Why it works**: direct verbs replace redundant “进行”, while the ongoing state, plan, date, purpose and object remain unchanged.

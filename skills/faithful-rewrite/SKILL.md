@@ -15,6 +15,7 @@ The editor has already chosen the passages. Produce a replacement an author can 
 4. 8 个目标分两批草拟，每批 4 个；每批保存一次。
 5. 每段保留最关键的 1–4 条保真记录，优先覆盖研究状态、证据归属、比较方向和结论边界。
 6. 已解释的词法差异写入 `review_note`；真正需要作者确认的才写 `review_flag` 或 `pending_review=true`。
+7. 用 `references/ai-patterns.md` 做第二遍模式清扫，并在 `pattern_code` 记录主要模式。
 
 ## Non-negotiable invariants
 
@@ -31,6 +32,7 @@ The editor has already chosen the passages. Produce a replacement an author can 
 - `scripts/build_result.py`: validates `edits.json`, runs lexical invariant checks and writes `result.json` plus `result.md`.
 - `config.json`: version, paths, budget and bilingual lexical check lists.
 - `references/fidelity-protocol.md`: detailed diagnosis, protection and review rules.
+- `references/ai-patterns.md`: fine-grained diagnostic taxonomy for staging, rhythm, inflation, defensive wording and Chinese/English AI tells.
 - `references/examples.md`: short synthetic examples of diagnosis, rewriting and fidelity rows; these are illustrations, not case answers.
 
 Python 3.8+ standard library only. No network, model-specific package or external service is required.
@@ -57,7 +59,7 @@ If the Word file is absent or unreadable, stop semantic drafting. Leave `status=
 
 ### 1. Diagnose each target before rewriting
 
-For every target, read the full paragraph, its highlight, its commission, and the previous/next context. Identify the smallest set of moves that fixes the actual problem:
+For every target, read the full paragraph, its highlight, its commission, and the previous/next context. Consult `references/ai-patterns.md` and identify the smallest set of moves that fixes the actual problem. Record the primary code in `pattern_code`; use `OTHER` only when no listed pattern fits.
 
 | Problem | Preferred move |
 |---|---|
@@ -81,6 +83,7 @@ Use one object per target. For eight targets, draft E01–E04 first, save `/app/
   "E01": {
     "replacement": "Full drop-in paragraph text, without the E01 label.",
     "kept_unchanged": false,
+    "pattern_code": "STAGING_NOT_BUT",
     "issue": "Specific pattern and where it occurs.",
     "change": "Move applied and what replaced it.",
     "fidelity_summary": {
@@ -114,7 +117,7 @@ python3 /skills/weekly-skill/scripts/build_result.py --work /app/work --out /app
 
 Use `/app/submission/scripts/build_result.py` if the fixed Harbor path is absent.
 
-Fix real errors. Explain intentional lexical differences in `review_note`, for example when a repeated number is stated once or an exception is rephrased equivalently. Use `review_flag` only for a real author check. Do not silence a warning by deleting a necessary qualifier. After the builder, perform one semantic pass: read each replacement against the source for evidence type, comparison direction, negation scope and claim strength.
+Fix real errors. Explain intentional lexical differences in `review_note`, for example when a repeated number is stated once or an exception is rephrased equivalently. Use `review_flag` only for a real author check. Do not silence a warning by deleting a necessary qualifier. After the builder, perform two passes: first a pattern sweep for residual AI tells, then a semantic pass for evidence type, comparison direction, negation scope and claim strength. Re-run the builder after any style edit.
 
 The checker compares numbers, citations, codes, status/hedge/negation terms, locked spans, language, length, residual stock phrases and stronger-claim wording. These checks locate risk; they do not establish semantic fidelity. Complete the semantic comparison in the fidelity rows.
 

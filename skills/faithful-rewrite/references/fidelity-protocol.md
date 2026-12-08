@@ -61,4 +61,4 @@ Record the answer in the fidelity rows. Use `needs author check` when the source
 
 ## 5. Lexical checks are aids, not verdicts
 
-The builder flags possible drift in numbers, citations, status terms and locked spans. A flag can be a false positive when a duplicate was intentionally removed or a term was replaced by an exact equivalent. Explain such cases in `review_flag`. A clean lexical report does not prove that evidence ownership or claim strength was preserved.
+The builder flags possible drift in numbers, citations, status terms and locked spans. A flag can be a false positive when a duplicate was intentionally removed or a term was replaced by an exact equivalent. Explain such cases in `review_note`; reserve `review_flag` for a real author check. A clean lexical report does not prove that evidence ownership or claim strength was preserved. Run the pattern sweep in `ai-patterns.md` after the semantic check, then recheck fidelity after any style edit.

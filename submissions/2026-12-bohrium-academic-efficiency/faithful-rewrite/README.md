@@ -4,13 +4,11 @@
 - ARMI: `ARMI:2612.000030v1`
 - Route: Harbor external verifier via `playground submit`
 - Skill: `skills/faithful-rewrite/`
-- Current skill version: 1.2.0
-- Skill commit: `c38914d`
-- Immutable tag: `faithful-rewrite-v1.2.0`
+- Current skill version: 1.3.0
 - First attempt: `150516`, score 53/100, partial
 - Second attempt: `150662`, score 58.33/100, partial
-- Third attempt: `150916`, submitted / evaluating; score pending
+- Third attempt: `150916`, score 58.33/100, partial
+- Fourth attempt: preparation complete; submission pending
 - Quota: 3 of 5 used
-- Third bundle SHA-256: `65f0076c8efdfdffd5081867548112868051ffd2e84296f2958ae1dee5f3758e`
-- Third-version focus: common-instruction ingestion, status semantics, normalized fidelity matching, fallback candidates and three focused regression cases
+- Fourth-version focus: fine-grained AI-pattern taxonomy, pattern codes, second-pass sweep and pattern regression case
 - Public material issue: official P01 Word is absent from the public download; recorded in `skills/faithful-rewrite/P01_RUN_RECORD.md`

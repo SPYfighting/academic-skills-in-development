@@ -1,6 +1,6 @@
 # faithful-rewrite
 
-A reusable Skill for faithful, drop-in rewriting of numbered scientific passages. Version 1.2.0 adds common-instruction ingestion, explained-warning status semantics, normalized fidelity matching, fallback candidates and three focused regression cases.
+A reusable Skill for faithful, drop-in rewriting of numbered scientific passages. Version 1.3.0 adds a fine-grained AI-pattern taxonomy, pattern codes, a second-pass pattern sweep and a dedicated pattern regression case.
 
 ## Quick start
 

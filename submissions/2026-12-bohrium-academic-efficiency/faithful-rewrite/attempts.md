@@ -4,7 +4,14 @@
 |-|-|-|-|-|
 | 2026-12-08 07:12 | 150516 | 53 | scored / partial | 首次 Harbor 提交；bundle SHA-256 `373adcfaa53bb2cc7a1de047701a4a73c8c40d0f97ccf36e53b89c60776ca38e`；配额 1/5；Skill commit `f42406dba6a424f999b545af545cc046d3649403` |
 | 2026-12-08 09:50 | 150662 | 58.33 | scored / partial | 第二版 Harbor 提交；bundle SHA-256 `137dba89c4394019077c76e01d77e53718f0dbf79c2305ddec36e53f8ba086f9`；配额 2/5；Skill commit `97e9cda` |
-| 2026-12-08 13:27 | 150916 | 待评分 | submitted / evaluating | 第三版 Harbor 提交；bundle SHA-256 `65f0076c8efdfdffd5081867548112868051ffd2e84296f2958ae1dee5f3758e`；配额 3/5；Skill commit `c38914d`；tag `faithful-rewrite-v1.2.0` |
+| 2026-12-08 13:27 | 150916 | 58.33 | scored / partial | 第三版 Harbor 提交；bundle SHA-256 `65f0076c8efdfdffd5081867548112868051ffd2e84296f2958ae1dee5f3758e`；配额 3/5；Skill commit `c38914d`；tag `faithful-rewrite-v1.2.0` |
+
+## 第四版改动
+
+- 新增 `references/ai-patterns.md`，覆盖 21 类中英文 AI 表达模式。
+- 新增 `pattern_code` 和第二遍 pattern sweep。
+- 新增 8 目标 AI-pattern 回归案例，验证虚假对比、收尾、三段式、限定词、权威、防御性免责、必要限制、中文冗余和被动句。
+- 更新 NOTICE，记录 humanizer、Humanizer-zh 与 anti-defensive-writing 的概念来源；未复制源码或受许可限制文本。
 
 ## 第三版改动
 

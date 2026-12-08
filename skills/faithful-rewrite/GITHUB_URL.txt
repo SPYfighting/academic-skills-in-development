@@ -1,1 +1,1 @@
-https://github.com/SPYfighting/academic-skills-in-development/tree/faithful-rewrite-v1.2.0/skills/faithful-rewrite
+https://github.com/SPYfighting/academic-skills-in-development/tree/faithful-rewrite-v1.3.0/skills/faithful-rewrite

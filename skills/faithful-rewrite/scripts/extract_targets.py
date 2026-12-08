@@ -284,7 +284,7 @@ def strip_labels(text: str, target_id: str) -> str:
     return out.strip()
 
 
-def skeleton(case_id: str, evidence: list[dict], status: str, uncertainties: list[str], source: dict, version: str = "1.2.0") -> dict:
+def skeleton(case_id: str, evidence: list[dict], status: str, uncertainties: list[str], source: dict, version: str = "1.3.0") -> dict:
     return {
         "case_id": case_id,
         "result": {
@@ -323,9 +323,9 @@ def main() -> int:
     input_path = Path(args.input).expanduser().resolve()
     try:
         cfg = load_json(Path(__file__).resolve().parent.parent / "config.json")
-        skill_version = str(cfg.get("skill_version", "1.2.0"))
+        skill_version = str(cfg.get("skill_version", "1.3.0"))
     except Exception:
-        skill_version = "1.2.0"
+        skill_version = "1.3.0"
 
     if input_path.suffix.lower() == ".docx":
         case = {"case_id": input_path.stem, "material": {"path": input_path.name, "filename": input_path.name}}
@@ -501,6 +501,7 @@ def main() -> int:
         ev["id"]: {
             "replacement": "",
             "kept_unchanged": False,
+            "pattern_code": "",
             "issue": "",
             "change": "",
             "fidelity": [],
