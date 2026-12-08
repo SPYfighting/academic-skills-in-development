@@ -22,6 +22,7 @@ The editor has already chosen the passages. Produce a replacement an author can 
 - `scripts/build_result.py`: validates `edits.json`, runs lexical invariant checks and writes `result.json` plus `result.md`.
 - `config.json`: version, paths, budget and bilingual lexical check lists.
 - `references/fidelity-protocol.md`: detailed diagnosis, protection and review rules.
+- `references/examples.md`: short synthetic examples of diagnosis, rewriting and fidelity rows; these are illustrations, not case answers.
 
 Python 3.8+ standard library only. No network, model-specific package or external service is required.
 
@@ -29,13 +30,19 @@ Python 3.8+ standard library only. No network, model-specific package or externa
 
 ### 0. Extract and establish the contract
 
-Resolve `SKILL_DIR` as the directory containing this file, then run:
+Run the extractor by its fixed Harbor path. If a local installation uses another root, substitute that root explicitly; do not rely on an unset `SKILL_DIR` variable.
 
 ```bash
-python3 "$SKILL_DIR/scripts/extract_targets.py" /input/case.json --work /app/work --out /app/output
+python3 /skills/weekly-skill/scripts/extract_targets.py /input/case.json --work /app/work --out /app/output
 ```
 
-Read `/app/work/targets.json`. Confirm the case ID, target IDs, author requirements, locked spans, attached comments and case-specific instruction. The script has already written `/app/output/result.json`; keep it in place if later work is interrupted.
+If the fixed path is absent, use the submission path before doing anything else:
+
+```bash
+python3 /app/submission/scripts/extract_targets.py /input/case.json --work /app/work --out /app/output
+```
+
+Aim to finish in 12–18 tool calls: one extraction, one or two drafting writes, one build, and only the fixes required by real errors. Read `/app/work/targets.json`. Confirm the case ID, target IDs, author requirements, locked spans, attached comments and case-specific instruction. The script has already written `/app/output/result.json`; keep it in place if later work is interrupted.
 
 If the Word file is absent or unreadable, stop semantic drafting. Leave `status=unable_to_determine`, list the missing material and do not reconstruct text from the case summary.
 
@@ -67,6 +74,12 @@ Use one object per target. Draft all targets in one file when possible to conser
     "kept_unchanged": false,
     "issue": "Specific pattern and where it occurs.",
     "change": "Move applied and what replaced it.",
+    "fidelity_summary": {
+      "fact_preserved": true,
+      "evidence_preserved": true,
+      "strength_preserved": true,
+      "pending_review": false
+    },
     "fidelity": [
       {
         "point": "research status",
@@ -81,13 +94,15 @@ Use one object per target. Draft all targets in one file when possible to conser
 }
 ```
 
-`fidelity` should contain 3–6 rows for each rewritten passage, selected from the protected points actually present: research status; objects/data/comparators; terms/definitions; method order/direction; citation ownership; shared premise/negation scope; evidence kind; claim strength/boundary. Quote short spans verbatim from both texts. Allowed status values are `preserved`, `deleted (repeat)`, `deleted (stock phrasing)`, `bounded`, and `needs author check`.
+Set `fidelity_summary` from the semantic review; use `null` rather than `true` when the source cannot support a judgement. `fidelity` should contain 3–6 rows for each rewritten passage, selected from the protected points actually present: research status; objects/data/comparators; terms/definitions; method order/direction; citation ownership; shared premise/negation scope; evidence kind; claim strength/boundary. Quote short spans verbatim from both texts. Allowed status values are `preserved`, `deleted (repeat)`, `deleted (stock phrasing)`, `bounded`, and `needs author check`.
 
 ### 3. Build and check
 
 ```bash
-python3 "$SKILL_DIR/scripts/build_result.py" --work /app/work --out /app/output
+python3 /skills/weekly-skill/scripts/build_result.py --work /app/work --out /app/output
 ```
+
+Use `/app/submission/scripts/build_result.py` if the fixed Harbor path is absent.
 
 Fix real errors. Explain intended lexical differences in `review_flag`, for example when a repeated number is stated once. Do not silence a warning by deleting a necessary qualifier.
 

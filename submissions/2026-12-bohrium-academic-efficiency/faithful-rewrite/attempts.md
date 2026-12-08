@@ -2,7 +2,7 @@
 
 | 时间（UTC） | attempt id | 分数 | 状态 | 说明 |
 |-|-|-|-|-|
-| 2026-12-08 07:12 | 150516 | 待评分 | submitted / evaluating | 首次 Harbor 提交；bundle SHA-256 `373adcfaa53bb2cc7a1de047701a4a73c8c40d0f97ccf36e53b89c60776ca38e`；配额 1/5；Skill commit `f42406dba6a424f999b545af545cc046d3649403` |
+| 2026-12-08 07:12 | 150516 | 53 | scored / partial | 首次 Harbor 提交；bundle SHA-256 `373adcfaa53bb2cc7a1de047701a4a73c8c40d0f97ccf36e53b89c60776ca38e`；配额 1/5；Skill commit `f42406dba6a424f999b545af545cc046d3649403` |
 
 ## 提交前检查
 

@@ -1,14 +1,13 @@
 # faithful-rewrite
 
-A reusable Skill for faithful, drop-in rewriting of numbered scientific passages.
+A reusable Skill for faithful, drop-in rewriting of numbered scientific passages. Version 1.1.0 adds fixed Harbor paths, broader target-label recognition and per-target fidelity summaries.
 
 ## Quick start
 
 ```bash
-SKILL_DIR=/skills/weekly-skill
-python3 "$SKILL_DIR/scripts/extract_targets.py" /input/case.json --work /app/work --out /app/output
+python3 /skills/weekly-skill/scripts/extract_targets.py /input/case.json --work /app/work --out /app/output
 # Draft /app/work/edits.json using the schema in SKILL.md.
-python3 "$SKILL_DIR/scripts/build_result.py" --work /app/work --out /app/output
+python3 /skills/weekly-skill/scripts/build_result.py --work /app/work --out /app/output
 ```
 
 Outputs:

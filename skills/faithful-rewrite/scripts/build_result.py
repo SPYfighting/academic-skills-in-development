@@ -104,11 +104,10 @@ def find_terms(text: str, terms: list[str]) -> list[str]:
     return [term for term in terms if re.search(term_pattern(term), text, flags=re.IGNORECASE)]
 
 
-def check_fidelity_rows(target: dict, edit: dict) -> tuple[list[dict], list[str]]:
+def check_fidelity_rows(target: dict, edit: dict, minimum: int = 3) -> tuple[list[dict], list[str]]:
     rows = edit.get("fidelity") or []
     errors = []
     warnings = []
-    minimum = 3
     if len(rows) < minimum:
         warnings.append(f"fidelity checklist has {len(rows)} rows; at least {minimum} protected points are expected")
     cleaned = []
@@ -288,6 +287,7 @@ def main() -> int:
 
     passages = []
     fidelity_table = []
+    fidelity_summaries = []
     uncertainties = list(global_warnings)
     for target in targets:
         tid = target["id"]
@@ -301,7 +301,7 @@ def main() -> int:
             continue
         if kept and replacement != strip_target_label((target.get("source_quote") or target.get("text") or ""), tid):
             global_errors.append(f"{tid}: kept_unchanged is true but replacement is not verbatim")
-        rows, row_messages = check_fidelity_rows(target, edit)
+        rows, row_messages = check_fidelity_rows(target, edit, int(cfg.get("checks", {}).get("min_fidelity_rows", 3)))
         for msg in row_messages:
             (global_errors if "lacks" in msg or "not found" in msg or "not an object" in msg else global_warnings).append(f"{tid}: {msg}")
         checks, errors, warnings = automatic_checks(target, edit, cfg, targets_doc.get("locked_spans", []))
@@ -312,6 +312,16 @@ def main() -> int:
         review_flag = str(edit.get("review_flag") or "").strip()
         if review_flag:
             uncertainties.append(f"{tid}: {review_flag}")
+        fidelity_summary = edit.get("fidelity_summary") or {}
+        if not isinstance(fidelity_summary, dict):
+            fidelity_summary = {}
+        summary_row = {
+            "id": tid,
+            "fact_preserved": fidelity_summary.get("fact_preserved"),
+            "evidence_preserved": fidelity_summary.get("evidence_preserved"),
+            "strength_preserved": fidelity_summary.get("strength_preserved"),
+            "pending_review": bool(review_flag) or bool(fidelity_summary.get("pending_review")),
+        }
         passage = {
             "id": tid,
             "location": target.get("location", ""),
@@ -321,12 +331,14 @@ def main() -> int:
             "issue_diagnosed": str(edit.get("issue") or "").strip(),
             "change_made": str(edit.get("change") or "").strip(),
             "fidelity_checklist": rows,
+            "fidelity_summary": summary_row,
             "automatic_checks": checks,
             "review_flag": review_flag,
         }
         passages.append(passage)
         for row in rows:
             fidelity_table.append({"id": tid, **row})
+        fidelity_summaries.append(summary_row)
 
     if global_errors:
         status = "failed"
@@ -345,6 +357,9 @@ def main() -> int:
                 "rule": "Only numbered target paragraphs may be replaced; unnumbered paragraphs are context only.",
                 "target_ids": [t["id"] for t in targets],
                 "delivered_ids": [p["id"] for p in passages],
+                "case_specific_instruction": targets_doc.get("case_metadata", {}).get("case_specific_instruction", ""),
+                "requirement_texts": [r.get("text", "") for r in targets_doc.get("requirements", [])],
+                "locked_spans": targets_doc.get("locked_spans", []),
             },
             "passages": passages,
             "rewrites": [
@@ -358,7 +373,13 @@ def main() -> int:
                 for p in passages
             ],
             "fidelity_checklist": fidelity_table,
+            "fidelity_checklist_by_target": fidelity_summaries,
+            "fidelity_summary": fidelity_summaries,
             "fidelity_table": fidelity_table,
+            "replacements": [
+                {"id": p["id"], "replacement": p["replacement"], "action": p["action"]}
+                for p in passages
+            ],
         },
         "evidence": [
             {

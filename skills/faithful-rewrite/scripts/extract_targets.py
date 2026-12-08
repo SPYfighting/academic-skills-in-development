@@ -22,8 +22,8 @@ import xml.etree.ElementTree as ET
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
 TARGET_RE = re.compile(r"(?<![A-Za-z0-9])E\s*0*(\d{1,3})(?!\d)", re.IGNORECASE)
-LABEL_RE = re.compile(r"^\s*(?:\[\s*E\s*0*(\d{1,3})\s*\]|【\s*E\s*0*(\d{1,3})\s*】|E\s*0*(\d{1,3})\s*[:：])", re.IGNORECASE)
-COMMENT_TARGET_RE = re.compile(r"^\s*(?:\[\s*E\s*0*(\d{1,3})\s*\]|【\s*E\s*0*(\d{1,3})\s*】|E\s*0*(\d{1,3})\s*[:：])", re.IGNORECASE)
+LABEL_RE = re.compile(r"^\s*(?:\[\s*E\s*0*(\d{1,3})\s*\]|【\s*E\s*0*(\d{1,3})\s*】|E\s*0*(\d{1,3})(?=\s|[:：、.．)）]))", re.IGNORECASE)
+COMMENT_TARGET_RE = re.compile(r"^\s*(?:\[\s*E\s*0*(\d{1,3})\s*\]|【\s*E\s*0*(\d{1,3})\s*】|E\s*0*(\d{1,3})(?=\s|[:：、.．)）]))", re.IGNORECASE)
 LOCK_RE = re.compile(r"锁定|原样保留|保持不变|keep\s+exact|verbatim|unchanged", re.IGNORECASE)
 REQ_RE = re.compile(
     r"要求|范围|锁定|体裁|语言|不改|保留|编辑委托|scope|lock|language|genre|keep|unchanged|commission",
@@ -259,7 +259,7 @@ def strip_labels(text: str, target_id: str) -> str:
     return out.strip()
 
 
-def skeleton(case_id: str, evidence: list[dict], status: str, uncertainties: list[str], source: dict) -> dict:
+def skeleton(case_id: str, evidence: list[dict], status: str, uncertainties: list[str], source: dict, version: str = "1.1.0") -> dict:
     return {
         "case_id": case_id,
         "result": {
@@ -274,7 +274,7 @@ def skeleton(case_id: str, evidence: list[dict], status: str, uncertainties: lis
         "status": status,
         "uncertainties": uncertainties,
         "run_record": {
-            "skill_version": "1.0.0",
+            "skill_version": version,
             "stage": "extraction",
             "generated_at": now(),
             "python_version": platform.python_version(),
@@ -296,6 +296,11 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     input_path = Path(args.input).expanduser().resolve()
+    try:
+        cfg = load_json(Path(__file__).resolve().parent.parent / "config.json")
+        skill_version = str(cfg.get("skill_version", "1.1.0"))
+    except Exception:
+        skill_version = "1.1.0"
 
     if input_path.suffix.lower() == ".docx":
         case = {"case_id": input_path.stem, "material": {"path": input_path.name, "filename": input_path.name}}
@@ -307,7 +312,7 @@ def main() -> int:
         except Exception as exc:
             case = {"case_id": case_path.parent.name}
             err = f"Unable to read case JSON: {type(exc).__name__}: {exc}"
-            write_json(out / "result.json", skeleton(case["case_id"], [], "unable_to_determine", [err], {"case_path": str(case_path)}))
+            write_json(out / "result.json", skeleton(case["case_id"], [], "unable_to_determine", [err], {"case_path": str(case_path)}, skill_version))
             print(err)
             return 0
 
@@ -321,7 +326,7 @@ def main() -> int:
     }
     if docx_path is None:
         msg = "Word material not found; no manuscript text was reconstructed from the case description."
-        write_json(out / "result.json", skeleton(case_id, [], "unable_to_determine", [msg], source))
+        write_json(out / "result.json", skeleton(case_id, [], "unable_to_determine", [msg], source, skill_version))
         print(msg)
         return 0
 
@@ -398,7 +403,7 @@ def main() -> int:
             endnotes = parse_notes(zf, "word/endnotes.xml")
     except Exception as exc:
         msg = f"Unable to parse Word material: {type(exc).__name__}: {exc}"
-        write_json(out / "result.json", skeleton(case_id, [], "unable_to_determine", uncertainties + [msg], source))
+        write_json(out / "result.json", skeleton(case_id, [], "unable_to_determine", uncertainties + [msg], source, skill_version))
         print(msg)
         return 0
 
@@ -450,7 +455,7 @@ def main() -> int:
     status = "partial" if evidence else "unable_to_determine"
     if not evidence:
         uncertainties.append("No numbered E## targets were found in paragraph text or attached comments.")
-    result = skeleton(case_id, evidence, status, uncertainties, source)
+    result = skeleton(case_id, evidence, status, uncertainties, source, skill_version)
     result["run_record"]["steps"].append("write targets.json and edits template")
     write_json(out / "result.json", result)
 
