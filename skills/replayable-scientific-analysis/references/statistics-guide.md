@@ -10,7 +10,6 @@ Choose the smallest defensible method that answers the task.
 | Compare paired measurements | Two linked columns | Paired t-test; Wilcoxon signed-rank when appropriate |
 | Association between two numeric variables | Paired observations | Pearson correlation; Spearman for monotonic/ordinal |
 | Adjust for several predictors | Numeric outcome | OLS with prespecified formula; report diagnostics and limits |
-| Establish a simple classification baseline | Numeric features + categorical target | Stratified holdout, scaling inside the pipeline, logistic regression, confusion matrix and metrics |
 | Database question | SQLite tables | Explicit read-only query with join cardinality checks |
 
 Always record sample sizes, units, missing handling, effect size, confidence interval, exact test, and multiplicity handling. A p-value alone is not an analysis result.

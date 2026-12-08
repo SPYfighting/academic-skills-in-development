@@ -11,6 +11,7 @@ Copy this directory to an Agent Skills location, or load it directly. Keep `scri
 ```bash
 python3 -B scripts/discover.py --input /input --work /app/work
 # Edit /app/work/analysis_plan.template.json and save as analysis_plan.json
+python3 -B scripts/planlint.py --input /input --work /app/work --plan /app/work/analysis_plan.json
 python3 -B scripts/run.py --input /input --work /app/work --output /app/output --plan /app/work/analysis_plan.json
 python3 -B scripts/validate.py --input /input --work /app/work --output /app/output --plan /app/work/analysis_plan.json
 ```
@@ -19,16 +20,11 @@ The hidden case supplies the task and data. The Skill supplies a repeatable exec
 
 ## Dependencies
 
-Python 3.9+. The full workflow uses pandas, NumPy, SciPy, statsmodels, matplotlib, and scikit-learn for the optional classification baseline. Discovery and contract checks use the standard library. See `requirements.txt`.
+Python 3.9+. The full workflow uses pandas, NumPy, SciPy, statsmodels, and matplotlib. Discovery and contract checks use the standard library. See `requirements.txt`.
 
-## v2 additions
+## v3 focus
 
-- Requirement-to-evidence coverage matrix.
-- Nested output-contract materialization and leaf-level gap reporting.
-- Validated many-to-one/one-to-many joins with unmatched-row accounting.
-- Reversible unit conversion and z-score/min-max standardization.
-- Optional standardized logistic-regression baseline with confusion matrix.
-- Independent recomputation of group tests, correlations, regressions, SQL outputs, and classification metrics.
+v3 returns to the v1 baseline and adds only low-risk hardening: conservative hybrid contract handling, advisory requirement evidence, richer discovery templates, plan preflight, and concise report interpretation. It does not add classification or join defaults.
 
 ## Minimal example
 

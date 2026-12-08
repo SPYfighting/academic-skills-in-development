@@ -199,22 +199,57 @@ def profile_file(path, root):
     return item
 
 
-def make_template(case_id, files):
+def make_template(case_id, files, contract=None, task_text=""):
     sources = []
+    source_profiles = {}
     for f in files:
         p = f["path"]
         suffix = Path(p).suffix.lower()
         if suffix in (".csv", ".tsv"):
-            sources.append({"id": Path(p).stem, "path": p, "type": suffix[1:]})
+            sid = Path(p).stem
+            sources.append({"id": sid, "path": p, "type": suffix[1:]})
+            cols = f.get("columns") or []
+            source_profiles[sid] = {
+                "numeric_columns": [c.get("name") for c in cols if c.get("inferred_type") == "numeric"],
+                "categorical_columns": [c.get("name") for c in cols if c.get("inferred_type") == "categorical"],
+                "all_columns": [c.get("name") for c in cols],
+            }
         elif suffix in (".db", ".sqlite", ".sqlite3"):
             for table in f.get("tables", []):
-                sources.append({"id": table["name"], "path": p, "type": "sqlite", "table": table["name"]})
+                sid = table["name"]
+                sources.append({"id": sid, "path": p, "type": "sqlite", "table": table["name"]})
+                cols = table.get("columns") or []
+                source_profiles[sid] = {
+                    "numeric_columns": [c.get("name") for c in cols if any(t in str(c.get("declared_type", "")).upper() for t in ("INT", "REAL", "FLOAT", "DOUBLE", "NUM", "DEC"))],
+                    "categorical_columns": [c.get("name") for c in cols if any(t in str(c.get("declared_type", "")).upper() for t in ("CHAR", "TEXT", "CLOB"))],
+                    "all_columns": [c.get("name") for c in cols],
+                }
+    if isinstance(contract, dict):
+        contract_paths = [str(k) for k in contract.keys()]
+    elif isinstance(contract, list):
+        contract_paths = [str(x) if isinstance(x, str) else str(x.get("name") or x.get("key") or x.get("field"))
+                          for x in contract if isinstance(x, str) or isinstance(x, dict)]
+    else:
+        contract_paths = []
+    suggested = []
+    for line in task_text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith(("-", "*")) or (len(line) > 2 and line[0].isdigit() and line[1] in ".)"):
+            suggested.append(line.lstrip("-* ").strip())
+        elif any(token in line.lower() for token in ("must", "need ", "required", "请", "需要", "应当", "确保")):
+            suggested.append(line)
+        if len(suggested) >= 20:
+            break
     return {
         "case_id": case_id,
         "title": "TASK_SPECIFIC_TITLE",
         "sources": sources,
+        "source_profiles": source_profiles,
+        "contract_paths": contract_paths,
+        "suggested_requirements": suggested,
         "cleaning": {s["id"]: [] for s in sources},
-        "joins": [],
         "requirements": [],
         "analyses": [],
         "figures": [],
@@ -292,7 +327,7 @@ def main():
         "errors": errors,
     }
     write_json(work / "case_profile.json", profile)
-    write_json(work / "analysis_plan.template.json", make_template(str(case_id), files))
+    write_json(work / "analysis_plan.template.json", make_template(str(case_id), files, contract, task_text))
     print(json.dumps({"status": "ok" if not errors else "partial", "case_id": str(case_id),
                       "files": len(files), "output_contract_path": contract_path,
                       "errors": errors, "warnings": warnings}, ensure_ascii=False))

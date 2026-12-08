@@ -38,15 +38,13 @@
       }
     ]
   },
-  "joins": [],
   "requirements": [
     {
       "id": "R1",
       "requirement": "Remove the exact duplicate row and retain the flagged outlier.",
       "evidence": [
         "cleaning_ledger.json"
-      ],
-      "required": true
+      ]
     },
     {
       "id": "R2",
@@ -54,8 +52,7 @@
       "evidence": [
         "describe",
         "compare"
-      ],
-      "required": true
+      ]
     },
     {
       "id": "R3",
@@ -63,8 +60,7 @@
       "evidence": [
         "figures/measurement_by_condition.png",
         "report.md"
-      ],
-      "required": true
+      ]
     }
   ],
   "analyses": [

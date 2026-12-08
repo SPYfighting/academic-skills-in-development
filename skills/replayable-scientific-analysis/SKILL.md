@@ -23,11 +23,11 @@ Turn a raw research table or SQLite database into a result that another person c
 python3 -B scripts/discover.py --input /input --work /app/work
 ```
 
-Read `/app/work/case_profile.json`, `/app/work/analysis_plan.template.json`, and `/input/task.md`. The profile contains file hashes, table schemas, samples, null/duplicate diagnostics, the raw output contract, and a source inventory. If a source is absent or unreadable, keep that fact in the profile and plan a partial result.
+Read `/app/work/case_profile.json`, `/app/work/analysis_plan.template.json`, and `/input/task.md`. The profile contains file hashes, table schemas, samples, null/duplicate diagnostics, the raw output contract, and a source inventory. The generated template also includes detected numeric/categorical columns, contract paths, and suggested task requirements for review. If a source is absent or unreadable, keep that fact in the profile and plan a partial result.
 
 ### 2. Write the analysis plan
 
-Copy the generated template to `/app/work/analysis_plan.json` and edit it from the actual task and data dictionary. The plan is the executable specification: source paths, cleaning operations, optional joins, task requirements bound to evidence, analyses, figures, report content, and contract-field values.
+Copy the generated template to `/app/work/analysis_plan.json` and edit it from the actual task and data dictionary. The plan is the executable specification: source paths, cleaning operations, analyses, figures, report content, advisory requirement evidence, and contract-field values.
 
 Read [references/plan-schema.md](references/plan-schema.md) for the full schema. Use [references/statistics-guide.md](references/statistics-guide.md) when choosing a test or model. Do not infer a grouping variable, endpoint, unit, exclusion rule, or causal claim from a dataset name.
 
@@ -58,25 +58,33 @@ Minimum plan shape:
 }
 ```
 
-### 3. Execute and checkpoint
+### 3. Preflight the plan
+
+```bash
+python3 -B scripts/planlint.py --input /input --work /app/work --plan /app/work/analysis_plan.json
+```
+
+Fix reported source, column, analysis, figure, and contract-reference errors before execution. Requirement evidence that can only resolve after execution is reported as a warning, not a failure.
+
+### 4. Execute and checkpoint
 
 ```bash
 python3 -B scripts/run.py --input /input --work /app/work --output /app/output \
   --plan /app/work/analysis_plan.json
 ```
 
-The runner snapshots sources, applies each cleaning operation with row/cell counts, executes validated joins, writes cleaned CSVs and a change ledger, runs analyses, renders PNG+SVG figures from the same data, writes a Markdown report with a requirement-coverage matrix, and updates `result.json` after every stage. It never deletes an input.
+The runner snapshots sources, applies each cleaning operation with row/cell counts, writes cleaned CSVs and a change ledger, runs analyses, renders PNG+SVG figures from the same data, writes a Markdown report, and updates `result.json` after every stage. It never deletes an input.
 
-Use the plan's `contract_values` for computed answers and `artifacts` for contract fields that expect a path. If a required field cannot be filled, leave it `null` and add a specific `pending_human` or `uncertainty` entry; the runner will mark the result partial.
+Use the plan's `contract_values` for computed answers and `artifacts` for contract fields that expect a path. Top-level contract keys remain authoritative. If a required top-level field cannot be filled, leave it `null` and add a specific `pending_human` or `uncertainty` entry; the runner will mark the result partial.
 
-### 4. Independently verify
+### 5. Independently verify
 
 ```bash
 python3 -B scripts/validate.py --input /input --work /app/work --output /app/output \
   --plan /app/work/analysis_plan.json
 ```
 
-Read `/app/output/qa.json`. Validation checks input hashes, nested contract coverage, requirement evidence, artifact existence, row-count reconciliation, and recomputation of descriptive, group-comparison, correlation, regression, SQL, and classification results. A passing structural check does not prove scientific correctness; inspect the actual tables, figures, and report before finishing.
+Read `/app/output/qa.json`. Validation checks input hashes, top-level contract completion, artifact existence, row-count reconciliation, and recomputation of descriptive statistics. Nested leaf gaps and unresolved requirement evidence are advisory warnings; required top-level outputs and real run errors still determine partial status. A passing structural check does not prove scientific correctness; inspect the actual tables, figures, and report before finishing.
 
 ## Statistical guardrails
 
