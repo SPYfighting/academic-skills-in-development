@@ -71,4 +71,8 @@
 }
 ```
 
+## Figure contract
+
+可在 plan 顶层增加 `figure_contract`，字段见 `figure-contract.md`。它控制核心问题、面板角色、hero panel、目标物理宽度、统计口径与审稿风险。未提供时 Runner 会生成保守草稿，不推断因果结论。
+
 不要把 `output_contract` 复制进 plan；Runner 会从 `case.json` 自动读取并填充 `result.json`。

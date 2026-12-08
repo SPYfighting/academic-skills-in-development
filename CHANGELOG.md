@@ -2,6 +2,17 @@
 
 本仓库记录 Bohrium Playground 比赛技能的版本、提交与复盘。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## research-data-visualization v3 — 2026-12-08
+
+- Baseline：v1/v2 均 68.3333；v2 零提升
+- Attempt：pending third submission
+- 单一变量：科学图契约 + 多面板反冗余 + 精确尺寸导出 + 渲染后视觉 QA
+- 新增：`figure_contract.json`、89/183 mm 精确画布、多面板复合图、raw snapshot、palette contrast/grayscale screen、PDF→PNG visual QA、layout bbox 检查
+- 调用简化：唯一必需入口 `all`；`contract` 仅诊断且不阻断
+- 本地验证：v1/v2 全回归通过；v3-design 37/37；Iris 36/36；Wine 37/37；所有复合图 PDF 物理宽度与 300 dpi PNG 通过
+- 开源参考：K-Dense `06ce43d`、academic-figure-skill `1df994`、agent-lab `34133b`、claude-code-templates `ac80012`；仅借鉴设计，不复制源码
+- 结果：待 Harbor；若回退则回到 v2 `d2664a1`
+
 ## research-data-visualization v2 — 2026-12-08
 
 - Baseline：v1 attempt `150524`，68.3333 / 100

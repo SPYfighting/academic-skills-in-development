@@ -1,6 +1,6 @@
 ---
 name: research-data-visualization
-description: "Turn discovered CSV/TSV/Excel/JSON/SQLite research data into auditable statistical figures with deterministic chart selection, explicit cleaning, units/error/n labels, editable SVG, vector PDF, 300 dpi PNG, recomputed QA, and output-contract-aware result.json. Use for research plotting tasks where every mark must trace to source data; not for decorative illustration, image beautification, or inventing missing scientific facts."
+description: "Turn discovered CSV/TSV/Excel/JSON/SQLite research data into auditable statistical figures with deterministic chart selection, explicit cleaning, units/error/n labels, editable SVG, vector PDF, 300 dpi PNG, exact-size multi-panel composition, rendered visual QA, and output-contract-aware result.json. Use for research plotting tasks where every mark must trace to source data; not for decorative illustration, image beautification, or inventing missing scientific facts."
 ---
 
 # Research data visualization
@@ -12,22 +12,20 @@ description: "Turn discovered CSV/TSV/Excel/JSON/SQLite research data into audit
 评测环境会把本 Skill 安装到 `/skills/weekly-skill`。原始输入是 `/input/case.json` 与 `/input/task.md`，材料文件也在 `/input` 下。工作目录用 `/app/work`，最终产物用 `/app/output`。
 
 ```bash
-python /skills/weekly-skill/scripts/run.py discover --input /input --work /app/work
-python /skills/weekly-skill/scripts/run.py contract --input /input --work /app/work
 python /skills/weekly-skill/scripts/run.py all --input /input --work /app/work --output /app/output
 ```
 
-`contract` 会把 `task.md`、`case.json` 和 discovered schema 编译成 `contract_report.json`，显式记录图型、字段、单位、误差、显著性、对数轴、面板与输出契约覆盖情况。`all` 使用同一编译器增强计划，并优先读取 `/app/work/plan.json`。Agent 应先读 `task.md`、`case_profile.json` 和 `contract_report.json`；只有当契约编译不能表达任务语义时，才写 `plan.json`，然后重跑 `contract` 与 `all`。不要手工修改生成图或结果 JSON。
+`all` 是唯一必需入口：它自动发现数据、编译任务/图契约、渲染独立图与多面板复合图、导出、回算 QA，并保存 partial 结果。`discover` 与 `contract` 只是可选诊断命令，不是执行前提。不要先写自己的绘图代码；先运行 `all`，再根据真实产物修正 `/app/work/plan.json` 并重跑。
 
 ## 工作流
 
-1. **发现**：运行 `discover`，确认 `case_id`、`output_contract`、真实文件、表名、列名、类型、缺失与样本。不得根据题目标题猜字段。
-2. **读题**：以 `task.md` 为最高任务依据，回读 `case.json` 的约束。记录单位、比较关系、时间顺序、显著性要求和导出规格。
-3. **契约**：运行 `contract`，检查 `contract_report.json` 的 requirements 与 coverage；明确缺失项，不自行补造。
-4. **计划**：默认使用契约编译计划。需要精确控制时写 `plan.json`，字段见 `references/plan-schema.md`；显式 plan 会保留，和任务契约冲突时由 QA 报告。每个 chart 只引用 discovered schema 中存在的列。
-5. **执行**：运行 `all`。Runner 会先保存 partial `result.json`，再逐图生成；单图失败不会抹掉已完成的图。
-6. **验收**：读取 `/app/output/qa.json`、`contract_report.json` 与 `result.json`。required check 失败时，修正 plan 或数据路径后重跑；不得把失败写成成功。
-7. **交付**：确认 `result.json` 含 `case_id` 和 `output_contract` 全部字段，图表、图注、代码、来源、清洗记录、契约覆盖和 QA 均存在。
+1. **执行**：首先运行 `all`。Runner 会自动完成发现、契约编译、统计、独立图、复合图、导出与 QA。
+2. **读题**：以 `task.md` 为最高任务依据，回读 `case.json` 的约束。记录核心问题、单位、比较关系、时间顺序、显著性、目标宽度和审稿风险。
+3. **图契约**：读取 `figure_contract.json`，确认核心问题、每个面板的唯一证据、hero panel、目标尺寸与风险。不得把描述性统计改写成因果结论。
+4. **计划**：默认计划不表达任务时，写 `plan.json`（含可选 `figure_contract`），字段见 `references/plan-schema.md`；显式 plan 保留，冲突由 QA 报告。
+5. **视觉验收**：打开 `/app/output/visual_qa/page-1.png`，逐面板检查实际印刷尺寸下的字号、遮挡、图例、面板顺序、误差/n 标注和截断。无法查看时在最终说明中写 `visual review not performed`，不得声称视觉通过。
+6. **修正**：required QA 失败或视觉缺陷未解决时，只修正 plan/布局/标签后重跑 `all`；不要手工编辑生成图。
+7. **交付**：确认 `result.json` 含 `case_id` 和 `output_contract` 全部字段，复合图、独立图、图注、代码、raw snapshot、清洗记录、契约与 QA 均存在。
 
 ## 自动选型规则
 
@@ -35,6 +33,8 @@ python /skills/weekly-skill/scripts/run.py all --input /input --work /app/work -
 - 饼图一律拒绝并改为柱图；无序分类不画折线；柱图基线为零；对数轴仅在数据全为正且任务明确要求时使用。
 - 颜色使用 Okabe-Ito 色盲友好 palette，并用 hatch、marker 或 linestyle 做冗余编码。
 - 默认字体不小于 7 pt；SVG 保留 live text；PDF 使用 Type 42 字体；PNG 默认 300 dpi。
+- 单图默认 89 mm，多面板默认 183 mm；使用 constrained layout，不用 `bbox_inches='tight'` 改变物理尺寸。
+- 多面板必须有 A/B/C 标签、唯一证据角色和反冗余检查；密集热图在 >10 变量时省略单元格数字，保留颜色与标签。
 - 柱图默认均值 ± SD，并标 n；plan 可明确改为 SEM、95% CI 或 none。不要自行把 SD 写成 SEM/CI。
 - 显著性只在任务文本或 plan 明确给出检验时计算；默认不添加 p 值或星号。
 - 单位只从字段名、任务文本或 plan 的明确表述获取；编译器不跨列推断。
@@ -52,13 +52,17 @@ python /skills/weekly-skill/scripts/run.py all --input /input --work /app/work -
 | 文件 | 内容 |
 |-|-|
 | `result.json` | `case_id`、status、summary、charts、statistics、sources、changes、QA、uncertainties，以及 `output_contract` 全部字段 |
-| `figure.svg` / `figure.pdf` / `figure.png` | 第一张图的可编辑源、矢量导出与 300 dpi 预览 |
-| `figures/*` | 后续图表，同名 SVG/PDF/PNG |
+| `figure.svg` / `figure.pdf` / `figure.png` | 主图：单图或多面板复合图，精确物理尺寸 |
+| `figures/*` | 每个独立面板的 SVG/PDF/PNG、数据与统计 |
+| `figure_contract.json` | 核心问题、面板证据、目标尺寸、统计口径与审稿风险 |
+| `visual_qa/page-1.png` | 从最终 PDF 渲染的视觉检查页；Agent 必须查看 |
+| `raw/` | 实际使用源文件的快照与哈希清单（单文件 ≤20MB） |
+| `accessibility.json` | palette 对白底对比度与灰度筛查 |
 | `captions.md` | 每图独立图注，含 n、误差定义、统计与限制 |
 | `analysis.json` | plan、来源、清洗、统计、选图理由与不确定性 |
 | `contract_report.json` | 任务语义、单位、误差、显著性、图型与输出契约覆盖率 |
 | `changes.json` | 每次过滤、类型转换、缺失行剔除、宽表转长表等真实记录 |
-| `qa.json` | 数据回算、源文件哈希、SVG 活文本、PDF 字体、PNG DPI 与契约检查 |
+| `qa.json` | 数据回算、源哈希、raw snapshot、SVG 活文本、PDF 字体/物理宽度、PNG DPI、layout bbox、契约与 palette 检查 |
 | `code/` | 本次实际运行的 Python 源码 |
 | `environment.json` / `run.log` | 实际版本、平台、命令式日志与错误 |
 
@@ -81,6 +85,8 @@ python /skills/weekly-skill/scripts/run.py all --input /input --work /app/work -
 | 类别过多 | 显示前 30 类并记录 truncation；建议分面或重新分组 |
 | 中文字体缺失 | 记录字体回退与 glyph 风险；检查 PDF/PNG |
 | PDF/PNG 导出失败 | 保留已成功格式，写 partial 与真实错误 |
+| 无法查看 visual_qa PNG | 记录 `visual review not performed`；程序化 QA 通过也不等于视觉通过 |
+| 原始源文件 >20MB | 不复制快照，记录 skipped_large 与原因；仍保留哈希和图表数据 |
 | `output_contract` 字段无法填充 | 字段置 null，写入 uncertainties，status=partial |
 | SQLite 查询失败 | 记录表名与错误；不修改数据库 |
 
@@ -91,3 +97,4 @@ python /skills/weekly-skill/scripts/run.py all --input /input --work /app/work -
 - 契约编译：`references/contract-compiler.md`。
 - 选型与编码理由：`references/chart-selection.md`。
 - 验收清单：`references/qa-checklist.md`。
+- 渲染后视觉检查：`references/visual-qa.md`。

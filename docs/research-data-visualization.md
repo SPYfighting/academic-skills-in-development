@@ -65,6 +65,23 @@ Local validation added a synthetic unit/SEM/ANOVA/panel/JSON-Schema case (18/18 
 
 ![Contract-driven example](research-data-visualization-contract.png)
 
+## v3 figure design and rendered visual QA
+
+v3 keeps the v1/v2 data, statistics, export, and result-contract kernel, but changes one variable: scientific figure design plus rendered visual QA.
+
+- Adds a Figure Contract with core question, panel evidence map, hero panel, target physical width, statistical notes, and review risks.
+- Composes multiple charts into one exact-size 89/183 mm SVG/PDF/PNG with A/B/C panel labels and duplicate-panel detection.
+- Stops using tight-bbox rescaling; QA measures PDF physical width and PNG pixel width at 300 dpi.
+- Copies used source files into `raw/` with hashes, subject to a 20 MiB per-source budget.
+- Adds palette contrast and grayscale screening, canvas bbox checks, and a PDF-rendered `visual_qa/page-1.png` that the Agent must inspect.
+- Simplifies invocation to one required `all` command; `contract` is diagnostic and non-blocking.
+
+Local validation: all v1/v2 regressions passed; v3 two-panel case 37/37, Iris 36/36, Wine 37/37. Composite PDFs measured 182.9999 mm and PNG width 2161 px at 300 dpi. The rendered composite was visually inspected locally.
+
+![v3 two-panel synthetic figure](research-data-visualization-v3.png)
+
+No hidden score is claimed. The third attempt is pending.
+
 ## Boundaries
 
 - No invented data, units, significance, software state, or scores.

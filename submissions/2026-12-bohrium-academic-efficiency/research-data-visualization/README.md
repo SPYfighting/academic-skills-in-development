@@ -39,3 +39,12 @@ These are local checks, not Harbor results. The first Harbor submission is queue
 - Score: **68.3333 / 100**, delta 0.0 versus v1
 - Summary: identical to v1; no measurable gain
 - Quota: 2/5 used
+
+## v3 — figure design and visual QA
+
+- Baseline: v1/v2 both 68.3333; v2 showed no measurable gain.
+- Single variable: figure contract, multi-panel anti-redundancy, exact physical export, raw snapshot, palette audit, and rendered visual QA.
+- Invocation: one required `all` command.
+- Local validation: all prior regressions passed; v3-design 37/37, Iris 36/36, Wine 37/37; exact 183 mm PDF and 2161 px 300 dpi PNG verified.
+- Open-source references: K-Dense `06ce43d` (MIT), academic-figure-skill `1df994` (Apache-2.0), agent-lab `34133b` (MIT), claude-code-templates `ac80012` (MIT). Concepts only; no source copied.
+- Attempt: pending third submission.

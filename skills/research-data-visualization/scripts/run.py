@@ -14,9 +14,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from charting import auto_plan, compute_statistics, configure_matplotlib, normalize_plan, prepare_data, render_chart
+from accessibility import audit_palette
+from charting import PALETTE, auto_plan, compute_statistics, configure_matplotlib, normalize_plan, prepare_data, render_chart, render_composite
 from contract import compile_contract
-from discover import discover, load_table_by_id
+from discover import discover, load_table_by_id, sha256_file
 from qa import run_qa
 
 
@@ -76,6 +77,11 @@ def _lookup_result(result: dict, key: str) -> Any:
         "changes": result.get("changes"), "sources": result.get("sources"),
         "source": (result.get("sources") or [{}])[0].get("path") if result.get("sources") else None,
         "qa": result.get("qa"), "checks": result.get("checks"),
+        "figure_contract": result.get("figure_contract"),
+        "composite": (result.get("composite") or {}).get("svg") if isinstance(result.get("composite"), dict) else result.get("composite"),
+        "composite_info": result.get("composite"),
+        "visual_qa": result.get("outputs", {}).get("visual_qa"),
+        "raw_snapshot": result.get("raw_snapshot"), "accessibility": result.get("accessibility"),
         "uncertainties": result.get("uncertainties"), "warnings": result.get("warnings"),
         "artifacts": result.get("artifacts"), "outputs": result.get("outputs"),
         "code": result.get("outputs", {}).get("code"), "run_log": result.get("outputs", {}).get("run_log"),
@@ -96,7 +102,7 @@ def _lookup_result(result: dict, key: str) -> Any:
         "analysis_path": result.get("outputs", {}).get("analysis"),
         "captions_path": result.get("outputs", {}).get("captions"),
         "cleaning_rules": result.get("changes"), "statistical_results": result.get("statistics"),
-        "figure_caption": result.get("captions_md"), "legend": result.get("legend"),
+        "figure_caption": result.get("figure_caption") or result.get("captions_md"), "legend": result.get("legend"),
         "sample_sizes": result.get("sample_sizes"), "n": result.get("sample_size"),
         "units": result.get("units"), "axis_labels": result.get("axis_labels"),
         "export_formats": result.get("export_formats"), "dpi": result.get("dpi"),
@@ -169,6 +175,32 @@ def apply_contract(result: dict, contract: Any) -> list[str]:
     return missing
 
 
+def _snapshot_sources(profile: dict, charts: list[dict], output_dir: Path) -> dict:
+    used = {c.get("spec", {}).get("source_id") for c in charts}
+    raw_dir = output_dir / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    records = []
+    for table in profile.get("tables", []):
+        if table.get("id") not in used:
+            continue
+        src = Path(profile["input_dir"]) / table["path"]
+        if not src.exists():
+            records.append({"path": table["path"], "status": "missing"})
+            continue
+        if src.stat().st_size > 20 * 1024 * 1024:
+            records.append({"path": table["path"], "status": "skipped_large", "bytes": src.stat().st_size,
+                            "reason": "single source exceeds 20 MiB snapshot budget"})
+            continue
+        dst = raw_dir / table["path"]
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        records.append({"path": table["path"], "snapshot": str(dst), "bytes": dst.stat().st_size,
+                        "sha256": sha256_file(dst), "status": "copied"})
+    manifest = raw_dir / "manifest.json"
+    write_json(manifest, {"files": records, "policy": "copy used sources up to 20 MiB each; no overwrite of input"})
+    return {"manifest": str(manifest), "files": records}
+
+
 def _source_records(profile: dict, charts: list[dict]) -> list[dict]:
     used = {c.get("spec", {}).get("source_id") for c in charts}
     records = []
@@ -214,6 +246,9 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
         contract_report.setdefault("warnings", []).append(plan_warnings[-1])
     write_json(work_path / "plan.resolved.json", plan)
     write_json(output_path / "contract_report.json", contract_report)
+    figure_contract = plan.get("figure_contract") or {}
+    write_json(output_path / "figure_contract.json", figure_contract)
+    compose = len(plan.get("charts", [])) > 1
     write_json(output_path / "selection_rationale.json", {
         "auto_selected": plan.get("auto_selected", False),
         "selection_rule": plan.get("selection_rule", "contract-compiled plan validated against discovered schema"),
@@ -229,12 +264,13 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
     warnings_out: list[str] = list(plan_warnings)
     artifacts: list[dict] = []
     outputs: dict[str, Any] = {"code": str(output_path / "code"), "run_log": str(output_path / "run.log"),
-                               "contract_report": str(output_path / "contract_report.json")}
+                               "contract_report": str(output_path / "contract_report.json"),
+                               "figure_contract": str(output_path / "figure_contract.json")}
     result = {"case_id": profile.get("case_id"), "status": "running", "summary": "Execution started; partial results are saved incrementally.",
               "generated_at": now(), "outputs": outputs, "charts": charts, "sources": [],
               "changes": all_changes, "uncertainties": uncertainties, "warnings": warnings_out,
               "checks": [], "qa": {"status": "running"}, "artifacts": artifacts,
-              "contract_report": contract_report}
+              "contract_report": contract_report, "figure_contract": figure_contract}
     write_json(output_path / "result.json", result)
     for index, spec in enumerate(plan.get("charts", []), 1):
         cid = spec["id"]
@@ -243,7 +279,7 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
             df, source = load_table_by_id(profile, spec.get("source_id"))
             prepared, changes = prepare_data(df, spec)
             stats, chart_df = compute_statistics(prepared, spec)
-            base = output_path / "figure" if index == 1 else output_path / "figures" / cid
+            base = (output_path / "figures" / cid) if compose else (output_path / "figure")
             rendered = render_chart(prepared, spec, stats, chart_df, base, work_path, font_family)
             rendered["source"] = {"id": source.get("id"), "path": source.get("path"), "table": source.get("table"),
                                   "sha256": source.get("sha256"), "rows": source.get("rows")}
@@ -259,7 +295,7 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
                 {"id": f"{cid}-data", "path": rendered["data"], "type": "data", "format": "csv", "chart_id": cid},
                 {"id": f"{cid}-summary", "path": rendered["summary"], "type": "data", "format": "json", "chart_id": cid},
             ])
-            if index == 1:
+            if index == 1 and not compose:
                 outputs.update({"editable_source": rendered["svg"], "pdf": rendered["pdf"], "preview_png": rendered["png"]})
             outputs.setdefault("figures", []).append({"id": cid, "svg": rendered["svg"], "pdf": rendered["pdf"], "png": rendered["png"]})
             log.append(f"{now()} completed {cid}: rows={stats.get('n_rows')} warnings={len(rendered.get('warnings', []))}")
@@ -272,11 +308,46 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
                        "changes": all_changes, "outputs": outputs, "artifacts": artifacts,
                        "uncertainties": uncertainties, "warnings": warnings_out})
         write_json(output_path / "result.json", result)
-    captions_md = "\n\n".join(f"## {c['id']} — {c['title']}\n\n{c['caption']}" for c in charts)
+    composite = None
+    if compose and charts:
+        log.append(f"{now()} compose {len(charts)} panels at {figure_contract.get('target_width_mm', 183)} mm")
+        try:
+            composite = render_composite(charts, profile, output_path, work_path, font_family, figure_contract)
+            if composite:
+                outputs.update({"editable_source": composite["svg"], "pdf": composite["pdf"],
+                                "preview_png": composite["png"], "composite": composite["svg"],
+                                "visual_qa": composite["visual_qa"]})
+                artifacts.extend([
+                    {"id": "composite-svg", "path": composite["svg"], "type": "figure", "format": "svg"},
+                    {"id": "composite-pdf", "path": composite["pdf"], "type": "figure", "format": "pdf"},
+                    {"id": "composite-png", "path": composite["png"], "type": "figure", "format": "png"},
+                    {"id": "visual-qa", "path": composite["visual_qa"], "type": "data", "format": "json"},
+                ])
+                warnings_out.extend(f"composite: {w}" for w in composite.get("warnings", []))
+                uncertainties.extend(f"composite: {w}" for w in composite.get("warnings", []))
+        except Exception as exc:
+            message = f"composite failed: {type(exc).__name__}: {exc}"
+            log.append(message + "\n" + traceback.format_exc())
+            warnings_out.append(message); uncertainties.append(message)
+            if charts:
+                outputs.update({"editable_source": charts[0]["svg"], "pdf": charts[0]["pdf"],
+                                "preview_png": charts[0]["png"]})
+    raw_snapshot = _snapshot_sources(profile, charts, output_path) if charts else {"manifest": None, "files": []}
+    accessibility = audit_palette(PALETTE)
+    write_json(output_path / "accessibility.json", accessibility)
+    outputs.update({"raw_snapshot": raw_snapshot.get("manifest"), "accessibility": str(output_path / "accessibility.json")})
+    panel_captions = "\n\n".join(f"## {c['id']} — {c['title']}\n\n{c['caption']}" for c in charts)
+    figure_caption_parts = [str(figure_contract.get("core_question") or "Research figure")]
+    for panel in figure_contract.get("panels", []):
+        if isinstance(panel, dict):
+            figure_caption_parts.append(f"{panel.get('panel', '')}: {panel.get('unique_contribution', '')}".strip(": "))
+    figure_caption = " ".join(part for part in figure_caption_parts if part)
+    captions_md = f"# Figure caption\n\n{figure_caption}\n\n{panel_captions}"
     (output_path / "captions.md").write_text(captions_md + "\n", encoding="utf-8")
     write_json(output_path / "changes.json", all_changes)
     write_json(output_path / "analysis.json", {
-        "case_id": profile.get("case_id"), "plan": plan, "sources": _source_records(profile, charts),
+        "case_id": profile.get("case_id"), "plan": plan, "figure_contract": figure_contract,
+        "sources": _source_records(profile, charts),
         "changes": all_changes, "charts": [{"id": c["id"], "statistics": c["statistics"],
                                             "caption": c["caption"], "rationale": c["rationale"]} for c in charts],
         "uncertainties": uncertainties, "warnings": warnings_out,
@@ -285,7 +356,8 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
                     "changes": str(output_path / "changes.json"), "qa": str(output_path / "qa.json"),
                     "selection_rationale": str(output_path / "selection_rationale.json"),
                     "environment": str(output_path / "environment.json"),
-                    "contract_report": str(output_path / "contract_report.json")})
+                    "contract_report": str(output_path / "contract_report.json"),
+                    "figure_contract": str(output_path / "figure_contract.json")})
     statistics = {c["id"]: c["statistics"] for c in charts}
     methods = {
         "data_discovery": "recursive schema discovery; CSV/TSV/JSON/JSONL/Excel/SQLite read-only loading",
@@ -293,8 +365,10 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
         "chart_selection": plan.get("selection_rule", "contract-compiled data-type + task-keyword rules"),
         "contract_compiler": "task.md + case.json + discovered schema; explicit task text only, no invented units/tests",
         "error_bars": "SD, SEM, or 95% t interval only when explicitly selected; n is annotated",
-        "export": "Matplotlib SVG with live text, PDF Type 42 fonts, PNG at requested DPI (default 300)",
-        "palette": "Okabe-Ito colorblind-safe palette with hatches/markers/linestyles for redundant encoding",
+        "export": "exact physical Matplotlib canvas; live-text SVG; Type 42 PDF; 300 dpi PNG; no tight-bbox rescaling",
+        "figure_contract": "core question, panel evidence map, target width, statistical notes, review risks",
+        "visual_qa": "PDF rendered to PNG; programmatic canvas bbox check plus mandatory Agent final-size review",
+        "palette": "high-contrast Okabe-Ito-derived palette with hatches/markers/linestyles and contrast audit",
     }
     first_spec = (charts[0].get("spec") if charts else {}) or {}
     derived_units = {axis: first_spec.get(f"unit_{axis}") or "" for axis in ("x", "y")}
@@ -309,12 +383,15 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
                    "legend": sorted({label for c in charts for label in c.get("legend_labels", [])}),
                    "summary": _summary(charts, "partial"), "outputs": outputs, "charts": charts,
                    "sources": _source_records(profile, charts), "statistics": statistics, "methods": methods,
-                   "captions_md": captions_md, "changes": all_changes, "uncertainties": uncertainties,
-                   "warnings": warnings_out, "artifacts": artifacts, "contract_report": contract_report})
+                   "captions_md": captions_md, "figure_caption": figure_caption,
+                   "changes": all_changes, "uncertainties": uncertainties,
+                   "warnings": warnings_out, "artifacts": artifacts, "contract_report": contract_report,
+                   "figure_contract": figure_contract, "composite": composite,
+                   "raw_snapshot": raw_snapshot, "accessibility": accessibility})
     missing_contract = apply_contract(result, profile.get("output_contract"))
     if missing_contract:
         uncertainties.append("output_contract fields not filled: " + ", ".join(missing_contract))
-    qa = run_qa(profile, charts, output_path, result, contract_report)
+    qa = run_qa(profile, charts, output_path, result, contract_report, composite)
     write_json(output_path / "qa.json", qa)
     result["qa"] = qa
     result["checks"] = qa["checks"]
@@ -362,7 +439,7 @@ def main(argv=None) -> int:
         write_json(Path(args.work) / "plan.resolved.json", plan)
         write_json(Path(args.work) / "contract_report.json", report)
         print(json.dumps(report, ensure_ascii=False, indent=2))
-        return 0 if report.get("complete") else 1
+        return 0
     code, result = run_all(args.input, args.work, args.output)
     print(json.dumps({"exit_code": code, "case_id": result.get("case_id"), "status": result.get("status"),
                       "summary": result.get("summary"), "qa": result.get("qa", {}).get("summary"),

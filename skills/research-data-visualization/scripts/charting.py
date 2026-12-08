@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import math
 import re
+import shutil
+import subprocess
 import warnings
 from pathlib import Path
 from typing import Any
@@ -13,7 +15,7 @@ import pandas as pd
 
 from discover import load_table_by_id
 
-PALETTE = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#7F7F7F"]
+PALETTE = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#5A3D00", "#005A8D", "#000000", "#666666"]
 MARKERS = ["o", "s", "^", "D", "P", "X", "v", "<"]
 LINESTYLES = ["-", "--", "-.", ":", (0, (5, 1)), (0, (3, 1, 1, 1))]
 HATCHES = ["", "//", "..", "xx", "\\\\", "++", "oo", "--"]
@@ -103,8 +105,9 @@ def configure_matplotlib():
         "svg.hashsalt": "research-data-visualization-v1",
         "figure.facecolor": "white",
         "savefig.facecolor": "white",
-        "savefig.bbox": "tight",
-        "savefig.pad_inches": 0.05,
+        "savefig.bbox": None,
+        "savefig.pad_inches": 0.0,
+        "figure.constrained_layout.use": True,
     })
     return plt, chosen
 
@@ -268,7 +271,7 @@ def normalize_plan(profile: dict, raw: Any) -> tuple[dict, list[str]]:
         spec.setdefault("drop_duplicates", False)
         spec.setdefault("drop_missing", True)
         spec.setdefault("outlier_policy", "keep")
-        spec.setdefault("width_inches", 5.5 if ctype == "heatmap" else 3.5)
+        spec.setdefault("width_inches", 89.0 / 25.4)
         spec.setdefault("dpi", 300)
         normalized.append(spec)
     plan["charts"] = normalized
@@ -551,13 +554,36 @@ def _wrap(text: str, width: int = 42) -> str:
     return "\n".join(lines[:4])
 
 
+def _layout_issues(fig) -> list[str]:
+    """Return text artists that fall outside the physical figure canvas."""
+    issues: list[str] = []
+    try:
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        frame = fig.bbox
+        for index, ax in enumerate(fig.axes, 1):
+            artists = [ax.title, ax.xaxis.label, ax.yaxis.label, ax.get_legend()]
+            for artist in artists:
+                if artist is None or not artist.get_visible() or (hasattr(artist, "get_text") and not artist.get_text()):
+                    continue
+                bbox = artist.get_window_extent(renderer)
+                if bbox.x0 < frame.x0 - 1 or bbox.y0 < frame.y0 - 1 or bbox.x1 > frame.x1 + 1 or bbox.y1 > frame.y1 + 1:
+                    issues.append(f"axes {index}: {type(artist).__name__} outside figure canvas")
+    except Exception as exc:
+        issues.append(f"layout inspection unavailable: {type(exc).__name__}: {exc}")
+    return issues
+
+
 def render_chart(df: pd.DataFrame, spec: dict, stats: dict, chart_df: pd.DataFrame,
-                 output_base: Path, work_dir: Path, font_family: str) -> dict:
+                 output_base: Path | None, work_dir: Path | None, font_family: str,
+                 ax=None, fig=None, save_output: bool = True) -> dict:
     plt, _ = configure_matplotlib()
     ctype = spec["chart_type"]
-    width = float(spec.get("width_inches", 5.5 if ctype == "heatmap" else 3.5))
-    height = float(spec.get("height_inches", 4.2 if ctype == "heatmap" else 3.2))
-    fig, ax = plt.subplots(figsize=(width, height), layout="constrained")
+    created = fig is None or ax is None
+    if created:
+        width = float(spec.get("width_inches", 89.0 / 25.4))
+        height = float(spec.get("height_inches", 4.2 if ctype == "heatmap" else 3.2))
+        fig, ax = plt.subplots(figsize=(width, height), layout="constrained")
     render_warnings: list[str] = []
     x, y, hue = spec.get("x"), spec.get("y"), spec.get("hue")
     x_label = spec.get("x_label") or _label(x) if x else spec.get("x_label", "")
@@ -689,13 +715,18 @@ def render_chart(df: pd.DataFrame, spec: dict, stats: dict, chart_df: pd.DataFra
             im = ax.imshow(corr.to_numpy(), cmap="viridis", vmin=-1, vmax=1, aspect="equal")
             ax.set_xticks(np.arange(len(cols))); ax.set_yticks(np.arange(len(cols)))
             labels = [_base_label(c) for c in cols]
-            ax.set_xticklabels(labels, rotation=45, ha="right"); ax.set_yticklabels(labels)
-            for i in range(len(cols)):
-                for j in range(len(cols)):
-                    val = corr.iloc[i, j]
-                    if np.isfinite(val):
-                        ax.text(j, i, f"{val:.2f}", ha="center", va="center", fontsize=6,
-                                color="white" if abs(val) > 0.6 else "black")
+            dense = len(cols) > 10
+            ax.set_xticklabels(labels, rotation=60 if dense else 45, ha="right", fontsize=5 if dense else 6)
+            ax.set_yticklabels(labels, fontsize=5 if dense else 6)
+            if not dense:
+                for i in range(len(cols)):
+                    for j in range(len(cols)):
+                        val = corr.iloc[i, j]
+                        if np.isfinite(val):
+                            ax.text(j, i, f"{val:.2f}", ha="center", va="center", fontsize=6,
+                                    color="white" if abs(val) > 0.6 else "black")
+            else:
+                render_warnings.append("dense heatmap: cell annotations omitted to preserve final-size readability")
             cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
             cbar.set_label(f"{spec.get('method', 'pearson').title()} correlation r")
         if ctype != "heatmap":
@@ -720,26 +751,33 @@ def render_chart(df: pd.DataFrame, spec: dict, stats: dict, chart_df: pd.DataFra
             render_warnings.append(f"CJK text detected but selected font {font_family!r} may lack glyphs; inspect PDF/PNG")
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            output_base.parent.mkdir(parents=True, exist_ok=True)
-            svg_path = output_base.with_suffix(".svg")
-            pdf_path = output_base.with_suffix(".pdf")
-            png_path = output_base.with_suffix(".png")
-            fig.savefig(svg_path, format="svg", metadata={"Creator": "research-data-visualization", "Date": None})
-            fig.savefig(pdf_path, format="pdf", metadata={"Title": spec.get("title", ""), "Author": "research-data-visualization", "Creator": "Matplotlib"})
-            dpi = int(spec.get("dpi", 300))
-            fig.savefig(png_path, format="png", dpi=dpi, metadata={"Software": "research-data-visualization", "dpi": str(dpi)})
+            if save_output:
+                output_base.parent.mkdir(parents=True, exist_ok=True)
+                svg_path = output_base.with_suffix(".svg")
+                pdf_path = output_base.with_suffix(".pdf")
+                png_path = output_base.with_suffix(".png")
+                fig.savefig(svg_path, format="svg", metadata={"Creator": "research-data-visualization", "Date": None})
+                fig.savefig(pdf_path, format="pdf", metadata={"Title": spec.get("title", ""), "Author": "research-data-visualization", "Creator": "Matplotlib"})
+                dpi = int(spec.get("dpi", 300))
+                fig.savefig(png_path, format="png", dpi=dpi, metadata={"Software": "research-data-visualization", "dpi": str(dpi)})
+            else:
+                svg_path = pdf_path = png_path = None
+                fig.canvas.draw()
             for w in caught:
                 render_warnings.append(str(w.message))
     finally:
-        plt.close(fig)
+        if created:
+            plt.close(fig)
     caption = build_caption(spec, stats)
     rationale = spec.get("rationale") or default_rationale(spec)
-    data_path = work_dir / f"{output_base.name}_data.csv"
-    chart_df.to_csv(data_path, index=False, encoding="utf-8-sig")
-    summary_path = work_dir / f"{output_base.name}_summary.json"
-    summary_path.write_text(json.dumps({"spec": spec, "statistics": stats, "caption": caption,
-                                        "rationale": rationale, "warnings": render_warnings},
-                                       ensure_ascii=False, indent=2), encoding="utf-8")
+    data_path = summary_path = None
+    if save_output:
+        data_path = work_dir / f"{output_base.name}_data.csv"
+        chart_df.to_csv(data_path, index=False, encoding="utf-8-sig")
+        summary_path = work_dir / f"{output_base.name}_summary.json"
+        summary_path.write_text(json.dumps({"spec": spec, "statistics": stats, "caption": caption,
+                                            "rationale": rationale, "warnings": render_warnings},
+                                           ensure_ascii=False, indent=2), encoding="utf-8")
     legend_labels = []
     if hue and hue in df.columns:
         legend_labels = [str(v) for v in pd.unique(df[hue])]
@@ -747,10 +785,96 @@ def render_chart(df: pd.DataFrame, spec: dict, stats: dict, chart_df: pd.DataFra
         legend_labels = [str(v) for v in pd.unique(df[x])]
     return {"id": spec["id"], "chart_type": ctype, "title": spec.get("title"),
             "legend_labels": legend_labels,
-            "svg": str(svg_path), "pdf": str(pdf_path), "png": str(png_path),
-            "data": str(data_path), "summary": str(summary_path), "caption": caption,
-            "rationale": rationale, "statistics": stats, "warnings": render_warnings,
+            "svg": str(svg_path) if svg_path else None, "pdf": str(pdf_path) if pdf_path else None,
+            "png": str(png_path) if png_path else None,
+            "data": str(data_path) if data_path else None, "summary": str(summary_path) if summary_path else None,
+            "caption": caption, "rationale": rationale, "statistics": stats,
+            "warnings": render_warnings, "layout_issues": _layout_issues(fig) if not created else [],
             "spec": spec}
+
+
+def render_composite(charts: list[dict], profile: dict, output_dir: Path,
+                     work_dir: Path, font_family: str, figure_contract: dict | None = None) -> dict | None:
+    """Compose multiple charts into one exact-size, editable multi-panel figure."""
+    if len(charts) < 2:
+        return None
+    plt, _ = configure_matplotlib()
+    contract = figure_contract or {}
+    width_mm = float(contract.get("target_width_mm") or 183.0)
+    n = len(charts)
+    ncols = 1 if width_mm < 120 else (2 if n <= 4 else 3)
+    nrows = int(math.ceil(n / ncols))
+    height_mm = float(contract.get("target_height_mm") or max(72.0, 58.0 * nrows))
+    fig = plt.figure(figsize=(width_mm / 25.4, height_mm / 25.4), layout="constrained")
+    axes = fig.subplots(nrows, ncols, squeeze=False)
+    flat_axes = axes.ravel()
+    warnings_out: list[str] = []
+    panel_records = []
+    for i, chart in enumerate(charts):
+        ax = flat_axes[i]
+        try:
+            df, _ = load_table_by_id(profile, chart["spec"].get("source_id"))
+            prepared, _ = prepare_data(df, chart["spec"])
+            stats, chart_df = compute_statistics(prepared, chart["spec"])
+            spec = dict(chart["spec"])
+            spec["panel_label"] = chr(ord("A") + i)
+            spec["width_inches"] = width_mm / 25.4 / max(1, ncols)
+            drawn = render_chart(prepared, spec, stats, chart_df, None, None, font_family,
+                                 ax=ax, fig=fig, save_output=False)
+            warnings_out.extend(f"{chart['id']}: {w}" for w in drawn.get("warnings", []))
+            warnings_out.extend(f"{chart['id']}: {w}" for w in drawn.get("layout_issues", []))
+            panel_records.append({"panel": spec["panel_label"], "chart_id": chart["id"],
+                                  "title": chart.get("title"), "role": contract.get("panels", [{}])[i].get("role", "supporting")
+                                  if i < len(contract.get("panels", [])) else "supporting"})
+        except Exception as exc:
+            warnings_out.append(f"{chart['id']}: composite panel failed: {type(exc).__name__}: {exc}")
+            ax.set_visible(False)
+    for ax in flat_axes[n:]:
+        ax.set_visible(False)
+    layout_issues = _layout_issues(fig)
+    warnings_out.extend(layout_issues)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    svg_path = output_dir / "figure.svg"
+    pdf_path = output_dir / "figure.pdf"
+    png_path = output_dir / "figure.png"
+    dpi = int(contract.get("dpi") or 300)
+    fig.savefig(svg_path, format="svg", metadata={"Creator": "research-data-visualization", "Date": None})
+    fig.savefig(pdf_path, format="pdf", metadata={"Title": contract.get("core_question") or "Research figure",
+                                                  "Author": "research-data-visualization", "Creator": "Matplotlib"})
+    fig.savefig(png_path, format="png", dpi=dpi, metadata={"Software": "research-data-visualization", "dpi": str(dpi)})
+    plt.close(fig)
+    visual_dir = output_dir / "visual_qa"
+    visual_dir.mkdir(parents=True, exist_ok=True)
+    visual_path = visual_dir / "page-1.png"
+    method = None
+    if shutil.which("pdftoppm"):
+        prefix = visual_dir / "page"
+        p = subprocess.run(["pdftoppm", "-png", "-r", "150", str(pdf_path), str(prefix)],
+                           capture_output=True, text=True, timeout=60)
+        candidate = visual_dir / "page-1.png"
+        if p.returncode == 0 and candidate.exists():
+            method = "pdftoppm-150dpi"
+        else:
+            warnings_out.append(f"pdftoppm failed: {p.stderr.strip()[:300]}")
+    if method is None and png_path.exists():
+        shutil.copy2(png_path, visual_path)
+        method = "png-copy-300dpi"
+    visual_qa = {"status": "rendered_pending_agent_review", "method": method,
+                 "path": str(visual_path) if visual_path.exists() else None,
+                 "layout_issues": layout_issues, "warnings": warnings_out,
+                 "checklist": ["final-size font legibility", "no title/axis/legend collision",
+                               "panel order and labels", "consistent terminology and colors",
+                               "error/n labels visible", "no clipped borders"]}
+    write_json_local(visual_dir / "visual_qa.json", visual_qa)
+    return {"svg": str(svg_path), "pdf": str(pdf_path), "png": str(png_path),
+            "width_mm": width_mm, "height_mm": height_mm, "dpi": dpi,
+            "panels": panel_records, "layout_issues": layout_issues,
+            "warnings": warnings_out, "visual_qa": str(visual_dir / "visual_qa.json")}
+
+
+def write_json_local(path: Path, obj: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 
 
 def default_rationale(spec: dict) -> str:

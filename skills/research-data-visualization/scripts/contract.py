@@ -218,11 +218,58 @@ def compile_contract(profile: dict, raw_plan: Any = None, from_agent: bool = Fal
         (c.get("chart_type") == "bar" and c.get("error") == requirements["error"]) or
         (c.get("chart_type") != "bar" and requirements["error"] == "none") for c in charts)
     significance_covered = not requirements["significance"] or any(c.get("significance") for c in charts)
+    signatures = []
+    duplicate_panels = []
+    for spec in charts:
+        signature = (spec.get("chart_type"), tuple(spec.get("columns") or []),
+                     spec.get("x"), spec.get("y"), spec.get("hue"))
+        if signature in signatures:
+            duplicate_panels.append(spec.get("id"))
+        signatures.append(signature)
+    task_lines = [line.strip() for line in profile.get("task_text", "").splitlines() if line.strip()]
+    core_question = task_lines[0] if task_lines else "Not stated in task.md"
+    constraints = profile.get("constraints") or {}
+    constraint_width = constraints.get("target_width_mm") or constraints.get("width_mm") if isinstance(constraints, dict) else None
+    auto_contract = {
+        "core_question": core_question,
+        "core_conclusion": None,
+        "conclusion_status": "not_inferred",
+        "archetype": "quantitative_grid" if len(charts) > 1 else "single_panel",
+        "target_width_mm": float(constraint_width) if constraint_width else (183.0 if len(charts) > 1 else 89.0),
+        "target_height_mm": constraints.get("target_height_mm") if isinstance(constraints, dict) else None,
+        "dpi": int(constraints.get("dpi", 300)) if isinstance(constraints, dict) else 300,
+        "export_formats": ["svg", "pdf", "png"],
+        "hero_panel": charts[0].get("id") if charts else None,
+        "panels": [{"panel": chr(ord("A") + i), "chart_id": c.get("id"),
+                    "role": "primary" if i == 0 else "supporting",
+                    "unique_contribution": c.get("rationale") or f"{c.get('chart_type')} evidence for the stated question"}
+                   for i, c in enumerate(charts)],
+        "statistical_notes": {"error": requirements.get("error"), "significance": requirements.get("significance"),
+                              "sample_size_required": requirements.get("sample_size_required")},
+        "review_risks": [],
+        "duplicate_panels": duplicate_panels,
+    }
+    if missing_units:
+        auto_contract["review_risks"].append("Explicit units are missing from plotted columns")
+    if requirements.get("significance") and not significance_covered:
+        auto_contract["review_risks"].append("Requested significance is not represented")
+    if duplicate_panels:
+        auto_contract["review_risks"].append("Duplicate panel signatures: " + ", ".join(duplicate_panels))
+    figure_contract = plan.get("figure_contract") or auto_contract
+    if isinstance(figure_contract, dict):
+        for key, value in auto_contract.items():
+            figure_contract.setdefault(key, value)
+        figure_contract["duplicate_panels"] = duplicate_panels
+    else:
+        figure_contract = auto_contract
+    plan["figure_contract"] = figure_contract
+
     report = {
         "case_id": profile.get("case_id"),
         "compiler": "task-case-schema-contract/v2",
         "from_agent": from_agent,
         "requirements": requirements,
+        "figure_contract": figure_contract,
         "coverage": {
             "requested_chart_types": requirements["chart_types"],
             "planned_chart_types": [c.get("chart_type") for c in charts],

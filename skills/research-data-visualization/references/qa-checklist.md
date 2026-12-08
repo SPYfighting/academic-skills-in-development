@@ -5,6 +5,11 @@ Runner 自动检查，Agent 在交付前阅读 `qa.json`：
 - [ ] `case_id` 存在。
 - [ ] `output_contract` 每个字段非 null；无法填充时 status=partial。
 - [ ] `contract_report.json` 中显式要求的图型、单位、误差与显著性均已覆盖。
+- [ ] `figure_contract.json` 有核心问题、面板证据、目标宽度与审稿风险；面板覆盖所有图且无重复签名。
+- [ ] 多面板复合图使用 A/B/C 标签，PDF 物理宽度为目标 89/183 mm，PNG 为 300 dpi。
+- [ ] `visual_qa/page-1.png` 已由 Agent 实际查看；无法查看时明确写 not performed。
+- [ ] `raw/manifest.json` 存在且快照哈希一致；大文件跳过有原因。
+- [ ] palette 对比度与灰度筛查已读；低对比度或低灰度差异有冗余编码。
 - [ ] Agent 显式 plan 与任务契约冲突时，QA 如实报告，不静默覆盖。
 - [ ] 至少一张图；每图有 caption、source、statistics、changes。
 - [ ] 源文件 SHA-256 与发现阶段一致。

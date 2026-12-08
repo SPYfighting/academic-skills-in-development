@@ -5,18 +5,16 @@ A deterministic, auditable research-visualization Skill for unknown tabular case
 ## Quick start
 
 ```bash
-python scripts/run.py discover --input /input --work /app/work
-python scripts/run.py contract --input /input --work /app/work
 python scripts/run.py all --input /input --work /app/work --output /app/output
 ```
 
-Optional: write `/app/work/plan.json` using `references/plan-schema.md`, then rerun `all`.
+Optional: write `/app/work/plan.json` using `references/plan-schema.md`, then rerun `all`. `discover` and `contract` are diagnostic only.
 
 ## What it produces
 
 - Editable SVG, vector PDF, 300 dpi PNG.
 - Per-chart data CSV and statistics JSON.
-- Captions, source hashes, cleaning/change log, selection rationale, task/output contract coverage.
+- Exact-size single or multi-panel figure, per-panel artifacts, figure contract, captions, raw snapshot, source hashes, cleaning/change log, accessibility audit, rendered visual-QA page, and task/output contract coverage.
 - Recomputed QA, environment, actual code, and contract-aware `result.json`.
 
 ## Supported inputs
@@ -33,7 +31,7 @@ Does not invent data, units, significance, software state, or benchmark scores. 
 
 ## Validation
 
-The v1 baseline was exercised on a synthetic Chinese long-table case, UCI Iris CSV, UCI Wine SQLite, and a wide time-series case. The v2 contract compiler additionally checks explicit units, SEM/SD/CI, significance, panel labels, and JSON-schema output fields. Local QA covered data recomputation, source hashes, live SVG text, PDF font embedding, PNG DPI, captions, and output-contract fields. These are local checks, not hidden Harbor scores.
+The v1/v2 baselines were exercised on a synthetic Chinese long-table case, UCI Iris CSV, UCI Wine SQLite, and a wide time-series case. v3 adds figure contracts, anti-redundancy, exact 89/183 mm exports, multi-panel composition, raw snapshots, palette contrast screening, and rendered PDF visual QA. Local QA covered data recomputation, source hashes, live SVG text, PDF font embedding, PNG DPI, captions, and output-contract fields. These are local checks, not hidden Harbor scores.
 
 ## Provenance
 
