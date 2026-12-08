@@ -5,10 +5,10 @@
 ## research-data-visualization v1 — 2026-12-08
 
 - Challenge：`challenge-9562cc8d` / `ARMI:2611.000056v1`
-- Attempt：`150524`（submitted / evaluating；job `120793`）
+- Attempt：`150524`（scored / partial；job `120793`）
 - 变更：新增确定性 Runner；支持 CSV/TSV/JSON/JSONL/Excel/SQLite、长表/宽表、自动选型、显式清洗、统计与显著性、SVG/PDF/PNG、数据回算 QA、`output_contract` 填充
 - 本地验证：中文合成长表 21/21、Iris CSV 20/20、Wine SQLite 21/21、宽表时间序列 13/13
-- 结果：等待 Harbor；不把本地 QA 当作隐藏分数
+- 结果：**68.3333 / 100**；摘要为 “Solid — refine for a more complete and rigorous solution.”；无执行错误
 - Bundle SHA-256：`6fb0becdfb61026a200b4f0cf5b6247461d93c06aa506c1c724da798520b9d34`；配额 1/5
 
 ## v5 — 2026-12-08

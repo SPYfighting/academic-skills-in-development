@@ -5,8 +5,9 @@
 - Route: Harbor external verifier via `playground submit`
 - Skill: `skills/research-data-visualization/`
 - Version: `v1-deterministic-runner`
-- Attempt: `150524` (submitted / evaluating)
-- Harbor score: pending
+- Attempt: `150524` (scored / partial)
+- Harbor score: **68.3333 / 100**
+- Harbor summary: “Received and graded in full. Solid — refine for a more complete and rigorous solution.”
 - Worker job: `120793`
 - Skill commit: `bbfd314bb6c60e0b1cdc760195571f6cba124fe6`
 - Bundle SHA-256: `6fb0becdfb61026a200b4f0cf5b6247461d93c06aa506c1c724da798520b9d34`

@@ -10,7 +10,7 @@ Bohrium Playground `challenge-9562cc8d`（12 月赛 · analysis）。
 - 基线：确定性数据发现、选图、统计、SVG/PDF/PNG 导出、回算 QA 与契约字段填充
 - 本地验收：Iris CSV、Wine SQLite、中文长表与宽表时间序列
 - 提交记录：[submissions/2026-12-bohrium-academic-efficiency/research-data-visualization/](submissions/2026-12-bohrium-academic-efficiency/research-data-visualization/)
-- 状态：第一次提交已接收（attempt `150524`），Harbor 评分中；隐藏分数以平台记录为准
+- 状态：第一次提交 `150524` 得分 **68.33**；第二次将针对完整性与严谨性定向改进
 - 评审说明：[docs/research-data-visualization.md](docs/research-data-visualization.md)
 
 ![科研数据可视化合成示例](docs/research-data-visualization-bar.png)
@@ -49,7 +49,7 @@ submissions/<period>/<challenge>/    每道题的提交记录：challenge id、a
 
 | Skill | 用途 | 状态 |
 |-|-|-|
-| [research-data-visualization](skills/research-data-visualization/) | 从真实表结构生成可追溯科研统计图，含清洗、统计、图注、SVG/PDF/PNG 与回算 QA | v1 基线；attempt `150524` 评分中 |
+| [research-data-visualization](skills/research-data-visualization/) | 从真实表结构生成可追溯科研统计图，含清洗、统计、图注、SVG/PDF/PNG 与回算 QA | v1 基线 68.33；v2 契约驱动改进中 |
 | [source-bound-schematic](skills/source-bound-schematic/) | 从材料抽取实体/关系/数据，生成或编辑可追溯的科研示意图（SVG/PDF/PNG），带证据表与导出检查 | v3 最佳 69/100；v5 为最新功能版 |
 
 ## 技能来源

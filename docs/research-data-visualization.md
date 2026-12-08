@@ -57,4 +57,4 @@ The source CSV and runnable Skill are in `skills/research-data-visualization/exa
 - No invented data, units, significance, software state, or scores.
 - No decorative illustration or image beautification.
 - No automatic causal claims from correlation.
-- No hidden-test claims; Harbor results are recorded only after scoring. Attempt `150524` is queued; no score is claimed yet.
+- No hidden-test claims; Harbor results are recorded only after scoring. Attempt `150524` scored 68.3333/100 with no execution error; the summary asks for a more complete and rigorous solution.
