@@ -5,8 +5,12 @@
 - Route: Harbor external verifier via `playground submit`
 - Skill: `skills/research-data-visualization/`
 - Version: `v1-deterministic-runner`
-- Attempt: pending first submission
+- Attempt: `150524` (submitted / evaluating)
 - Harbor score: pending
+- Worker job: `120793`
+- Skill commit: `bbfd314bb6c60e0b1cdc760195571f6cba124fe6`
+- Bundle SHA-256: `6fb0becdfb61026a200b4f0cf5b6247461d93c06aa506c1c724da798520b9d34`
+- Quota: 1/5 used
 - GitHub bonus: `GITHUB_URL.txt` will point to the immutable skill commit
 
 ## Baseline hypothesis
@@ -20,4 +24,4 @@ A deterministic Runner plus a concise Agent workflow will outperform ad-hoc plot
 - UCI Wine SQLite: 21/21 QA checks passed; correlation heatmap and alcohol-by-class mean±SD bar chart.
 - Wide time-series CSV: 13/13 QA checks passed; automatic wide-to-long conversion.
 
-These are local checks, not Harbor results.
+These are local checks, not Harbor results. The first Harbor submission is queued; no score is claimed yet.
