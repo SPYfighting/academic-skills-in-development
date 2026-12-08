@@ -26,3 +26,10 @@ A deterministic Runner plus a concise Agent workflow will outperform ad-hoc plot
 - Wide time-series CSV: 13/13 QA checks passed; automatic wide-to-long conversion.
 
 These are local checks, not Harbor results. The first Harbor submission is queued; no score is claimed yet.
+
+## v2 — contract-driven execution
+
+- Baseline: v1 attempt `150524`, 68.3333/100.
+- Single variable: compile task/case/schema requirements into `contract_report.json`, enforce coverage in QA, and use type-aware output-contract mapping.
+- Local validation: all v1 regressions passed; contract-semantics case 18/18; explicit plan conflict preserved with warning.
+- Attempt: pending second submission.

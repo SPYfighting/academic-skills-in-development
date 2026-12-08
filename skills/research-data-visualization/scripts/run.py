@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from charting import auto_plan, compute_statistics, configure_matplotlib, normalize_plan, prepare_data, render_chart
+from contract import compile_contract
 from discover import discover, load_table_by_id
 from qa import run_qa
 
@@ -84,10 +85,28 @@ def _lookup_result(result: dict, key: str) -> Any:
         "png": result.get("outputs", {}).get("preview_png"),
         "preview": result.get("outputs", {}).get("preview_png"),
         "preview_png": result.get("outputs", {}).get("preview_png"),
+        "chart_data": (result.get("charts") or [{}])[0].get("data") if result.get("charts") else None,
+        "plot_data": (result.get("charts") or [{}])[0].get("data") if result.get("charts") else None,
+        "figure_data": (result.get("charts") or [{}])[0].get("data") if result.get("charts") else None,
+        "data_path": (result.get("charts") or [{}])[0].get("data") if result.get("charts") else None,
+        "chart_path": result.get("outputs", {}).get("editable_source"),
+        "figure_path": result.get("outputs", {}).get("editable_source"),
+        "result_path": str(Path(result.get("outputs", {}).get("run_log", "")).parent / "result.json") if result.get("outputs", {}).get("run_log") else None,
+        "qa_path": result.get("outputs", {}).get("qa"),
+        "analysis_path": result.get("outputs", {}).get("analysis"),
+        "captions_path": result.get("outputs", {}).get("captions"),
+        "cleaning_rules": result.get("changes"), "statistical_results": result.get("statistics"),
+        "figure_caption": result.get("captions_md"), "legend": result.get("legend"),
+        "sample_sizes": result.get("sample_sizes"), "n": result.get("sample_size"),
+        "units": result.get("units"), "axis_labels": result.get("axis_labels"),
+        "export_formats": result.get("export_formats"), "dpi": result.get("dpi"),
+        "resolution": result.get("dpi"), "editable": result.get("outputs", {}).get("editable_source"),
+        "vector": result.get("outputs", {}).get("pdf"), "preview_pdf": result.get("outputs", {}).get("pdf"),
         "chart_type": (result.get("charts") or [{}])[0].get("chart_type") if result.get("charts") else None,
         "x_label": (result.get("charts") or [{}])[0].get("spec", {}).get("x_label") if result.get("charts") else None,
         "y_label": (result.get("charts") or [{}])[0].get("spec", {}).get("y_label") if result.get("charts") else None,
         "error_definition": (result.get("charts") or [{}])[0].get("statistics", {}).get("error_definition") if result.get("charts") else None,
+        "significance": (result.get("charts") or [{}])[0].get("statistics", {}).get("significance") if result.get("charts") else None,
         "n_rows": (result.get("charts") or [{}])[0].get("statistics", {}).get("n_rows") if result.get("charts") else None,
         "sample_size": ((result.get("charts") or [{}])[0].get("source", {}).get("rows") or (result.get("charts") or [{}])[0].get("statistics", {}).get("n_rows")) if result.get("charts") else None,
         "chart_count": len(result.get("charts") or []), "n_charts": len(result.get("charts") or []),
@@ -95,6 +114,9 @@ def _lookup_result(result: dict, key: str) -> Any:
     }
     if key in direct and direct[key] is not None:
         return direct[key]
+    counts = result.get("counts") or {}
+    if key in counts and counts[key] is not None:
+        return counts[key]
     outputs = result.get("outputs") or {}
     if key in outputs:
         return outputs[key]
@@ -121,6 +143,26 @@ def apply_contract(result: dict, contract: Any) -> list[str]:
         value = _lookup_result(result, key)
         if value is None and isinstance(definition, dict) and "default" in definition:
             value = definition["default"]
+        if value is None and isinstance(definition, dict):
+            typ = str(definition.get("type", "")).lower()
+            lk = str(key).lower()
+            if typ in {"integer", "number"}:
+                value = (result.get("counts") or {}).get(lk)
+            if value is None and (lk.endswith("_path") or lk in {"path", "file", "artifact"}):
+                base = lk[:-5] if lk.endswith("_path") else lk
+                value = (result.get("outputs") or {}).get(base)
+            if value is None and typ == "array":
+                if any(w in lk for w in ("chart", "figure", "plot")):
+                    value = result.get("charts")
+                elif "source" in lk:
+                    value = result.get("sources")
+                elif any(w in lk for w in ("change", "clean")):
+                    value = result.get("changes")
+            if value is None and typ == "object":
+                if lk in {"qa", "quality", "checks"}:
+                    value = result.get("qa")
+                elif lk in {"analysis", "methods", "statistics"}:
+                    value = result.get("statistics") or result.get("methods")
         result[key] = value
         if value is None:
             missing.append(key)
@@ -165,15 +207,19 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
         except Exception as exc:
             plan_error = f"{type(exc).__name__}: {exc}"
             log.append(f"plan parse error: {plan_error}")
-    plan, plan_warnings = normalize_plan(profile, raw_plan)
+    plan, contract_report = compile_contract(profile, raw_plan, from_agent=raw_plan is not None)
+    plan_warnings = list(contract_report.get("warnings", []))
     if plan_error:
         plan_warnings.append(f"plan parse error; automatic fallback used: {plan_error}")
+        contract_report.setdefault("warnings", []).append(plan_warnings[-1])
     write_json(work_path / "plan.resolved.json", plan)
+    write_json(output_path / "contract_report.json", contract_report)
     write_json(output_path / "selection_rationale.json", {
         "auto_selected": plan.get("auto_selected", False),
-        "selection_rule": plan.get("selection_rule", "agent plan validated against discovered schema"),
+        "selection_rule": plan.get("selection_rule", "contract-compiled plan validated against discovered schema"),
         "charts": [{"id": c.get("id"), "chart_type": c.get("chart_type"),
                     "rationale": c.get("rationale") or "validated agent plan"} for c in plan.get("charts", [])],
+        "contract_complete": contract_report.get("complete"),
         "warnings": plan_warnings,
     })
     _, font_family = configure_matplotlib()
@@ -182,11 +228,13 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
     uncertainties: list[str] = list(profile.get("warnings", [])) + plan_warnings
     warnings_out: list[str] = list(plan_warnings)
     artifacts: list[dict] = []
-    outputs: dict[str, Any] = {"code": str(output_path / "code"), "run_log": str(output_path / "run.log")}
+    outputs: dict[str, Any] = {"code": str(output_path / "code"), "run_log": str(output_path / "run.log"),
+                               "contract_report": str(output_path / "contract_report.json")}
     result = {"case_id": profile.get("case_id"), "status": "running", "summary": "Execution started; partial results are saved incrementally.",
               "generated_at": now(), "outputs": outputs, "charts": charts, "sources": [],
               "changes": all_changes, "uncertainties": uncertainties, "warnings": warnings_out,
-              "checks": [], "qa": {"status": "running"}, "artifacts": artifacts}
+              "checks": [], "qa": {"status": "running"}, "artifacts": artifacts,
+              "contract_report": contract_report}
     write_json(output_path / "result.json", result)
     for index, spec in enumerate(plan.get("charts", []), 1):
         cid = spec["id"]
@@ -236,24 +284,37 @@ def run_all(input_dir: str, work_dir: str, output_dir: str) -> tuple[int, dict]:
     outputs.update({"captions": str(output_path / "captions.md"), "analysis": str(output_path / "analysis.json"),
                     "changes": str(output_path / "changes.json"), "qa": str(output_path / "qa.json"),
                     "selection_rationale": str(output_path / "selection_rationale.json"),
-                    "environment": str(output_path / "environment.json")})
+                    "environment": str(output_path / "environment.json"),
+                    "contract_report": str(output_path / "contract_report.json")})
     statistics = {c["id"]: c["statistics"] for c in charts}
     methods = {
         "data_discovery": "recursive schema discovery; CSV/TSV/JSON/JSONL/Excel/SQLite read-only loading",
         "cleaning": "explicit per-chart change records; no imputation; no outlier removal unless requested",
-        "chart_selection": plan.get("selection_rule", "deterministic data-type + task-keyword rules"),
+        "chart_selection": plan.get("selection_rule", "contract-compiled data-type + task-keyword rules"),
+        "contract_compiler": "task.md + case.json + discovered schema; explicit task text only, no invented units/tests",
         "error_bars": "SD, SEM, or 95% t interval only when explicitly selected; n is annotated",
         "export": "Matplotlib SVG with live text, PDF Type 42 fonts, PNG at requested DPI (default 300)",
         "palette": "Okabe-Ito colorblind-safe palette with hatches/markers/linestyles for redundant encoding",
     }
-    result.update({"summary": _summary(charts, "partial"), "outputs": outputs, "charts": charts,
+    first_spec = (charts[0].get("spec") if charts else {}) or {}
+    derived_units = {axis: first_spec.get(f"unit_{axis}") or "" for axis in ("x", "y")}
+    derived_axis_labels = {axis: first_spec.get(f"{axis}_label") or first_spec.get(axis) or "" for axis in ("x", "y")}
+    result.update({"counts": {"charts": len(charts), "sources": len(_source_records(profile, charts)),
+                              "artifacts": len(artifacts)},
+                   "units": derived_units, "axis_labels": derived_axis_labels,
+                   "export_formats": ["svg", "pdf", "png"], "dpi": int(first_spec.get("dpi", 300)),
+                   "sample_size": ((charts[0].get("source") or {}).get("rows") if charts else None),
+                   "sample_sizes": [c.get("statistics", {}).get("n_rows") for c in charts],
+                   "significance": (charts[0].get("statistics", {}).get("significance") if charts else None),
+                   "legend": sorted({label for c in charts for label in c.get("legend_labels", [])}),
+                   "summary": _summary(charts, "partial"), "outputs": outputs, "charts": charts,
                    "sources": _source_records(profile, charts), "statistics": statistics, "methods": methods,
                    "captions_md": captions_md, "changes": all_changes, "uncertainties": uncertainties,
-                   "warnings": warnings_out, "artifacts": artifacts})
+                   "warnings": warnings_out, "artifacts": artifacts, "contract_report": contract_report})
     missing_contract = apply_contract(result, profile.get("output_contract"))
     if missing_contract:
         uncertainties.append("output_contract fields not filled: " + ", ".join(missing_contract))
-    qa = run_qa(profile, charts, output_path, result)
+    qa = run_qa(profile, charts, output_path, result, contract_report)
     write_json(output_path / "qa.json", qa)
     result["qa"] = qa
     result["checks"] = qa["checks"]
@@ -277,6 +338,9 @@ def main(argv=None) -> int:
     d = sub.add_parser("discover")
     d.add_argument("--input", default="/input")
     d.add_argument("--work", default="/app/work")
+    c = sub.add_parser("contract")
+    c.add_argument("--input", default="/input")
+    c.add_argument("--work", default="/app/work")
     a = sub.add_parser("all")
     a.add_argument("--input", default="/input")
     a.add_argument("--work", default="/app/work")
@@ -291,6 +355,14 @@ def main(argv=None) -> int:
                           "output_contract": profile.get("output_contract"), "warnings": profile.get("warnings")},
                          ensure_ascii=False, indent=2))
         return 0
+    if args.cmd == "contract":
+        profile = discover(args.input, args.work)
+        raw = read_json(Path(args.work) / "plan.json") if (Path(args.work) / "plan.json").exists() else None
+        plan, report = compile_contract(profile, raw, from_agent=raw is not None)
+        write_json(Path(args.work) / "plan.resolved.json", plan)
+        write_json(Path(args.work) / "contract_report.json", report)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if report.get("complete") else 1
     code, result = run_all(args.input, args.work, args.output)
     print(json.dumps({"exit_code": code, "case_id": result.get("case_id"), "status": result.get("status"),
                       "summary": result.get("summary"), "qa": result.get("qa", {}).get("summary"),

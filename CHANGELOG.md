@@ -2,6 +2,15 @@
 
 本仓库记录 Bohrium Playground 比赛技能的版本、提交与复盘。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## research-data-visualization v2 — 2026-12-08
+
+- Baseline：v1 attempt `150524`，68.3333 / 100
+- Attempt：pending second submission
+- 单一变量：契约驱动执行；新增 `contract` 子命令、`contract_report.json`、任务语义/输出契约覆盖 QA、类型感知 result 映射
+- 明确提取：图型、列名、单位、SD/SEM/95% CI、显著性、对数轴、面板与 JSON Schema 字段；不推断未陈述事实
+- 本地验证：v1 全部回归通过；新增契约语义案例 18/18；显式 plan 冲突保留并报告 warning
+- 结果：待 Harbor；若回退则回到 v1 `bbfd314`
+
 ## research-data-visualization v1 — 2026-12-08
 
 - Challenge：`challenge-9562cc8d` / `ARMI:2611.000056v1`

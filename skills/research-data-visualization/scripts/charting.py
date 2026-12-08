@@ -239,6 +239,8 @@ def normalize_plan(profile: dict, raw: Any) -> tuple[dict, list[str]]:
             warnings_out.append(f"chart {i}: unsupported chart_type {ctype!r}; skipped")
             continue
         spec["chart_type"] = ctype
+        spec["_error_explicit"] = "error" in spec
+        spec["_significance_explicit"] = "significance" in spec
         spec["id"] = str(spec.get("id") or f"chart_{i:03d}")
         if spec.get("source_id") not in valid_sources:
             if spec.get("source_id"):
@@ -710,7 +712,9 @@ def render_chart(df: pd.DataFrame, spec: dict, stats: dict, chart_df: pd.DataFra
                 ax.set_yscale("log")
             else:
                 render_warnings.append("log_y requested but y contains non-positive values; kept linear scale")
-        ax.set_title(_wrap(spec.get("title", "")))
+        panel = spec.get("panel_label")
+        title = f"{panel}. {spec.get('title', '')}" if panel else spec.get("title", "")
+        ax.set_title(_wrap(title))
         all_text = " ".join([str(spec.get("title", "")), x_label, y_label] + [str(c) for c in categories])
         if _contains_cjk(all_text) and not any(k in font_family for k in ("CJK", "Han", "Hei", "PingFang", "YaHei", "Unicode")):
             render_warnings.append(f"CJK text detected but selected font {font_family!r} may lack glyphs; inspect PDF/PNG")
@@ -736,7 +740,13 @@ def render_chart(df: pd.DataFrame, spec: dict, stats: dict, chart_df: pd.DataFra
     summary_path.write_text(json.dumps({"spec": spec, "statistics": stats, "caption": caption,
                                         "rationale": rationale, "warnings": render_warnings},
                                        ensure_ascii=False, indent=2), encoding="utf-8")
+    legend_labels = []
+    if hue and hue in df.columns:
+        legend_labels = [str(v) for v in pd.unique(df[hue])]
+    elif ctype in {"bar", "box", "count"} and x and x in df.columns:
+        legend_labels = [str(v) for v in pd.unique(df[x])]
     return {"id": spec["id"], "chart_type": ctype, "title": spec.get("title"),
+            "legend_labels": legend_labels,
             "svg": str(svg_path), "pdf": str(pdf_path), "png": str(png_path),
             "data": str(data_path), "summary": str(summary_path), "caption": caption,
             "rationale": rationale, "statistics": stats, "warnings": render_warnings,

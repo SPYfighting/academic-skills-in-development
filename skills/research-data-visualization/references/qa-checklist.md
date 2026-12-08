@@ -4,6 +4,8 @@ Runner 自动检查，Agent 在交付前阅读 `qa.json`：
 
 - [ ] `case_id` 存在。
 - [ ] `output_contract` 每个字段非 null；无法填充时 status=partial。
+- [ ] `contract_report.json` 中显式要求的图型、单位、误差与显著性均已覆盖。
+- [ ] Agent 显式 plan 与任务契约冲突时，QA 如实报告，不静默覆盖。
 - [ ] 至少一张图；每图有 caption、source、statistics、changes。
 - [ ] 源文件 SHA-256 与发现阶段一致。
 - [ ] 从源数据重新执行清洗与统计，行数、均值、n、误差与图表 CSV 一致。

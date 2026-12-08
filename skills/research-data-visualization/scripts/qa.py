@@ -17,7 +17,8 @@ from discover import load_table_by_id, sha256_file
 
 
 def _check(name: str, ok: bool, detail: str, required: bool = True, status: str | None = None) -> dict:
-    return {"name": name, "ok": bool(ok), "status": status or ("pass" if ok else "fail"),
+    state = status or ("pass" if ok else ("fail" if required else "warning"))
+    return {"name": name, "ok": bool(ok), "status": state,
             "detail": detail, "required": required}
 
 
@@ -70,7 +71,7 @@ def _png_info(path: Path) -> dict:
     return info
 
 
-def run_qa(profile: dict, charts: list[dict], output_dir: Path, result: dict) -> dict:
+def run_qa(profile: dict, charts: list[dict], output_dir: Path, result: dict, contract_report: dict | None = None) -> dict:
     checks: list[dict] = []
     checks.append(_check("case_id_present", bool(result.get("case_id")), str(result.get("case_id"))))
     contract = profile.get("output_contract")
@@ -86,6 +87,19 @@ def run_qa(profile: dict, charts: list[dict], output_dir: Path, result: dict) ->
     missing = [k for k in required_fields if k and result.get(k) is None]
     checks.append(_check("output_contract_fields_present", not missing,
                          "missing: " + ", ".join(missing) if missing else f"{len(required_fields)} fields filled"))
+    if contract_report:
+        coverage = contract_report.get("coverage") or {}
+        missing_types = coverage.get("missing_chart_types") or []
+        missing_units = coverage.get("missing_units") or {}
+        required = not bool(contract_report.get("from_agent"))
+        checks.append(_check("requested_chart_types_covered", not missing_types,
+                             "missing: " + ", ".join(missing_types) if missing_types else "all explicit chart types covered", required=required))
+        checks.append(_check("requested_units_covered", not missing_units,
+                             "missing: " + ", ".join(missing_units) if missing_units else "all explicit units applied to plotted columns", required=required))
+        checks.append(_check("requested_error_covered", bool(coverage.get("error_covered", True)),
+                             str(coverage.get("error_requested")), required=required))
+        checks.append(_check("requested_significance_covered", bool(coverage.get("significance_covered", True)),
+                             str(coverage.get("significance_requested")), required=required))
     checks.append(_check("at_least_one_chart", bool(charts), f"{len(charts)} charts"))
     checks.append(_check("captions_present", bool(charts) and all(c.get("caption") for c in charts),
                          "every chart has a caption" if charts else "no charts"))
@@ -142,6 +156,7 @@ def run_qa(profile: dict, charts: list[dict], output_dir: Path, result: dict) ->
     qa = {"status": "pass" if not required_failures else "fail", "checks": checks,
           "required_failures": required_failures,
           "summary": {"total": len(checks), "passed": sum(c["ok"] for c in checks),
-                      "failed": sum(not c["ok"] for c in checks),
+                      "failed": len(required_failures),
+                      "warnings": sum(c["status"] == "warning" for c in checks),
                       "skipped": sum(c["status"] == "skipped" for c in checks)}}
     return qa

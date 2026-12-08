@@ -13,19 +13,21 @@ description: "Turn discovered CSV/TSV/Excel/JSON/SQLite research data into audit
 
 ```bash
 python /skills/weekly-skill/scripts/run.py discover --input /input --work /app/work
+python /skills/weekly-skill/scripts/run.py contract --input /input --work /app/work
 python /skills/weekly-skill/scripts/run.py all --input /input --work /app/work --output /app/output
 ```
 
-`all` 会优先读取 `/app/work/plan.json`；没有 plan 时自动生成保守 plan。Agent 应先读 `task.md` 和 `case_profile.json`。只有当自动选型不能表达任务语义时，才写 `plan.json`，然后重跑 `all`。不要手工修改生成图或结果 JSON；修正 plan 后重跑。
+`contract` 会把 `task.md`、`case.json` 和 discovered schema 编译成 `contract_report.json`，显式记录图型、字段、单位、误差、显著性、对数轴、面板与输出契约覆盖情况。`all` 使用同一编译器增强计划，并优先读取 `/app/work/plan.json`。Agent 应先读 `task.md`、`case_profile.json` 和 `contract_report.json`；只有当契约编译不能表达任务语义时，才写 `plan.json`，然后重跑 `contract` 与 `all`。不要手工修改生成图或结果 JSON。
 
 ## 工作流
 
 1. **发现**：运行 `discover`，确认 `case_id`、`output_contract`、真实文件、表名、列名、类型、缺失与样本。不得根据题目标题猜字段。
 2. **读题**：以 `task.md` 为最高任务依据，回读 `case.json` 的约束。记录单位、比较关系、时间顺序、显著性要求和导出规格。
-3. **计划**：默认使用自动计划。需要精确控制时写 `plan.json`，字段见 `references/plan-schema.md`。每个 chart 只引用 discovered schema 中存在的列。
-4. **执行**：运行 `all`。Runner 会先保存 partial `result.json`，再逐图生成；单图失败不会抹掉已完成的图。
-5. **验收**：读取 `/app/output/qa.json` 与 `result.json`。required check 失败时，修正 plan 或数据路径后重跑；不得把失败写成成功。
-6. **交付**：确认 `result.json` 含 `case_id` 和 `output_contract` 全部字段，图表、图注、代码、来源、清洗记录和 QA 均存在。
+3. **契约**：运行 `contract`，检查 `contract_report.json` 的 requirements 与 coverage；明确缺失项，不自行补造。
+4. **计划**：默认使用契约编译计划。需要精确控制时写 `plan.json`，字段见 `references/plan-schema.md`；显式 plan 会保留，和任务契约冲突时由 QA 报告。每个 chart 只引用 discovered schema 中存在的列。
+5. **执行**：运行 `all`。Runner 会先保存 partial `result.json`，再逐图生成；单图失败不会抹掉已完成的图。
+6. **验收**：读取 `/app/output/qa.json`、`contract_report.json` 与 `result.json`。required check 失败时，修正 plan 或数据路径后重跑；不得把失败写成成功。
+7. **交付**：确认 `result.json` 含 `case_id` 和 `output_contract` 全部字段，图表、图注、代码、来源、清洗记录、契约覆盖和 QA 均存在。
 
 ## 自动选型规则
 
@@ -34,7 +36,8 @@ python /skills/weekly-skill/scripts/run.py all --input /input --work /app/work -
 - 颜色使用 Okabe-Ito 色盲友好 palette，并用 hatch、marker 或 linestyle 做冗余编码。
 - 默认字体不小于 7 pt；SVG 保留 live text；PDF 使用 Type 42 字体；PNG 默认 300 dpi。
 - 柱图默认均值 ± SD，并标 n；plan 可明确改为 SEM、95% CI 或 none。不要自行把 SD 写成 SEM/CI。
-- 显著性只在 plan 明确给出检验时计算；默认不添加 p 值或星号。
+- 显著性只在任务文本或 plan 明确给出检验时计算；默认不添加 p 值或星号。
+- 单位只从字段名、任务文本或 plan 的明确表述获取；编译器不跨列推断。
 
 ## 输入支持
 
@@ -53,6 +56,7 @@ python /skills/weekly-skill/scripts/run.py all --input /input --work /app/work -
 | `figures/*` | 后续图表，同名 SVG/PDF/PNG |
 | `captions.md` | 每图独立图注，含 n、误差定义、统计与限制 |
 | `analysis.json` | plan、来源、清洗、统计、选图理由与不确定性 |
+| `contract_report.json` | 任务语义、单位、误差、显著性、图型与输出契约覆盖率 |
 | `changes.json` | 每次过滤、类型转换、缺失行剔除、宽表转长表等真实记录 |
 | `qa.json` | 数据回算、源文件哈希、SVG 活文本、PDF 字体、PNG DPI 与契约检查 |
 | `code/` | 本次实际运行的 Python 源码 |
@@ -82,7 +86,8 @@ python /skills/weekly-skill/scripts/run.py all --input /input --work /app/work -
 
 ## 示例与扩展
 
-- 最小示例：`examples/minimal_case/`，明确是合成示例，不是正式测试答案。
+- 最小示例：`examples/minimal_case/`；契约示例：`examples/contract_case/`。两者都明确是合成示例，不是正式测试答案。
 - Plan 字段：`references/plan-schema.md`。
+- 契约编译：`references/contract-compiler.md`。
 - 选型与编码理由：`references/chart-selection.md`。
 - 验收清单：`references/qa-checklist.md`。
