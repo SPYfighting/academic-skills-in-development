@@ -75,6 +75,41 @@ class PipelineSmokeTest(unittest.TestCase):
             self.assertEqual(qa["status"], "passed")
             self.assertTrue(any(w["name"].startswith("requirement_advisory") for w in qa["warnings"]))
 
+
+    def test_draft_plan_alias_contract_and_auto_conclusions(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            inp, work, out = tmp / "input", tmp / "work", tmp / "output"
+            inp.mkdir(); work.mkdir()
+            (inp / "data.csv").write_text("group,value\na,1\na,2\na,3\nb,4\nb,5\nb,6\n")
+            case = {"case_id": "draft-test", "output_contract": {
+                "cleaned_dataset": {"type": "path", "required": True},
+                "statistical_summary": {"type": "object", "required": True},
+                "plot_files": {"type": "list", "required": True},
+                "analysis_report": {"type": "path", "required": True},
+            }}
+            (inp / "case.json").write_text(json.dumps(case))
+            (inp / "task.md").write_text("# Draft test\nCompare value by group and plot the result.\n")
+            command(ROOT / "scripts" / "discover.py", "--input", inp, "--work", work)
+            draft = command(ROOT / "scripts" / "draft_plan.py", "--input", inp, "--work", work)
+            self.assertEqual(draft.returncode, 0, draft.stdout + draft.stderr)
+            draft_obj = json.loads((work / "analysis_plan.draft.json").read_text())
+            self.assertTrue(draft_obj["draft_metadata"]["review_required"])
+            self.assertIn("compare_groups", [a["id"] for a in draft_obj["analyses"]])
+            plan_path = work / "analysis_plan.json"
+            plan_path.write_text(json.dumps(draft_obj))
+            run_pipeline(inp, work, out, plan_path)
+            result = json.loads((out / "result.json").read_text())
+            report = (out / "report.md").read_text()
+            self.assertEqual(result["status"], "completed")
+            self.assertEqual(result["required_contract_gaps"], [])
+            self.assertTrue(result["auto_conclusions"])
+            self.assertIn("Computed summaries", report)
+            self.assertIsNotNone(result["output_contract"]["cleaned_dataset"])
+            self.assertIsNotNone(result["output_contract"]["statistical_summary"])
+            self.assertIsNotNone(result["output_contract"]["plot_files"])
+            self.assertEqual(result["output_contract"]["analysis_report"], "report.md")
+
     def test_planlint_stops_bad_column(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)

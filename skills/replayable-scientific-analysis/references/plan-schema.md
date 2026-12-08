@@ -66,9 +66,9 @@ Common fields: `id`, `type`, `dataset`, `title`, `x`, `y`, optional `hue`, `colu
 
 ## Report and contract
 
-`report` accepts `title`, `summary`, `conclusions` (list), and `limitations` (list). The runner adds source, cleaning, analysis, figure, and QA sections from actual outputs.
+`report` accepts `title`, `summary`, `answer`, `conclusions` (list), and `limitations` (list). The runner adds neutral computed summaries from actual analyses when conclusions are absent. The runner adds source, cleaning, analysis, figure, and QA sections from actual outputs.
 
-`contract_values` maps original contract field names to computed JSON values. `artifacts` maps them to output paths. The runner also fills common fields such as `cleaned_data`, `analysis_results`, `figures`, `report`, `sources`, `quality`, and `changes` when those keys exist in the contract.
+`contract_values` maps original contract field names to computed JSON values. `artifacts` maps them to output paths. The runner also fills common fields such as `cleaned_data`, `analysis_results`, `figures`, `report`, `sources`, `quality`, and `changes`, plus normalized aliases such as `cleaned_dataset`, `statistical_summary`, `plot_files`, and `analysis_report`.
 
 
 ## Plan preflight
@@ -86,3 +86,8 @@ Evidence may be an analysis id, output-relative artifact path, input-relative so
 ## Conservative contract handling
 
 Top-level `output_contract` keys are authoritative. Nested objects are flattened only when they clearly represent result structure. Dictionaries containing metadata such as `type`, `required`, `description`, `format`, `example`, `value`, or `default` are treated as leaf specifications. Nested leaf gaps are reported in `contract_gaps`; only missing required top-level outputs or real execution errors force `partial`.
+
+
+## Draft plan
+
+`scripts/draft_plan.py` writes `analysis_plan.draft.json` using discovered columns and task keywords. It is deliberately conservative and review-required. Confirm the primary source, endpoint, group, predictors, cleaning rules, and contract mappings before copying it to `analysis_plan.json`.

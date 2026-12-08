@@ -10,7 +10,8 @@ Copy this directory to an Agent Skills location, or load it directly. Keep `scri
 
 ```bash
 python3 -B scripts/discover.py --input /input --work /app/work
-# Edit /app/work/analysis_plan.template.json and save as analysis_plan.json
+python3 -B scripts/draft_plan.py --input /input --work /app/work
+# Review analysis_plan.draft.json and save the confirmed plan as analysis_plan.json
 python3 -B scripts/planlint.py --input /input --work /app/work --plan /app/work/analysis_plan.json
 python3 -B scripts/run.py --input /input --work /app/work --output /app/output --plan /app/work/analysis_plan.json
 python3 -B scripts/validate.py --input /input --work /app/work --output /app/output --plan /app/work/analysis_plan.json
@@ -21,6 +22,10 @@ The hidden case supplies the task and data. The Skill supplies a repeatable exec
 ## Dependencies
 
 Python 3.9+. The full workflow uses pandas, NumPy, SciPy, statsmodels, and matplotlib. Discovery and contract checks use the standard library. See `requirements.txt`.
+
+## v4 focus
+
+v4 adds a review-required draft plan, normalized contract aliases, and neutral computed report summaries. It keeps the v3 statistical scope unchanged.
 
 ## v3 focus
 

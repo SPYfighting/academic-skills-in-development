@@ -27,7 +27,13 @@ Read `/app/work/case_profile.json`, `/app/work/analysis_plan.template.json`, and
 
 ### 2. Write the analysis plan
 
-Copy the generated template to `/app/work/analysis_plan.json` and edit it from the actual task and data dictionary. The plan is the executable specification: source paths, cleaning operations, analyses, figures, report content, advisory requirement evidence, and contract-field values.
+Generate a conservative draft, then review it against the actual task and data dictionary:
+
+```bash
+python3 -B scripts/draft_plan.py --input /input --work /app/work
+```
+
+Copy `/app/work/analysis_plan.draft.json` to `/app/work/analysis_plan.json` and confirm every suggested source, endpoint, cleaning rule, analysis, figure, and contract mapping. The draft is review-required and may be wrong; the task and data remain authoritative. The plan is the executable specification: source paths, cleaning operations, analyses, figures, report content, advisory requirement evidence, and contract-field values.
 
 Read [references/plan-schema.md](references/plan-schema.md) for the full schema. Use [references/statistics-guide.md](references/statistics-guide.md) when choosing a test or model. Do not infer a grouping variable, endpoint, unit, exclusion rule, or causal claim from a dataset name.
 
@@ -73,9 +79,9 @@ python3 -B scripts/run.py --input /input --work /app/work --output /app/output \
   --plan /app/work/analysis_plan.json
 ```
 
-The runner snapshots sources, applies each cleaning operation with row/cell counts, writes cleaned CSVs and a change ledger, runs analyses, renders PNG+SVG figures from the same data, writes a Markdown report, and updates `result.json` after every stage. It never deletes an input.
+The runner snapshots sources, applies each cleaning operation with row/cell counts, writes cleaned CSVs and a change ledger, runs analyses, renders PNG+SVG figures from the same data, writes a Markdown report with computed summaries, and updates `result.json` after every stage. It never deletes an input.
 
-Use the plan's `contract_values` for computed answers and `artifacts` for contract fields that expect a path. Top-level contract keys remain authoritative. If a required top-level field cannot be filled, leave it `null` and add a specific `pending_human` or `uncertainty` entry; the runner will mark the result partial.
+Use the plan's `contract_values` for computed answers and `artifacts` for contract fields that expect a path. Common contract aliases are filled automatically when their names clearly indicate cleaned data, statistics, figures, reports, sources, quality, or changes. Top-level contract keys remain authoritative. If a required top-level field cannot be filled, leave it `null` and add a specific `pending_human` or `uncertainty` entry; the runner will mark the result partial.
 
 ### 5. Independently verify
 

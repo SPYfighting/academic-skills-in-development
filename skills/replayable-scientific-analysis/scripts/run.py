@@ -161,6 +161,33 @@ def is_required(spec):
     return spec.get("required", True) is not False if isinstance(spec, dict) else True
 
 
+def alias_default(key, defaults):
+    norm = re.sub(r"[^a-z0-9]+", "_", str(key).lower()).strip("_")
+    if "report" in norm or "markdown" in norm:
+        return defaults.get("report")
+    if "figure" in norm or "plot" in norm or "chart" in norm:
+        return defaults.get("figures")
+    if "clean" in norm:
+        return defaults.get("cleaned_data")
+    if "group" in norm or "compare" in norm:
+        return defaults.get("group_comparison")
+    if "correl" in norm:
+        return defaults.get("correlation")
+    if "regress" in norm or "model" in norm:
+        return defaults.get("regression")
+    if "query" in norm or "sql" in norm:
+        return defaults.get("query_result")
+    if "quality" in norm or norm.startswith("qa") or "valid" in norm:
+        return defaults.get("quality")
+    if "change" in norm or "ledger" in norm:
+        return defaults.get("changes")
+    if "source" in norm or "input" in norm:
+        return defaults.get("sources")
+    if "stat" in norm or "summar" in norm or "result" in norm or "analysis" in norm:
+        return defaults.get("analysis_results")
+    return None
+
+
 def materialize_contract(contract, values, artifacts, defaults):
     materialized, gaps = {}, []
     for path, spec in contract_leaves(contract):
@@ -170,7 +197,10 @@ def materialize_contract(contract, values, artifacts, defaults):
         if value is None:
             value = lookup_path(artifacts, path)
         if value is None:
-            value = defaults.get(path.split(".")[-1])
+            leaf = path.split(".")[-1]
+            value = defaults.get(leaf)
+            if value is None:
+                value = alias_default(leaf, defaults)
         set_path(materialized, path, value)
         if is_required(spec) and value is None:
             gaps.append(path)
@@ -183,6 +213,8 @@ def materialize_contract(contract, values, artifacts, defaults):
                     value = lookup_path(artifacts, key)
                 if value is None:
                     value = defaults.get(key)
+                if value is None:
+                    value = alias_default(key, defaults)
                 materialized[key] = value
                 if is_required(spec) and value is None:
                     gaps.append(str(key))
@@ -226,6 +258,7 @@ class Runner:
         self.contract_gaps = []
         self.required_contract_gaps = []
         self.requirements_matrix = []
+        self.auto_conclusions = []
         self.out.mkdir(parents=True, exist_ok=True)
         self.work.mkdir(parents=True, exist_ok=True)
         (self.out / "cleaned").mkdir(exist_ok=True)
@@ -322,6 +355,7 @@ class Runner:
             "contract_gaps": self.contract_gaps,
             "required_contract_gaps": self.required_contract_gaps,
             "requirements_matrix": self.requirements_matrix,
+            "auto_conclusions": self.auto_conclusions,
             "runtime": {
                 "python": platform.python_version(),
                 "pandas": pd.__version__,
@@ -777,11 +811,47 @@ class Runner:
                 self.log("figure", "failed", figure=fid, error=msg, traceback=traceback.format_exc())
             self.checkpoint("partial" if self.errors else "running")
 
+    def build_auto_conclusions(self):
+        conclusions = []
+        for aid, payload in self.analysis_results.items():
+            if payload.get("status") == "failed":
+                continue
+            typ = payload.get("type")
+            if typ == "group_compare":
+                p = payload.get("p_value")
+                effect = payload.get("effect_size") or {}
+                p_text = f"{p:.6g}" if p is not None else "NA"
+                effect_value = effect.get("value")
+                effect_text = f"{effect_value:.6g}" if effect_value is not None else "NA"
+                conclusions.append(
+                    f"{aid}: {payload.get('method')} compared {payload.get('numeric')} across {payload.get('group')} "
+                    f"using {payload.get('n')} complete observations (p={p_text}; "
+                    f"effect size {effect.get('name')}={effect_text})."
+                )
+            elif typ == "regression":
+                diag = payload.get("diagnostics") or {}
+                r2 = diag.get("r_squared")
+                r2_text = f"{r2:.6g}" if r2 is not None else "NA"
+                conclusions.append(
+                    f"{aid}: the model `{payload.get('formula')}` used {diag.get('n')} observations "
+                    f"and reached R²={r2_text}; coefficient-level evidence is in the analysis table."
+                )
+            elif typ == "correlation":
+                conclusions.append(
+                    f"{aid}: a {payload.get('method')} correlation matrix was computed; pairwise sample sizes are retained in the JSON result."
+                )
+            elif typ == "sql":
+                conclusions.append(f"{aid}: the recorded read-only SQL query returned {payload.get('rows')} rows.")
+        return conclusions
+
     def write_report(self):
         rep = self.plan.get("report") or {}
+        self.auto_conclusions = self.build_auto_conclusions()
         lines = ["# " + str(rep.get("title") or self.plan.get("title") or "Scientific analysis report"), ""]
         if rep.get("summary"):
             lines += [str(rep["summary"]), ""]
+        if rep.get("answer"):
+            lines += ["## Task answer", "", str(rep["answer"]), ""]
         lines += ["## Data sources", ""]
         for src in self.plan.get("sources", []):
             ds = self.datasets.get(src["id"])
@@ -827,7 +897,12 @@ class Runner:
             lines += [f"### {title}", "", f"![{title}]({fig['path']})", ""]
         lines += ["## Conclusions", ""]
         conclusions = rep.get("conclusions") or []
-        lines += ["- " + str(x) for x in conclusions] if conclusions else ["No task-specific conclusions were supplied in the plan."]
+        if conclusions:
+            lines += ["### Task-specific conclusions", ""] + ["- " + str(x) for x in conclusions] + [""]
+        if self.auto_conclusions:
+            lines += ["### Computed summaries", ""] + ["- " + str(x) for x in self.auto_conclusions] + [""]
+        if not conclusions and not self.auto_conclusions:
+            lines.append("No task-specific or computed conclusions were available.")
         lines += ["", "## Limitations and uncertainties", ""]
         limits = list(rep.get("limitations") or []) + self.uncertainties
         lines += ["- " + str(x) for x in limits] if limits else ["No additional limitations were recorded."]
