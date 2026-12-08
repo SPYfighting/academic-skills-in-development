@@ -52,7 +52,22 @@ def wrap_text(text, max_width, size):
                 cur = word
         if cur:
             lines.append(cur)
-    return lines or [""]
+    # Break overlong unspaced tokens (notably Chinese labels) by character.
+    fixed = []
+    for line in lines:
+        if text_width(line, size) <= max_width:
+            fixed.append(line)
+            continue
+        cur = ""
+        for ch in line:
+            if text_width(cur + ch, size) <= max_width or not cur:
+                cur += ch
+            else:
+                fixed.append(cur)
+                cur = ch
+        if cur:
+            fixed.append(cur)
+    return fixed or [""]
 
 
 def _mix(hex_color, white=0.86):
@@ -316,7 +331,7 @@ def _edge_style(rel, style):
 def render_svg(spec):
     style = spec["style"]
     canvas = spec["canvas"]
-    family = style["font_family"].split(",")[0].strip()
+    family = style["font_family"]
     panels, positions, bboxes = layout(spec)
     W, H = canvas["width"], canvas["height"]
     out = []
@@ -456,6 +471,22 @@ def render_svg(spec):
                 chart_meta.append(meta)
     out.append("</g>")
 
+    # Scale bars and free annotations
+    out.append('<g id="layer-annotations">')
+    for i, sb in enumerate(spec.get("scale_bars", []), 1):
+        panel = next((p for p in panels if p["id"] == sb.get("panel")), panels[0])
+        bx, by, bw, bh = panel["bbox"]
+        x = float(sb.get("x") if sb.get("x") is not None else bx + 40)
+        y = float(sb.get("y") if sb.get("y") is not None else by + bh - 40)
+        length = float(sb.get("pixel_length") or 70)
+        out.append('<g class="scale-bar" id="scale-bar-%d" data-scale-bar-id="%s">' % (i, escape(str(sb.get("id", i)))))
+        out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#111111" stroke-width="2.4"/>' % (x, y, x + length, y))
+        out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#111111" stroke-width="2.4"/>' % (x, y - 5, x, y + 5))
+        out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#111111" stroke-width="2.4"/>' % (x + length, y - 5, x + length, y + 5))
+        out.append('<text x="%.1f" y="%.1f" font-family="%s" font-size="11" fill="#111111" text-anchor="middle">%s</text>' % (x + length / 2, y + 17, escape(family), escape(str(sb.get("label")))))
+        out.append("</g>")
+    out.append("</g>")
+
     # Legend
     legend_items = []
     for typ in sorted({e["type"] for e in spec["entities"]}):
@@ -484,7 +515,7 @@ def render_svg(spec):
                 elif kind == "line-dot":
                     out.append('<circle cx="%.1f" cy="%.1f" r="3.5" fill="%s"/>' % (x + 18, y - 3, color))
             out.append('<text x="%.1f" y="%.1f" font-family="%s" font-size="10.5" fill="%s">%s</text>' % (x + 24, y, escape(family), style.get("text_color", "#111111"), escape(str(label))))
-        out.append("</g>")
+    out.append("</g>")
     out.append('<text x="40" y="%d" font-family="%s" font-size="9" fill="#7A8494">Source: see evidence.json; generated from the supplied materials; no values were added.</text>' % (H - 8, escape(family)))
     out.append("</svg>")
     meta = {

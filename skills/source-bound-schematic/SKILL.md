@@ -63,7 +63,15 @@ If the source labels conflict with the task's domain label, trust the source.
 
 ### 3. Write `/app/work/spec.json`
 
-Use `templates/spec.template.json` and `references/spec-format.md`. Minimum viable spec:
+If the case is mainly notes plus a table, create a draft first:
+
+```bash
+python scripts/run.py autospec --input /input --work /app/work
+```
+
+Review `/app/work/spec.auto.json` against the sources, fix wrong entities/arrows, then copy it to `spec.json`. The draft only recognizes explicit verbs such as activates, inhibits, binds, transports, and phosphorylates; it does not replace reading the source.
+
+Use `templates/spec.template.json` and `references/spec-format.md` for a manual spec. Minimum viable spec:
 
 ```json
 {
@@ -109,6 +117,8 @@ python scripts/run.py render \
 
 The renderer lays out panels, draws semantic nodes and edges, builds charts from the supplied values, exports PDF/PNG with fallbacks, runs QA, and writes `result.json`.
 
+If the agent cannot finish a reviewed `spec.json` in time, `python scripts/run.py all --input /input --work /app/work --output /app/output` will generate a conservative draft from notes/tables and render it as `partial`. Review that draft and replace it when possible; do not present the draft as a fully verified result.
+
 ### 5. Inspect the preview
 
 Open `figure.png` and check:
@@ -131,11 +141,20 @@ Read `/app/output/result.json`:
 - `status: partial` — usable output with explicit limits. This is honest and acceptable; do not relabel it success.
 - `status: failed` — no valid figure. Explain the blocking input in `errors`.
 
-Confirm every `output_contract` field exists. If a required field is `null`, either fill it or explain it in `uncertainties`.
+Confirm every `output_contract` field exists. If the contract names exact artifact paths, copy the produced files to those paths and keep the canonical files as well. If a required field is `null`, either fill it or explain it in `uncertainties`.
 
 ## Source-preserving edit mode
 
-When the task asks to modify an existing editable figure:
+When the task asks to modify an existing editable figure, first inventory the source and create an ID-annotated copy:
+
+```bash
+python scripts/run.py inventory --svg figure03.svg   --out /app/work/svg_inventory.json --prepared /app/work/source_with_ids.svg
+python scripts/run.py editplan --inventory /app/work/svg_inventory.json   --task /input/task.md --out /app/work/edit_plan.json
+```
+
+`svg_inventory.json` lists text labels, path endpoints, arrow markers, and the nearest node at each arrow end. `edit_plan.json` turns explicit requests such as "replace X with Y" or "reverse the arrow between A and B" into edit operations. Review the plan; use `source_with_ids.svg` as the source so the ids resolve.
+
+Then use:
 
 ```json
 {
@@ -177,7 +196,9 @@ See `references/diagram-grammar.md` for layout and labeling rules.
 | No `case.json` | Use `task.md` and the files present; record the missing contract in `uncertainties` |
 | No tabular data for a requested chart | Do not invent values; omit the chart or draw a clearly labeled schematic with no numeric axis, and mark partial |
 | Only a raster figure | Reconstruct from the text/table evidence if possible; label the reconstruction; do not OCR numbers as measurements |
+| Vector PDF source | Run `python scripts/run.py convert --pdf figure03.pdf --out /app/work/source.svg`, then inventory/edit the converted SVG. If the PDF text is outlined (no `<text>` in the SVG), regenerate from the extracted text and mark the lost source preservation |
 | Editable source missing | Fall back to generation; record the lost source-preservation |
+| PPTX/DOCX/XLSX source | Convert to PDF with LibreOffice, then to SVG with `pdftocairo`, then inventory/edit; record the conversion chain |
 | Font missing | Use the reported fallback font; inspect the PNG; record the substitution |
 | PDF/PNG export fails | Try the next renderer; if all fail, keep the SVG and mark partial with the exact error |
 | Conflicting sources | Prefer the primary paper/table; record both statements and the choice |
