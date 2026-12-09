@@ -6,6 +6,7 @@
 | 2026-12-08T09:59:05Z | 150671 | 68.3333 | scored / partial | 第 2 次；v2-contract-driven；skill commit `d2664a1`；job `120935`；配额 2/5 |
 | 2026-12-08T15:16:02Z | 151084 | 71.0 | scored / partial | 第 3 次；v3-figure-design-visual-qa；skill commit `af05f09`；job `121335`；配额 3/5 |
 | 2026-12-09T07:01:45Z | 151815 | 67.6667 | scored / partial | 第 4 次；v4-explicit-categorical-count-selection；skill commit `0fcc1276a00407b2e5eafced70f47e696b041fca`；job `122066`；相对 v3 -3.3333，回退；bundle SHA-256 `4263838e13cd364761c89636057f1c2ad5863564f4fad77170946a22d5ea03fd`；配额 4/5 |
+| 2026-12-09T15:11:34Z | 152667 | 待评分 | submitted / queued | 第 5 次（最后）；v5-single-visual-qa-export；发布提交 `5132a41b9d18f02c0b99c7505a50c8c23deaf2a6`；job `122909`；配额 5/5 |
 
 ## 详细记录
 
@@ -107,4 +108,7 @@
 - 唯一改动：补齐单图 `visual_qa/page-1.png`、JSON、result/artifacts 与 required QA；不新增图型、统计或规划功能。
 - 验证：13/13 隔离回归符合预期；单图 PDF 渲染与 PNG-copy 降级均 25/25；关键图实际查看；v3/v5 单图计划、绘图数据一致，SVG/PNG 哈希一致。
 - 文档：`work/v5-收尾方案与假设卡.md`、`work/v5-验证记录.md`、`outputs_v5/SUBMISSION.md`、`outputs_v5/CHANGELOG.md`。
-- 状态：无 attempt id；本轮未平台提交、未 dry-run、未 git 操作。若任何验证失败则不再提交，v3 仍为冠军。
+- 发布提交：`5132a41b9d18f02c0b99c7505a50c8c23deaf2a6`；固定 tag 的目录、SKILL 和示例 SVG 匿名 HTTP 200；本轮轨迹 18/18 可用。
+- dry-run：通过；bundle SHA-256 `d7ef3946d1d7f2a116d0af175900c97be8b769da288aeeb30bfada7e03466bff`，393,812 bytes。
+- 正式提交：attempt `152667`，job `122909`；bundle `work/playground-arm-v5-formal.zip`，393,812 bytes，77 entries；SHA-256 `008d46c3e0ff26ffa7cf2efe2311c73dee4028adc7152438264f04fbe972f87a`。
+- 状态：submitted / queued，配额 **5/5**。这是最后一次提交；无论结果如何均不再创建本题新 attempt。

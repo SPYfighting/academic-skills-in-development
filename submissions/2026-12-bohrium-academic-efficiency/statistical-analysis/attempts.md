@@ -3,6 +3,7 @@
 | 时间（UTC） | attempt id | 分数 | 状态 | 版本 |
 |-|-|-|-|-|
 | 2026-12-09T13:25:27Z | 152499 | **69.3333** | scored / partial；job 122749；配额 1/5 | v1 / `statistical-inference-v1.0.0` |
+| 2026-12-09T15:11:21Z | 152665 | 待评分 | submitted / queued；job 122907；配额 2/5 | v2 / `statistical-inference-v2.0.0` |
 
 ## attempt 152499
 
@@ -21,4 +22,7 @@
 - 目录：`outputs/v2/submission/`；指定 tag：`statistical-inference-v2.0.0`。
 - 唯一变量：真实任务/契约到分析计划的逐行编译、绑定预检与哈希门控；统计公式、设计/单位/配对判定原则和任务指定方法优先级不变。
 - 本地验证：v1 的 9 项单测与 7 类场景通过；新增 5 项预检正负测试通过；真实本机 UCI 非官方验证 36 项独立回算通过；包审计通过。详见 `work/v2-验证记录.md`。
-- 平台状态：**未提交、无 attempt id、无 v2 分数，配额仍保守计为 1/5**；未执行 git 操作，故未声称 v2 远端 tag/目录已发布或匿名可访问。
+- 发布提交：`5132a41b9d18f02c0b99c7505a50c8c23deaf2a6`；固定 tag 匿名链接验证通过；本轮轨迹 18/18 可用。
+- dry-run：通过；bundle SHA-256 `8f21d2b9611503383609e723ecc0edcecf09435d476eafc36c9fd5b596e7c597`，397,388 bytes。
+- 正式提交：attempt `152665`，job `122907`；bundle `work/playground-arm-v2-formal.zip`，397,388 bytes，65 entries；SHA-256 `e36591671a115ba881eca5864a003169636f6e76a4547a24f10f72fc4347f452`。
+- 状态：submitted / queued，配额 2/5；出分前不提交第三版。

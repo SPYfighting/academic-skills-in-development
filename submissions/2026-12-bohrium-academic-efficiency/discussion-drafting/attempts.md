@@ -3,6 +3,7 @@
 | 时间（UTC） | attempt id | 分数 | 状态 | 版本 |
 |-|-|-|-|-|
 | 2026-12-09T13:23:47Z | 152495 | **67.0** | scored / partial；job 122745；配额 1/5 | v1 / `discussion-drafting-v1.0.0` |
+| 2026-12-09T15:11:02Z | 152662 | 待评分 | submitted / evaluating；job 122904；配额 2/5 | v2 / `discussion-drafting-v2.0.0` |
 
 ## attempt 152495
 
@@ -22,4 +23,7 @@
 - 唯一变量：真实公共 `output-requirements.md` 存在时，不再把“无 inline output_contract”误记为未解决不确定性；契约来源全缺失时仍保留 warning/`partial`。
 - v1 attempt 152495 仍为唯一已评分基线（67/100）。通用摘要没有分项，v2 不据此声称失分原因或预期分数。
 - 验证：v1 原套件对 v1/v2 各 13 条命令、6 组断言通过；公共契约中英 A/B 和缺契约路径 15 条命令、3 组断言通过；严格包审计 17 个文本文件、82,614 bytes、0 error。详见 `work/v2-验证记录.md`。
-- 状态：仅本地候选，**未 dry-run、未提交、无新 attempt、无 v2 分数**；未执行 git，配额仍保守按 1/5。
+- 发布提交：`5132a41b9d18f02c0b99c7505a50c8c23deaf2a6`；固定 tag 的目录、SKILL 和示例 SVG 匿名 HTTP 200；本轮轨迹 18/18 可用。
+- dry-run：通过；bundle `7f11203e1bed5ee4f612451d4e5ac7d9f47f1da006161b5f312397f3b66cc74e`，204,163 bytes。
+- 正式提交：attempt `152662`，job `122904`；bundle `work/playground-arm-v2-formal.zip`，204,163 bytes，47 entries；SHA-256 `012382d6a85f19ff67628f9183373c2ae54d607223b486fd0266b944582406bc`。
+- 状态：submitted / evaluating，配额 2/5；出分前不提交第三版。

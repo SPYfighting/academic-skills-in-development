@@ -115,7 +115,7 @@ harness 对每个案例使用新的 `work/v5-regression/<case>/{work,output,mpl}
 PYTHONDONTWRITEBYTECODE=1 /Users/hy/miniforge3/bin/python3 work/v5_audit_package.py
 ```
 
-结果：status=pass；完整提交根目录 **32 个文件，169,592 bytes（约 0.162 MiB），最大单文件 51,457 bytes**。最终文件清单 SHA-256 为 `773ad58370cb307631f33f97103baaf715b93d095570bcab3393879722c6bac2`。全部通过严格 UTF-8 解码，无 NUL/二进制、符号链接、`__pycache__`/`.pyc` 或凭证模式命中。收尾阶段新增 `LICENSE`、`docs/REVIEW.md`、`docs/ARCHITECTURE.md` 与真实合成案例 `docs/example.svg`，仅用于公开评审，不改变运行代码；审计器原先的后缀白名单已按平台“UTF-8 文本”规则补充 LICENSE/SVG。`GITHUB_URL.txt` 第一行精确等于：
+结果：status=pass；完整提交根目录 **32 个文件，169,564 bytes（约 0.162 MiB），最大单文件 51,457 bytes**。最终文件清单 SHA-256 为 `2a9fdbda28ff29857f9effb98532fd6059ec69dd8b2bc4c57f299adcc350351f`。全部通过严格 UTF-8 解码，无 NUL/二进制、符号链接、`__pycache__`/`.pyc` 或凭证模式命中。收尾阶段新增 `LICENSE`、`docs/REVIEW.md`、`docs/ARCHITECTURE.md` 与真实合成案例 `docs/example.svg`，仅用于公开评审，不改变运行代码；审计器原先的后缀白名单已按平台“UTF-8 文本”规则补充 LICENSE/SVG。`GITHUB_URL.txt` 第一行精确等于：
 
 ```text
 https://github.com/SPYfighting/academic-skills-in-development/tree/research-data-visualization-v5.0.0/skills/research-data-visualization

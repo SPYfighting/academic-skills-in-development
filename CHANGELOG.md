@@ -8,7 +8,8 @@
 - `evidence-preserving-data-cleaning` v2：唯一变量为显式 workorder 机械适配与执行前预检；未知键/不完整单位/非法主键 fail-closed，不猜科学规则、不填补缺失。v1 3 项与新增 6 项测试通过。
 - `design-aware-statistical-analysis` v2：唯一变量为任务/契约到分析计划的编译与哈希预检门控；统计公式不变。14 项单测、7 类场景和本地 UCI 36 项独立回算通过。
 - `research-data-visualization` v5：v4=67.6667，相比 v3=71.0 回退 3.3333；最终版回到 v3，仅补单图 rendered visual-QA 导出与 required QA。13/13 回归通过，单图 SVG/PNG 与 v3 一致。
-- 四个版本均已形成假设卡、验证记录和固定 tag 候选；平台新分数在提交后另记，不将本地验证等同于提分。
+- 四个版本均已形成假设卡、验证记录和固定 tag，发布提交 `5132a41b9d18f02c0b99c7505a50c8c23deaf2a6`；12 个匿名链接检查均 HTTP 200。
+- 正式提交：讨论 v2=`152662`（job 122904）、科研数据清洗 v2=`152664`（job 122906）、统计 v2=`152665`（job 122907），均为 submitted / queued、配额 2/5；可视化 v5=`152667`（job 122909）、submitted / queued、配额 5/5，已停止后续提交。新分数出分后另记，不将本地验证等同于提分。
 
 ## 五题首次基线 — 2026-12-09
 
