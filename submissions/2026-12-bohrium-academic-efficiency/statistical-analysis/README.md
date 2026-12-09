@@ -7,6 +7,6 @@
 - Baseline：设计感知统计计划、估计/效应量/区间、诊断、多重比较、独立数值 QA 与审慎解释
 - Validation：9 项单测和 7 类端到端场景通过；覆盖独立、多组、配对、分类、零方差和 SQLite
 - Public-data limitation：公开下载仅含元数据，未声称正式 Concrete/Iris/Wine 案例结果
-- First attempt：`152499`，job `122749`，submitted / queued；分数待出
+- First attempt：`152499`，job `122749`，**69.3333/100**，scored / partial；Harbor reward 0.69333333
 - Quota：1/5；后续 4 次保留给评分反馈后的串行迭代
 - Bundle SHA-256：`2573c3a0687096db153063bbe2dd728ee07ec3f3124dbd8c36d00f3ebd4a936c`

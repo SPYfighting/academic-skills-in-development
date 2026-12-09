@@ -2,7 +2,7 @@
 
 | 时间（UTC） | attempt id | 分数 | 状态 | 版本 |
 |-|-|-|-|-|
-| 2026-12-09T13:26:01Z | 152500 | 待评分 | submitted / queued（查询队列 53）；job 122750；配额 1/5 | v1 / `figure-series-v1.0.0` |
+| 2026-12-09T13:26:01Z | 152500 | 待评分 | submitted / evaluating；job 122750；配额 1/5 | v1 / `figure-series-v1.0.0` |
 
 ## attempt 152500
 

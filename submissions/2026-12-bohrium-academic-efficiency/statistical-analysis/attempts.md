@@ -2,7 +2,7 @@
 
 | 时间（UTC） | attempt id | 分数 | 状态 | 版本 |
 |-|-|-|-|-|
-| 2026-12-09T13:25:27Z | 152499 | 待评分 | submitted / queued（查询队列 52）；job 122749；配额 1/5 | v1 / `statistical-inference-v1.0.0` |
+| 2026-12-09T13:25:27Z | 152499 | **69.3333** | scored / partial；job 122749；配额 1/5 | v1 / `statistical-inference-v1.0.0` |
 
 ## attempt 152499
 
@@ -12,4 +12,6 @@
 - 正式 bundle：`work/playground-arm-v1-formal.zip`，318,048 bytes，59 entries；SHA-256 `2573c3a0687096db153063bbe2dd728ee07ec3f3124dbd8c36d00f3ebd4a936c`。
 - 首次假设：设计感知检验与效应量/区间绑定能覆盖独立、多组、配对、分类与 SQLite 案例，并对小样本和零方差诚实降级。
 - 验证边界：公开下载仅含元数据；本地 9 项单测和 7 类场景使用合成数据，未运行正式 Concrete/Iris/Wine 案例。
-- 下一步：只查询评分并记录摘要；看到结果前不提交本题下一版。页面 5 次规则优先于 `countsTowardQuota=false`，保守按已用 1 次处理。
+- 评分：Harbor reward 0.69333333，`trace_factor=1`，`scoreIsFinal=true`；摘要为 `Received and graded in full. Solid — refine for a more complete and rigorous solution.`。
+- 复盘：首次基线为 69.3333/100；反馈没有具体统计错误或分项，不能据此认定检验选择、区间或解释哪一项失分。下一版需从真实输出契约与可复算案例形成一个单变量假设。
+- 下一步：页面 5 次规则优先于 `countsTowardQuota=false`，保守按已用 1 次处理；保留剩余 4 次。
