@@ -9,7 +9,8 @@
 - `evidence-preserving-data-cleaning` v1：审核工单、保守清洗、行谱系与回算报告；3 项端到端测试和包校验通过。
 - `design-aware-statistical-analysis` v1：设计感知检验、效应量、区间与独立 QA；9 项单测和 7 类场景通过。
 - `consistent-scientific-figure-series` v1：资产映射、样式继承、内容保护和 SVG/PNG 契约 QA；100 项正向检查及故障注入通过，未以合成测试冒充真实生图。
-- 五题均尚未创建首次 attempt；以下记录保留既有科研示意图题历史。
+- 首次提交：讨论 `152495`（evaluating）、文献清洗 `152496`（evaluating）、科研数据清洗 `152497`（queued）、统计分析 `152499`（queued）、系列图 `152500`（queued）；五题均待评分，配额各 1/5。
+- 五题 dry-run 和轨迹验证均通过；以下记录保留既有科研示意图题历史。
 
 ## v5 — 2026-12-08
 

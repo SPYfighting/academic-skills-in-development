@@ -7,4 +7,6 @@
 - Baseline：来源三层分流、完整讨论起草、逐主张证据绑定、防御表达语义复核与契约检查
 - Validation：13 个命令、6 组断言；中英合成案例与失败路径通过，详见 `VALIDATION.md`
 - Public-data limitation：固定案例包因当前会话无 Vouch 凭据未获得，未声称官方三案结果
-- First attempt：待提交；配额按 5 次保守规划，已为后续反馈保留 4 次
+- First attempt：`152495`，job `122745`，submitted / evaluating；分数待出
+- Quota：1/5；后续 4 次保留给评分反馈后的串行迭代
+- Bundle SHA-256：`d82896916211a167d7f47a059b4bb689670f5b388487085269a7a2645ba1c90c`
