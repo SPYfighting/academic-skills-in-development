@@ -151,9 +151,12 @@ def auto_plan(profile: dict) -> dict:
         "box": any(k in low for k in ("箱线", "boxplot", "box plot", "分布", "distribution")),
         "hist": any(k in low for k in ("直方图", "histogram", "hist")),
         "heatmap": any(k in low for k in ("热图", "热力图", "heatmap", "correlation matrix", "相关矩阵")),
+        "count": any(k in low for k in ("计数", "频数", "频率分布", "count", "frequency")),
     }
 
     if explicit["box"] and not any(k in low for k in ("柱状", "条形", "bar chart", "barplot")):
+        explicit["bar"] = False
+    if explicit["count"]:
         explicit["bar"] = False
 
     def add(chart_type: str, **kwargs):
@@ -187,6 +190,9 @@ def auto_plan(profile: dict) -> dict:
             add("hist", x=numeric[0], title=f"Distribution of {_base_label(numeric[0])}")
     if explicit["hist"] and numeric:
         add("hist", x=numeric[0], title=f"Distribution of {_base_label(numeric[0])}")
+    if explicit["count"] and categorical:
+        add("count", x=categorical[0], hue=next((c for c in group_candidates if c != categorical[0]), None),
+            title=f"Counts by {_base_label(categorical[0])}")
 
     if not charts:
         if len(numeric) >= 2:

@@ -54,3 +54,11 @@ These are local checks, not Harbor results. The first Harbor submission is queue
 - Score: **71.0 / 100**, delta +2.6667 versus v1/v2
 - Summary: identical “Solid — refine for a more complete and rigorous solution.”
 - Quota: 3/5 used
+
+## v4 — explicit categorical count selection
+
+- Baseline: v3 attempt `151084`, **71.0/100**. Public feedback contains no rubric breakdown.
+- Hypothesis: explicit count/frequency tasks will produce a count chart even when unrelated numeric columns are present, improving chart-purpose alignment without changing other chart selection.
+- Single change: `auto_plan` recognizes Chinese/English count and frequency requests, selects the first task-relevant categorical field, and suppresses the numeric-summary bar chart for that request.
+- Local validation: focused mixed-column count scenario passed; the complete v3 regression suite passed in an isolated copy using the installed conda Python and Poppler tools.
+- Attempt, score, bundle digest, and quota position: pending formal submission.
