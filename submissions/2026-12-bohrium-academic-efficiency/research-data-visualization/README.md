@@ -14,6 +14,15 @@
 - Quota: 1/5 used
 - GitHub bonus: `GITHUB_URL.txt` will point to the immutable skill commit
 
+## Current best and v4 submission
+
+- Current best scored version: v3, attempt `151084`, **71.0 / 100**.
+- v4 skill commit: `0fcc1276a00407b2e5eafced70f47e696b041fca` on `feat/research-data-visualization-v4-count-selection`.
+- v4 attempt: `151815`, worker job `122066`, submitted **2026-12-09 07:01:45 UTC**; latest recorded platform state is `submitted / queued`.
+- v4 bundle: 3,966,325 bytes; SHA-256 `4263838e13cd364761c89636057f1c2ad5863564f4fad77170946a22d5ea03fd`.
+- Quota after v4: **4/5 used**. Score and Harbor feedback are pending.
+- The v4 change targets explicit categorical count/frequency requests when numeric columns are also present. The focused case and the existing full regression set passed locally. These checks do not predict the Harbor score.
+
 ## Baseline hypothesis
 
 A deterministic Runner plus a concise Agent workflow will outperform ad-hoc plotting code on completeness, correctness, reproducibility, and stable export. The first submission validates the full artifact chain, not a hidden-score prediction.
@@ -25,7 +34,7 @@ A deterministic Runner plus a concise Agent workflow will outperform ad-hoc plot
 - UCI Wine SQLite: 21/21 QA checks passed; correlation heatmap and alcohol-by-class mean±SD bar chart.
 - Wide time-series CSV: 13/13 QA checks passed; automatic wide-to-long conversion.
 
-These are local checks, not Harbor results. The first Harbor submission is queued; no score is claimed yet.
+These are local checks, not Harbor results. The v1–v3 scores and v4 pending status are listed above. No v4 score is claimed yet.
 
 ## v2 — contract-driven execution
 
@@ -61,4 +70,4 @@ These are local checks, not Harbor results. The first Harbor submission is queue
 - Hypothesis: explicit count/frequency tasks will produce a count chart even when unrelated numeric columns are present, improving chart-purpose alignment without changing other chart selection.
 - Single change: `auto_plan` recognizes Chinese/English count and frequency requests, selects the first task-relevant categorical field, and suppresses the numeric-summary bar chart for that request.
 - Local validation: focused mixed-column count scenario passed; the complete v3 regression suite passed in an isolated copy using the installed conda Python and Poppler tools.
-- Attempt, score, bundle digest, and quota position: pending formal submission.
+- Attempt `151815` (worker job `122066`), submitted/queued, score pending; bundle SHA-256 `4263838e13cd364761c89636057f1c2ad5863564f4fad77170946a22d5ea03fd`; quota 4/5 used.
