@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" font-family="Arial" data-style-version="series-v1" data-layout-orientation="right-to-left">
+  <title>Synthetic editable fixture B</title>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2F6B9A"/></marker></defs>
+  <rect width="640" height="240" fill="#FFFFFF"/>
+  <text id="title" x="32" y="38" font-size="20" fill="#172B4D">Series B</text>
+  <g id="layer-edges">
+    <g id="edge-E1" data-edge-id="E1" data-source="C1" data-target="R1" data-edge-kind="regenerates" data-directed="true">
+      <line x1="428" y1="130" x2="200" y2="130" stroke="#2F6B9A" stroke-width="2.5" marker-end="url(#arrow)"/>
+    </g>
+  </g>
+  <g id="layer-nodes">
+    <g id="node-R1" data-node-id="R1" data-object-id="obj-reactor" data-style-token="vessel" data-render-token="rounded-vessel-v1">
+      <rect x="60" y="90" width="140" height="80" rx="16" fill="#DCEAF7" stroke="#172B4D" stroke-width="2"/>
+      <text x="130" y="136" text-anchor="middle" font-size="15" fill="#172B4D">Reactor</text>
+    </g>
+    <g id="node-C1" data-node-id="C1" data-object-id="obj-catalyst" data-style-token="catalyst" data-render-token="ring-catalyst-v1">
+      <circle cx="480" cy="130" r="52" fill="#FBE4D5" stroke="#172B4D" stroke-width="2"/>
+      <text x="480" y="136" text-anchor="middle" font-size="15" fill="#172B4D">Catalyst</text>
+    </g>
+  </g>
+</svg>

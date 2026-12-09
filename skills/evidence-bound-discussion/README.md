@@ -1,0 +1,66 @@
+# Evidence-Bound Discussion
+
+A loadable text Skill for drafting a complete scientific discussion from research records and a source-labelled outline while preventing unsupported defensive writing.
+
+## What it does
+
+- separates established facts, unverified questions and future recommendations;
+- binds each written claim to a source ID and verbatim quote;
+- preserves real design boundaries, null findings and calibrated uncertainty;
+- discourages vague caveats, hedge stacking and repeated disclaimers;
+- writes an editable `discussion.md` and a contract-aware `result.json`.
+
+The model writes and reviews the science. The Python helper only discovers inputs, registers model-authored prose, counts words, checks source spans and artifacts, scans lexical risks, and assembles outputs. It does **not** generate or certify scientific writing.
+
+## Installation
+
+Copy this directory to the host's Skill location. Harbor installs it at `/skills/weekly-skill`; the submission entry point is `SKILL.md`. Python 3.8+ and its standard library are sufficient. No network, API key, model SDK or third-party package is needed.
+
+## Quick start
+
+```bash
+python3 /skills/weekly-skill/scripts/discussion_tool.py discover /input/case.json \
+  --input-root /input --work /app/work --out /app/output
+```
+
+Read `/app/work/context.json` and all task files it lists. Draft `/app/work/discussion.md` from the supplied records and outline. Create `/app/work/registry.json` using the schema in `SKILL.md` and `references/contract.md`, then run:
+
+```bash
+python3 /skills/weekly-skill/scripts/discussion_tool.py register \
+  --registry /app/work/registry.json --work /app/work
+python3 /skills/weekly-skill/scripts/discussion_tool.py check \
+  --work /app/work --out /app/output
+```
+
+For another installation root, replace `/skills/weekly-skill` with the actual Skill directory. If the case file is named `input.json` or nested under `/input`, omit the positional path and allow discovery; ambiguous multiple cases require an explicit path.
+
+## Outputs
+
+- `discussion.md`: only the full discussion body, ready to edit;
+- `result.json`: `case_id`, `result`, `evidence`, `status`, `uncertainties`, claim/source mappings, word counts and run QA.
+
+The prose does not contain evidence tables, paragraph IDs or self-assessment. Those remain in the run record. If the supplied contract names additional result fields or artifacts, follow that contract before the final check.
+
+## Local synthetic example
+
+`examples/minimal_case/` contains input only, not a formal answer. To inspect discovery without creating a submission answer:
+
+```bash
+python3 scripts/discussion_tool.py discover examples/minimal_case/case.json \
+  --input-root examples/minimal_case --work /tmp/evidence-discussion-work \
+  --out /tmp/evidence-discussion-output
+```
+
+A model/author must then write the discussion and evidence registry. The helper will not do so.
+
+## Self-check and limitations
+
+Validate the submission package:
+
+```bash
+python3 scripts/discussion_tool.py package-check --root .
+```
+
+The helper recognizes common machine-readable word-range keys. Prose-only requirements still require the model's interpretation. Lexical defensive-writing warnings have false positives and false negatives; necessary qualifiers must not be deleted just to clear a warning. A clean run does not prove factual fidelity, causal validity or completeness. Missing records and contradictions require an honest partial/failed status rather than reconstruction from general knowledge.
+
+See `NOTICE.md` for conceptual references and reuse boundaries, and `SUBMISSION.md` for task fit and actual validation.

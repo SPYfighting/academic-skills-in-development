@@ -1,6 +1,15 @@
 # 版本与比赛记录
 
-本仓库记录 Bohrium Playground 挑战 `challenge-98e5a474`（Creating and Editing Scientific Diagrams）的五轮提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
+本仓库记录 Bohrium Playground 比赛技能与提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
+
+## 五题首次基线 — 2026-12-09
+
+- `evidence-bound-discussion` v1：来源三层分流、主张—证据绑定、完整讨论与防御表达复核；13 个命令、6 组断言通过。固定公开案例包受 Vouch 凭据限制未获得。
+- `traceable-literature-cleaning` v1：版本化规则、行级溯源、单位/精度与上下文去重；7 项测试通过。
+- `evidence-preserving-data-cleaning` v1：审核工单、保守清洗、行谱系与回算报告；3 项端到端测试和包校验通过。
+- `design-aware-statistical-analysis` v1：设计感知检验、效应量、区间与独立 QA；9 项单测和 7 类场景通过。
+- `consistent-scientific-figure-series` v1：资产映射、样式继承、内容保护和 SVG/PNG 契约 QA；100 项正向检查及故障注入通过，未以合成测试冒充真实生图。
+- 五题均尚未创建首次 attempt；以下记录保留既有科研示意图题历史。
 
 ## v5 — 2026-12-08
 

@@ -1,0 +1,31 @@
+{
+  "case_id": "synthetic-cleaning-v1",
+  "output_contract": {
+    "type": "object",
+    "additionalProperties": true,
+    "required": ["case_id", "status", "records", "sources", "uncertainties", "change_records"],
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string", "enum": ["success", "partial", "unable_to_determine"]},
+      "records": {"type": "array"},
+      "sources": {"type": "array"},
+      "uncertainties": {"type": "array"},
+      "change_records": {"type": "array"},
+      "statistics": {"type": "object"},
+      "artifacts": {"type": "object"}
+    }
+  },
+  "records": [
+    {"row_id": "s01", "source_record_id": "paperA-row1", "doi": "10.0000/synthetic-a", "page": "3", "table": "T1", "material_name": "sodium chloride", "property_name": "concentration", "reported_value": "1.20 mg/mL", "experiment_id": "E1", "conditions": "25 C"},
+    {"row_id": "s02", "source_record_id": "paperA-row2", "doi": "10.0000/synthetic-a", "page": "3", "table": "T1", "material_name": "NaCl", "property_name": "concentration", "reported_value": "1.2×10^3", "reported_unit": "ug/mL", "experiment_id": "E2", "conditions": "25 C"},
+    {"row_id": "s03", "source_record_id": "paperA-row3", "doi": "10.0000/synthetic-a", "page": "4", "table": "T2", "material_name": "NaCl", "property_name": "mass density", "reported_value": "2.10–2.30", "reported_unit": "kg/m^3", "experiment_id": "E3", "conditions": "25 C"},
+    {"row_id": "s04", "source_record_id": "paperA-row4", "doi": "10.0000/synthetic-a", "page": "5", "table": "T3", "material_name": "NaCl", "property_name": "concentration", "reported_value": "0.500 g/L", "experiment_id": "E4", "conditions": "25 C"},
+    {"row_id": "s05", "source_record_id": "paperA-row4", "doi": "10.0000/synthetic-a", "page": "5", "table": "T3", "material_name": "sodium chloride", "property_name": "conc.", "reported_value": "500 mg L^-1", "experiment_id": "E4", "conditions": "25 C"},
+    {"row_id": "s06", "source_record_id": "paperA-row5", "doi": "10.0000/synthetic-a", "page": "6", "table": "T4", "material_name": "NaCl", "property_name": "concentration", "reported_value": "0.750 g/L", "experiment_id": "E5", "conditions": "25 C"},
+    {"row_id": "s07", "source_record_id": "paperA-row6", "doi": "10.0000/synthetic-a", "page": "6", "table": "T4", "material_name": "NaCl", "property_name": "concentration", "reported_value": "0.750 g/L", "experiment_id": "E6", "conditions": "25 C"},
+    {"row_id": "s08", "source_record_id": "paperA-row7", "doi": "10.0000/synthetic-a", "page": "7", "table": "T5", "material_name": "NaCl", "property_name": "concentration", "reported_value": "12", "reported_unit": "flurble", "experiment_id": "E7", "conditions": "25 C"},
+    {"row_id": "s09", "source_record_id": "paperA-row8", "doi": "10.0000/synthetic-a", "page": "8", "table": "T6", "material_name": "NaCl", "property_name": "concentration", "reported_value": "0.800 g/L", "experiment_id": "E8", "conditions": "25 C"},
+    {"row_id": "s10", "source_record_id": "paperA-row8", "doi": "10.0000/synthetic-a", "page": "8", "table": "T6", "material_name": "NaCl", "property_name": "concentration", "reported_value": "0.900 g/L", "experiment_id": "E8", "conditions": "25 C"},
+    {"row_id": "s11", "source_record_id": "paperA-row9", "doi": "10.0000/synthetic-a", "page": "9", "material_name": "NaCl", "property_name": "concentration", "reported_value": "not reported", "reported_unit": "g/L", "experiment_id": "E9", "conditions": "25 C"}
+  ]
+}

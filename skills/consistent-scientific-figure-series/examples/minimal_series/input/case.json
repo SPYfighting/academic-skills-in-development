@@ -1,0 +1,20 @@
+{
+  "case_id": "synthetic-series-001",
+  "title": "Synthetic three-figure reactor/catalyst series",
+  "output_contract": {
+    "required_result_fields": ["case_id", "status", "figures", "asset_mapping", "style_config", "generation_runs", "qa_report"],
+    "required_files": [
+      "result.json",
+      "asset_map.json",
+      "style.json",
+      "generation_runs.json",
+      "qa.json",
+      "figures/fig-a.svg",
+      "figures/fig-a.png",
+      "figures/fig-b.svg",
+      "figures/fig-b.png",
+      "figures/fig-c.svg",
+      "figures/fig-c.png"
+    ]
+  }
+}

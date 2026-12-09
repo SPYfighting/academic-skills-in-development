@@ -1,0 +1,3 @@
+# Synthetic expected shape (not an official case result)
+
+A successful run returns `status: completed`, keeps `case_id: synthetic-independent-v1`, and fills all five original contract fields. The duplicate policy removes exactly one repeated row with a ledger entry; the blank B value remains missing and is excluded only from analyses requiring `value`. Descriptive n is 4 for A and 4 for B after duplicate removal. The comparison is explicitly `welch_t`; its A−B estimate is -2 mm. Exact p/CI values are produced by the current run rather than hard-coded here. `verify.py` independently recomputes the Welch statistic, degrees of freedom, p-value, mean difference, and CI from the cleaned CSV.

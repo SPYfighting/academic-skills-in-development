@@ -1,0 +1,15 @@
+{
+  "case_id": "synthetic-independent-v1",
+  "title": "SYNTHETIC minimal example, not an official case",
+  "data_dictionary": {
+    "group": "Two independent synthetic groups A and B",
+    "value": "Synthetic measurement in mm; blank means missing"
+  },
+  "output_contract": {
+    "case_id": {"type": "string", "required": true},
+    "descriptive_statistics": {"type": "object", "required": true},
+    "group_comparison": {"type": "object", "required": true},
+    "report": {"type": "string", "required": true},
+    "quality": {"type": "array", "required": true}
+  }
+}

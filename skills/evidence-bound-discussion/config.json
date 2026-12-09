@@ -1,0 +1,49 @@
+{
+  "skill_version": "1.0.0",
+  "default_paths": {
+    "case": "/input/case.json",
+    "task": "/input/task.md",
+    "work": "/app/work",
+    "output": "/app/output"
+  },
+  "claim_kinds": [
+    "fact",
+    "interpretation",
+    "boundary",
+    "negative_result",
+    "future_recommendation"
+  ],
+  "triage_layers": [
+    "fact",
+    "unverified_question",
+    "future_recommendation"
+  ],
+  "defensive_patterns": [
+    {
+      "code": "STACKED_HEDGE",
+      "pattern": "\\b(?:may|might|could)\\s+(?:potentially|possibly)\\b|或许\\s*可能|可能\\s*在一定程度上",
+      "message": "Stacked hedges found; retain only uncertainty supported by a source."
+    },
+    {
+      "code": "NEGATIVE_DISCLAIMER",
+      "pattern": "\\b(?:we|this\\s+(?:study|paper|analysis))\\s+(?:do|does)\\s+not\\s+claim\\b|\\bthis\\s+does\\s+not\\s+mean\\b|本文并不声称|本研究无意|这并不是说",
+      "message": "Negative disclaimer found; use positive scope unless the negation itself is necessary."
+    },
+    {
+      "code": "GENERIC_LIMITATION",
+      "pattern": "\\balthough\\s+this\\s+study\\s+has\\s+limitations\\b|尽管本研究存在[^。！？\\n]{0,30}局限|仍有很大提升空间|只能提供有限参考",
+      "message": "Generic limitation found; name a sourced design boundary or remove it."
+    },
+    {
+      "code": "STOCK_SIGNPOST",
+      "pattern": "\\bit\\s+(?:should|must)\\s+be\\s+noted\\s+that\\b|\\bto\\s+be\\s+clear\\b|值得注意的是|需要澄清的是",
+      "message": "Stock signpost found; check whether it adds scientific information."
+    },
+    {
+      "code": "GENERIC_FUTURE",
+      "pattern": "\\bfurther\\s+research\\s+is\\s+needed\\b|未来研究需要进一步|尚需进一步研究",
+      "message": "Generic future-work wording found; include only an outline-authorized, specific recommendation."
+    }
+  ],
+  "qa_semantics": "Lexical matches are review warnings, not proof of scientific error. The model must inspect them and preserve sourced limits, negative results, faithful translations and authorized future work."
+}

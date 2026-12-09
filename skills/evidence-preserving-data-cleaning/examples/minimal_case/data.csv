@@ -1,0 +1,12 @@
+sample_id,metric,value_raw,unit_raw,batch
+ S-01 ,glucose,5.0,mg/dL,A
+S-01,glucose,5,mg/dL,A
+S-02,glucose,-999,mg/dL,A
+S-03,glucose,250,mg/dL,A
+S-04,glucose,1.2,mmol/L,B
+S-05,glucose,7,mol/L,B
+S-06,glucose,abc,mg/dL,B
+S-07,glucose,0,mg/dL,A
+S-08,glucose,5,mg/dL,A
+s-08,glucose,6,mg/dL,A
+S-09,glucose,4.5,mgâ€¯/â€¯dL,B

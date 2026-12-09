@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "case_id": "synthetic-series-001",
+  "assets": [
+    {"id": "asset-reactor", "path": "assets/reactor.svg", "kind": "object", "media_type": "image/svg+xml"},
+    {"id": "asset-catalyst", "path": "assets/catalyst.svg", "kind": "object", "media_type": "image/svg+xml"},
+    {"id": "asset-style", "path": "reference.svg", "kind": "reference-style", "media_type": "image/svg+xml"}
+  ],
+  "objects": [
+    {
+      "id": "obj-reactor",
+      "scientific_meaning": "Synthetic reaction vessel; no real experimental claim",
+      "asset_ids": ["asset-reactor"],
+      "style_token": "vessel",
+      "render_token": "rounded-vessel-v1"
+    },
+    {
+      "id": "obj-catalyst",
+      "scientific_meaning": "Synthetic catalyst object; no real chemical identity",
+      "asset_ids": ["asset-catalyst"],
+      "style_token": "catalyst",
+      "render_token": "ring-catalyst-v1"
+    }
+  ],
+  "figures": [
+    {
+      "id": "fig-a",
+      "operation": "restyle",
+      "inherits_from": null,
+      "source": "source/fig-a.svg",
+      "orientation": "left-to-right",
+      "style_version": "series-v1",
+      "node_count": 2,
+      "nodes": [
+        {"id": "R1", "object_id": "obj-reactor", "label": "Reactor"},
+        {"id": "C1", "object_id": "obj-catalyst", "label": "Catalyst"}
+      ],
+      "edges": [
+        {"id": "E1", "source": "R1", "target": "C1", "kind": "feeds", "directed": true}
+      ],
+      "protected_text": ["Series A", "Reactor", "Catalyst"],
+      "scientific_statements": [
+        {"id": "S1", "text": "Reactor feeds Catalyst; the original left-to-right direction is protected."}
+      ],
+      "svg": "figures/fig-a.svg",
+      "png": "figures/fig-a.png"
+    },
+    {
+      "id": "fig-b",
+      "operation": "replace",
+      "inherits_from": "fig-a",
+      "source": "source/fig-b.svg",
+      "orientation": "right-to-left",
+      "style_version": "series-v1",
+      "node_count": 2,
+      "nodes": [
+        {"id": "R1", "object_id": "obj-reactor", "label": "Reactor"},
+        {"id": "C1", "object_id": "obj-catalyst", "label": "Catalyst"}
+      ],
+      "edges": [
+        {"id": "E1", "source": "C1", "target": "R1", "kind": "regenerates", "directed": true}
+      ],
+      "protected_text": ["Series B", "Reactor", "Catalyst"],
+      "scientific_statements": [
+        {"id": "S1", "text": "Catalyst regenerates Reactor; replacement keeps the supplied right-to-left layout."}
+      ],
+      "svg": "figures/fig-b.svg",
+      "png": "figures/fig-b.png"
+    },
+    {
+      "id": "fig-c",
+      "operation": "add",
+      "inherits_from": "fig-b",
+      "source": null,
+      "orientation": "left-to-right",
+      "style_version": "series-v1",
+      "node_count": 3,
+      "nodes": [
+        {"id": "R1", "object_id": "obj-reactor", "label": "Reactor"},
+        {"id": "R2", "object_id": "obj-reactor", "label": "Reactor B"},
+        {"id": "C1", "object_id": "obj-catalyst", "label": "Catalyst"}
+      ],
+      "edges": [
+        {"id": "E1", "source": "R1", "target": "C1", "kind": "feeds", "directed": true},
+        {"id": "E2", "source": "R2", "target": "C1", "kind": "feeds", "directed": true}
+      ],
+      "protected_text": ["Series C", "Reactor", "Reactor B", "Catalyst"],
+      "scientific_statements": [
+        {"id": "S1", "text": "Two synthetic reactor objects feed one catalyst; both reactor nodes reuse obj-reactor."}
+      ],
+      "svg": "figures/fig-c.svg",
+      "png": "figures/fig-c.png"
+    }
+  ]
+}

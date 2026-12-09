@@ -1,0 +1,6 @@
+{
+  "rule_set": "synthetic-case-only",
+  "version": "1.0.0",
+  "description": "Explicit rules for the synthetic demonstration, not official case answers.",
+  "unit_targets": {"concentration": "g/L", "density": "g/cm^3"}
+}

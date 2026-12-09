@@ -1,0 +1,13 @@
+{
+  "case_id": "synthetic-revision2-demo",
+  "output_contract": {
+    "cleaned_csv": {"type": "file", "required": true},
+    "quality_report": {"type": "file", "required": true},
+    "change_ledger": {"type": "file", "required": true},
+    "row_lineage": {"type": "file", "required": true},
+    "manual_review": {"type": "review_list", "required": true},
+    "qa_report": {"type": "file", "required": true},
+    "status": {"type": "string", "required": true},
+    "summary": {"type": "string", "required": true}
+  }
+}

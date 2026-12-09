@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Asset-object-figure mapping with content protection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "assets", "objects", "figures"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "case_id": {"type": "string", "minLength": 1},
+    "assets": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "path", "kind"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+          "path": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["object", "reference-style", "source-figure", "icon"]},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "media_type": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "objects": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "scientific_meaning", "asset_ids", "style_token", "render_token"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+          "scientific_meaning": {"type": "string", "minLength": 1},
+          "asset_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "style_token": {"type": "string", "minLength": 1},
+          "render_token": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "figures": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "operation", "orientation", "style_version", "node_count", "nodes", "edges", "protected_text", "scientific_statements", "svg", "png"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+          "operation": {"enum": ["preserve", "restyle", "replace", "add"]},
+          "inherits_from": {"type": ["string", "null"], "minLength": 1},
+          "source": {"type": ["string", "null"], "minLength": 1},
+          "orientation": {"enum": ["left-to-right", "right-to-left", "top-to-bottom", "bottom-to-top", "radial", "grid", "free"]},
+          "style_version": {"type": "string", "minLength": 1},
+          "node_count": {"type": "integer", "minimum": 1},
+          "nodes": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["id", "object_id", "label"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+                "object_id": {"type": "string", "minLength": 1},
+                "label": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["id", "source", "target", "kind", "directed"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+                "source": {"type": "string", "minLength": 1},
+                "target": {"type": "string", "minLength": 1},
+                "kind": {"type": "string", "minLength": 1},
+                "directed": {"type": "boolean"},
+                "label": {"type": "string"}
+              }
+            }
+          },
+          "protected_text": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "scientific_statements": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["id", "text"],
+              "properties": {
+                "id": {"type": "string", "minLength": 1},
+                "text": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "svg": {"type": "string", "pattern": "\\.svg$"},
+          "png": {"type": "string", "pattern": "\\.png$"}
+        }
+      }
+    }
+  }
+}

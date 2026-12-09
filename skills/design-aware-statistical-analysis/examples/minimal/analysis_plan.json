@@ -1,0 +1,24 @@
+{
+  "case_id": "synthetic-independent-v1",
+  "title": "SYNTHETIC two independent groups",
+  "sources": [
+    {"id": "main", "path": "data.csv", "type": "csv", "key_columns": ["id"], "duplicate_policy": "drop_exact_first"}
+  ],
+  "units": {"value": "mm"},
+  "confidence": 0.95,
+  "seed": 20261209,
+  "bootstrap_samples": 400,
+  "analyses": [
+    {"id": "describe", "type": "descriptive", "dataset": "main", "columns": ["value"], "group_by": "group"},
+    {"id": "compare", "type": "group_comparison", "design": "independent", "dataset": "main", "outcome": "value", "group": "group", "group_order": ["A", "B"], "method": "welch_t", "measurement_level": "continuous", "pairwise": false}
+  ],
+  "figures": [
+    {"id": "groups", "type": "group", "dataset": "main", "outcome": "value", "group": "group", "group_order": ["A", "B"], "title": "SYNTHETIC measurements"}
+  ],
+  "contract_values": {
+    "descriptive_statistics": "$analysis.describe",
+    "group_comparison": "$analysis.compare",
+    "report": "$artifact.report"
+  },
+  "pending_human": []
+}

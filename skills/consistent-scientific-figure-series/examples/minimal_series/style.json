@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "case_id": "synthetic-series-001",
+  "version": "series-v1",
+  "palette": {
+    "vessel_fill": "#DCEAF7",
+    "catalyst_fill": "#FBE4D5",
+    "ink": "#172B4D",
+    "accent": "#2F6B9A",
+    "white": "#FFFFFF"
+  },
+  "typography": {
+    "font_family": "Arial",
+    "title_size": 20,
+    "label_size": 15,
+    "annotation_size": 12,
+    "font_weight": "normal"
+  },
+  "strokes": {
+    "default_width": 2,
+    "arrow_width": 2.5,
+    "dash": "6 4"
+  },
+  "layout": {
+    "margin": 32,
+    "gap": 48,
+    "background": "white"
+  },
+  "object_styles": {
+    "vessel": {
+      "geometry": "rounded-rect",
+      "icon": "reactor-vessel",
+      "fill": "vessel_fill",
+      "stroke": "ink",
+      "text_color": "ink",
+      "line_style": "solid"
+    },
+    "catalyst": {
+      "geometry": "circle",
+      "icon": "catalyst-ring",
+      "fill": "catalyst_fill",
+      "stroke": "ink",
+      "text_color": "ink",
+      "line_style": "solid"
+    }
+  }
+}

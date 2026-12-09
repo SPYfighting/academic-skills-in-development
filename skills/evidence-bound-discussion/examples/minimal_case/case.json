@@ -1,0 +1,39 @@
+{
+  "case_id": "SYNTH-MINIMAL",
+  "research_records": [
+    {
+      "record_id": "R1",
+      "source_status": "reported_result",
+      "text": "In a synthetic two-group benchmark, method A completed 18 of 20 tasks and method B completed 12 of 20 tasks under the same time limit."
+    },
+    {
+      "record_id": "R2",
+      "source_status": "design_boundary",
+      "text": "The benchmark contains only synthetic classification tasks and does not estimate performance on other task types."
+    }
+  ],
+  "outline": [
+    {
+      "outline_id": "O1",
+      "source_status": "fact",
+      "text": "Discuss the completion counts and the benchmark scope."
+    },
+    {
+      "outline_id": "Q1",
+      "source_status": "unverified_question",
+      "text": "Could an unrecorded implementation detail explain the difference? This was not checked."
+    },
+    {
+      "outline_id": "F1",
+      "source_status": "future_recommendation",
+      "text": "Future work should preregister the implementation details before repeating the comparison."
+    }
+  ],
+  "output_contract": {
+    "required_outer_fields": ["case_id", "result", "evidence", "status", "uncertainties"],
+    "required_artifacts": ["discussion.md", "result.json"],
+    "word_range": [45, 90],
+    "style": "concise scientific English",
+    "body_only": true
+  }
+}

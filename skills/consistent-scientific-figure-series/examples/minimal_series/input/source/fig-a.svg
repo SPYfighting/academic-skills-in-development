@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240">
+  <title>Series A</title>
+  <g data-node-id="R1"><rect x="60" y="90" width="130" height="70"/><text x="125" y="130">Reactor</text></g>
+  <g data-node-id="C1"><circle cx="480" cy="125" r="45"/><text x="480" y="130">Catalyst</text></g>
+  <line x1="190" y1="125" x2="435" y2="125" marker-end="url(#arrow)"/>
+</svg>

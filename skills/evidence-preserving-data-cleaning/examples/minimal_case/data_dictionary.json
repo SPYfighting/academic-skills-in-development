@@ -1,0 +1,7 @@
+{
+  "sample_id": {"semantic": "synthetic sample identifier", "type": "string"},
+  "metric": {"semantic": "synthetic metric label", "allowed_values": ["glucose"]},
+  "value_raw": {"semantic": "transcribed aggregate value, not a raw experiment", "type": "decimal", "sentinels": {"-999": "not_detected"}},
+  "unit_raw": {"semantic": "stored unit spelling", "known_units": ["mg/dL", "mmol/L"]},
+  "batch": {"semantic": "synthetic transcription batch", "allowed_values": ["A", "B"]}
+}

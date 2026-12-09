@@ -1,0 +1,332 @@
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/discover_case.py --input /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/input --work /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/work
+exit=0
+{
+  "ok": true,
+  "profile": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/work/case_profile.json",
+  "case_id": "synthetic-series-001",
+  "required_artifacts": [
+    "asset_map.json",
+    "figures/fig-a.png",
+    "figures/fig-a.svg",
+    "figures/fig-b.png",
+    "figures/fig-b.svg",
+    "figures/fig-c.png",
+    "figures/fig-c.svg",
+    "generation_runs.json",
+    "qa.json",
+    "result.json",
+    "style.json"
+  ],
+  "required_result_fields": [
+    "case_id",
+    "status",
+    "figures",
+    "asset_mapping",
+    "style_config",
+    "generation_runs",
+    "qa_report"
+  ],
+  "warnings": []
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/validate_config.py --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/asset_map.json --style /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/style.json --input /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/input --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/work/config_validation.json
+exit=0
+{
+  "ok": true,
+  "case_id": "synthetic-series-001",
+  "errors": [],
+  "mapping": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/asset_map.json",
+  "style": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/style.json"
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/build_result.py --case /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/input/case.json --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/asset_map.json --runs /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/generation_runs.json --result /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/result.json --status success
+exit=0
+{
+  "ok": true,
+  "result": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/result.json",
+  "status": "partial",
+  "limitations": [
+    "Synthetic fixture run: no image-generation model was called; structural QA only."
+  ]
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/qa.py --case /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/input/case.json --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/asset_map.json --style /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/style.json --runs /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/generation_runs.json --result /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/result.json --output /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/qa.json --allow-synthetic
+exit=0
+{
+  "ok": true,
+  "summary": {
+    "total": 100,
+    "passed": 100,
+    "failed": 0,
+    "figures": 3
+  },
+  "report": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/qa.json",
+  "failed_checks": [],
+  "warnings": [
+    "Synthetic fixtures passed structural QA only; this is not evidence of image-model quality.",
+    "Automated QA cannot prove scientific meaning or aesthetic quality; Harness Agent must inspect every final PNG against scientific_statements and the source figures."
+  ]
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/qa.py --case /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/protected_text_failure/input/case.json --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/protected_text_failure/output/asset_map.json --style /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/protected_text_failure/output/style.json --runs /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/protected_text_failure/output/generation_runs.json --result /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/protected_text_failure/output/result.json --output /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/protected_text_failure/output --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/protected_text_failure/output/qa.json --allow-synthetic
+exit=1
+{
+  "ok": false,
+  "summary": {
+    "total": 100,
+    "passed": 98,
+    "failed": 2,
+    "figures": 3
+  },
+  "report": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/protected_text_failure/output/qa.json",
+  "failed_checks": [
+    {
+      "id": "node_label:R1",
+      "figure_id": "fig-a",
+      "ok": false,
+      "detail": "expected exact label 'Reactor', got ['Changed']"
+    },
+    {
+      "id": "protected_text",
+      "figure_id": "fig-a",
+      "ok": false,
+      "detail": "missing exact protected text: ['Reactor']"
+    }
+  ],
+  "warnings": [
+    "Synthetic fixtures passed structural QA only; this is not evidence of image-model quality.",
+    "Automated QA cannot prove scientific meaning or aesthetic quality; Harness Agent must inspect every final PNG against scientific_statements and the source figures."
+  ]
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/qa.py --case /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/node_count_failure/input/case.json --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/node_count_failure/output/asset_map.json --style /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/node_count_failure/output/style.json --runs /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/node_count_failure/output/generation_runs.json --result /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/node_count_failure/output/result.json --output /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/node_count_failure/output --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/node_count_failure/output/qa.json --allow-synthetic
+exit=1
+{
+  "ok": false,
+  "summary": {
+    "total": 97,
+    "passed": 95,
+    "failed": 2,
+    "figures": 3
+  },
+  "report": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/node_count_failure/output/qa.json",
+  "failed_checks": [
+    {
+      "id": "node_count",
+      "figure_id": "fig-b",
+      "ok": false,
+      "detail": "expected 2, got 1; duplicates=0"
+    },
+    {
+      "id": "node_identity",
+      "figure_id": "fig-b",
+      "ok": false,
+      "detail": "missing=['R1']; unexpected=[]"
+    }
+  ],
+  "warnings": [
+    "Synthetic fixtures passed structural QA only; this is not evidence of image-model quality.",
+    "Automated QA cannot prove scientific meaning or aesthetic quality; Harness Agent must inspect every final PNG against scientific_statements and the source figures."
+  ]
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/qa.py --case /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/reversed_edge_failure/input/case.json --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/reversed_edge_failure/output/asset_map.json --style /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/reversed_edge_failure/output/style.json --runs /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/reversed_edge_failure/output/generation_runs.json --result /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/reversed_edge_failure/output/result.json --output /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/reversed_edge_failure/output --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/reversed_edge_failure/output/qa.json --allow-synthetic
+exit=1
+{
+  "ok": false,
+  "summary": {
+    "total": 100,
+    "passed": 99,
+    "failed": 1,
+    "figures": 3
+  },
+  "report": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/reversed_edge_failure/output/qa.json",
+  "failed_checks": [
+    {
+      "id": "edge_semantics:E1",
+      "figure_id": "fig-a",
+      "ok": false,
+      "detail": "expected source/target/kind/directed=('R1', 'C1', 'feeds', 'true'), got ('C1', 'R1', 'feeds', 'true')"
+    }
+  ],
+  "warnings": [
+    "Synthetic fixtures passed structural QA only; this is not evidence of image-model quality.",
+    "Automated QA cannot prove scientific meaning or aesthetic quality; Harness Agent must inspect every final PNG against scientific_statements and the source figures."
+  ]
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/qa.py --case /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/missing_png_failure/input/case.json --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/missing_png_failure/output/asset_map.json --style /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/missing_png_failure/output/style.json --runs /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/missing_png_failure/output/generation_runs.json --result /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/missing_png_failure/output/result.json --output /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/missing_png_failure/output --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/missing_png_failure/output/qa.json --allow-synthetic
+exit=1
+{
+  "ok": false,
+  "summary": {
+    "total": 100,
+    "passed": 98,
+    "failed": 2,
+    "figures": 3
+  },
+  "report": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/missing_png_failure/output/qa.json",
+  "failed_checks": [
+    {
+      "id": "png_valid:fig-c",
+      "ok": false,
+      "detail": "[Errno 2] No such file or directory: '/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/missing_png_failure/output/figures/fig-c.png'"
+    },
+    {
+      "id": "contract_artifact:figures/fig-c.png",
+      "ok": false,
+      "detail": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/missing_png_failure/output/figures/fig-c.png"
+    }
+  ],
+  "warnings": [
+    "Synthetic fixtures passed structural QA only; this is not evidence of image-model quality.",
+    "Automated QA cannot prove scientific meaning or aesthetic quality; Harness Agent must inspect every final PNG against scientific_statements and the source figures."
+  ]
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/qa.py --case /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/style_token_failure/input/case.json --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/style_token_failure/output/asset_map.json --style /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/style_token_failure/output/style.json --runs /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/style_token_failure/output/generation_runs.json --result /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/style_token_failure/output/result.json --output /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/style_token_failure/output --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/style_token_failure/output/qa.json --allow-synthetic
+exit=1
+{
+  "ok": false,
+  "summary": {
+    "total": 100,
+    "passed": 99,
+    "failed": 1,
+    "figures": 3
+  },
+  "report": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/style_token_failure/output/qa.json",
+  "failed_checks": [
+    {
+      "id": "node_mapping:R1",
+      "figure_id": "fig-a",
+      "ok": false,
+      "detail": "expected object/style/render=('obj-reactor', 'vessel', 'rounded-vessel-v1'), got ('obj-reactor', 'wrong', 'rounded-vessel-v1')"
+    }
+  ],
+  "warnings": [
+    "Synthetic fixtures passed structural QA only; this is not evidence of image-model quality.",
+    "Automated QA cannot prove scientific meaning or aesthetic quality; Harness Agent must inspect every final PNG against scientific_statements and the source figures."
+  ]
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/qa.py --case /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/schema_reference_failure/input/case.json --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/schema_reference_failure/output/asset_map.json --style /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/schema_reference_failure/output/style.json --runs /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/schema_reference_failure/output/generation_runs.json --result /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/schema_reference_failure/output/result.json --output /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/schema_reference_failure/output --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/schema_reference_failure/output/qa.json --allow-synthetic
+exit=1
+{
+  "ok": false,
+  "summary": {
+    "total": 100,
+    "passed": 98,
+    "failed": 2,
+    "figures": 3
+  },
+  "report": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/schema_reference_failure/output/qa.json",
+  "failed_checks": [
+    {
+      "id": "config_schemas_and_references",
+      "ok": false,
+      "detail": [
+        "figure fig-a: node_count 99 != 2 nodes"
+      ]
+    },
+    {
+      "id": "node_count",
+      "figure_id": "fig-a",
+      "ok": false,
+      "detail": "expected 99, got 2; duplicates=0"
+    }
+  ],
+  "warnings": [
+    "Synthetic fixtures passed structural QA only; this is not evidence of image-model quality.",
+    "Automated QA cannot prove scientific meaning or aesthetic quality; Harness Agent must inspect every final PNG against scientific_statements and the source figures."
+  ]
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/qa.py --case /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/result_contract_failure/input/case.json --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/result_contract_failure/output/asset_map.json --style /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/result_contract_failure/output/style.json --runs /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/result_contract_failure/output/generation_runs.json --result /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/result_contract_failure/output/result.json --output /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/result_contract_failure/output --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/result_contract_failure/output/qa.json --allow-synthetic
+exit=1
+{
+  "ok": false,
+  "summary": {
+    "total": 100,
+    "passed": 99,
+    "failed": 1,
+    "figures": 3
+  },
+  "report": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/result_contract_failure/output/qa.json",
+  "failed_checks": [
+    {
+      "id": "contract_result_field:style_config",
+      "ok": false,
+      "detail": "None"
+    }
+  ],
+  "warnings": [
+    "Synthetic fixtures passed structural QA only; this is not evidence of image-model quality.",
+    "Automated QA cannot prove scientific meaning or aesthetic quality; Harness Agent must inspect every final PNG against scientific_statements and the source figures."
+  ]
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/qa.py --case /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/input/case.json --mapping /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/asset_map.json --style /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/style.json --runs /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/generation_runs.json --result /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/result.json --output /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/qa.json
+exit=1
+{
+  "ok": false,
+  "summary": {
+    "total": 101,
+    "passed": 97,
+    "failed": 4,
+    "figures": 3
+  },
+  "report": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/positive/output/qa.json",
+  "failed_checks": [
+    {
+      "id": "generation_not_synthetic:fig-a",
+      "ok": false,
+      "detail": "synthetic=True"
+    },
+    {
+      "id": "generation_not_synthetic:fig-b",
+      "ok": false,
+      "detail": "synthetic=True"
+    },
+    {
+      "id": "generation_not_synthetic:fig-c",
+      "ok": false,
+      "detail": "synthetic=True"
+    },
+    {
+      "id": "agent_visual_review",
+      "ok": false,
+      "detail": "real runs require result.visual_review.status='passed' after inspecting every final PNG"
+    }
+  ],
+  "warnings": [
+    "Synthetic fixtures passed structural QA only; this is not evidence of image-model quality.",
+    "Automated QA cannot prove scientific meaning or aesthetic quality; Harness Agent must inspect every final PNG against scientific_statements and the source figures."
+  ]
+}
+
+
+$ /Users/hy/Library/Application Support/com.bohrium.runtime/darwin-aarch64/python-de66ff4b2cc30dc6/dependencies/python/bin/python3 /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission/scripts/package_qa.py --root /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission --report /Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/work/test-results/package-qa.json
+exit=0
+{
+  "ok": true,
+  "root": "/Users/hy/local workspace/AI local/玻尔比赛/题目/2026-12学术效率-科研绘图-系列图素材与风格统一/outputs/submission",
+  "files": 33,
+  "bytes": 105510,
+  "limits": {
+    "files": 50,
+    "bytes": 2097152,
+    "per_file_bytes": 512000
+  },
+  "errors": []
+}

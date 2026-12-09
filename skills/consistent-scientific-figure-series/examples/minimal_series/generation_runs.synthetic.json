@@ -1,0 +1,8 @@
+{
+  "runs": [
+    {"figure_id": "fig-a", "status": "completed", "tool": "manual-svg-fixture", "model": "none", "synthetic": true, "artifacts": ["figures/fig-a.svg", "figures/fig-a.png"]},
+    {"figure_id": "fig-b", "status": "completed", "tool": "manual-svg-fixture", "model": "none", "synthetic": true, "artifacts": ["figures/fig-b.svg", "figures/fig-b.png"]},
+    {"figure_id": "fig-c", "status": "completed", "tool": "manual-svg-fixture", "model": "none", "synthetic": true, "artifacts": ["figures/fig-c.svg", "figures/fig-c.png"]}
+  ],
+  "notice": "Hand-written fixtures for deterministic tests only. No image-generation model was called."
+}

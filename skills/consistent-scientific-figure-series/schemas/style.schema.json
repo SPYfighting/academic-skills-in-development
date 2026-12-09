@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Explicit scientific figure series style tokens",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "version", "palette", "typography", "strokes", "layout", "object_styles"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "case_id": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "palette": {
+      "type": "object", "minProperties": 3,
+      "additionalProperties": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+    },
+    "typography": {
+      "type": "object", "additionalProperties": false,
+      "required": ["font_family", "title_size", "label_size", "annotation_size", "font_weight"],
+      "properties": {
+        "font_family": {"type": "string", "minLength": 1},
+        "title_size": {"type": "number", "minimum": 1},
+        "label_size": {"type": "number", "minimum": 1},
+        "annotation_size": {"type": "number", "minimum": 1},
+        "font_weight": {"type": ["string", "integer"], "minLength": 1}
+      }
+    },
+    "strokes": {
+      "type": "object", "additionalProperties": false,
+      "required": ["default_width", "arrow_width", "dash"],
+      "properties": {
+        "default_width": {"type": "number", "minimum": 0.1},
+        "arrow_width": {"type": "number", "minimum": 0.1},
+        "dash": {"type": "string"}
+      }
+    },
+    "layout": {
+      "type": "object", "additionalProperties": false,
+      "required": ["margin", "gap", "background"],
+      "properties": {
+        "margin": {"type": "number", "minimum": 0},
+        "gap": {"type": "number", "minimum": 0},
+        "background": {"type": "string", "minLength": 1}
+      }
+    },
+    "object_styles": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["geometry", "icon", "fill", "stroke", "text_color", "line_style"],
+        "properties": {
+          "geometry": {"type": "string", "minLength": 1},
+          "icon": {"type": "string", "minLength": 1},
+          "fill": {"type": "string", "minLength": 1},
+          "stroke": {"type": "string", "minLength": 1},
+          "text_color": {"type": "string", "minLength": 1},
+          "line_style": {"enum": ["solid", "dashed", "dotted"]}
+        }
+      }
+    }
+  }
+}

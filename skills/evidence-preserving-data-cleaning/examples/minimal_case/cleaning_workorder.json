@@ -1,0 +1,45 @@
+{
+  "schema_version": "evidence-preserving-cleaning-plan/v1",
+  "case_id": "synthetic-revision2-demo",
+  "sources": [
+    {
+      "id": "aggregate",
+      "path": "data.csv",
+      "format": "csv",
+      "encoding": "utf-8-sig",
+      "delimiter": ",",
+      "header_map": {},
+      "fields": {
+        "sample_id": {"source_column": "sample_id", "type": "string", "semantic": "synthetic sample identifier", "transforms": ["trim"]},
+        "metric": {"source_column": "metric", "type": "string", "semantic": "synthetic metric label", "transforms": ["trim"], "allowed_values": ["glucose"]},
+        "value": {
+          "source_column": "value_raw",
+          "type": "decimal",
+          "semantic": "synthetic aggregate value",
+          "sentinels": {"-999": "not_detected", "": "not_reported"},
+          "unit": {
+            "source_column": "unit_raw",
+            "output_column": "unit",
+            "target": "mg/dL",
+            "aliases": {"mgâ€¯/â€¯dL": "mg/dL"},
+            "factors": {"mg/dL": "1", "mmol/L": "18"}
+          },
+          "qc_by_key": {
+            "source_column": "metric",
+            "rules": {"glucose": {"min": "0", "max": "200", "on_violation": "null"}}
+          }
+        },
+        "unit": {"source_column": "unit_raw", "type": "unit", "semantic": "canonical unit for value"},
+        "batch": {"source_column": "batch", "type": "string", "semantic": "synthetic transcription batch", "allowed_values": ["A", "B"]}
+      },
+      "duplicates": [
+        {"keys": ["sample_id", "metric"], "normalize": ["trim", "casefold"], "action": "drop", "keep": "first", "conflicts": "review"}
+      ]
+    }
+  ],
+  "contract_values": {
+    "summary": "Synthetic executor demonstration only; no formal case result or population claim."
+  },
+  "artifacts": {},
+  "uncertainties": ["Unknown units, invalid numerics, QC violations, and conflicting duplicate keys require human confirmation."]
+}
