@@ -6,7 +6,7 @@
 | 2026-12-08 09:50 | 150662 | 58.33 | scored / partial | 第二版 Harbor 提交；bundle SHA-256 `137dba89c4394019077c76e01d77e53718f0dbf79c2305ddec36e53f8ba086f9`；配额 2/5；Skill commit `97e9cda` |
 | 2026-12-08 13:27 | 150916 | 58.33 | scored / partial | 第三版 Harbor 提交；bundle SHA-256 `65f0076c8efdfdffd5081867548112868051ffd2e84296f2958ae1dee5f3758e`；配额 3/5；Skill commit `c38914d`；tag `faithful-rewrite-v1.2.0` |
 | 2026-12-08 14:51 | 151064 | — | verifier infrastructure failure | 第四版提交已创建但未评分；2026-12-09 平台错误详情显示 verifier return code 125、sandbox `ConnectRefused`，无 Harbor 分项或作品反馈；平台页面未分配 ARMI 编号；额度页面仍显示已用 4/5；bundle SHA-256 `fb802956d02b9949e388184fd0612fecd1b2de888c926d7ece1ef625c664e132`；Skill commit `8c60103` |
-| 2026-12-09 07:14 | 151822 | — | submitted / evaluating | 第五次提交；复用原始 v1.3.0 bundle 与真实轨迹，只检验评测链；job `122073`；最新查询 `received / evaluating`；bundle SHA-256 `fb802956d02b9949e388184fd0612fecd1b2de888c926d7ece1f625c664e132`；API `countsTowardQuota=false`，按页面口径保守停止后续提交 |
+| 2026-12-09 07:14 | 151822 | — | submitted / evaluating | 第五次提交；复用原始 v1.3.0 bundle 与真实轨迹，只检验评测链；job `122073`；最新查询 `received / evaluating`；bundle SHA-256 `fb802956d02b9949e388184fd0612fecd1b2de888c926d7ece1ef625c664e132`；API `countsTowardQuota=false`，按页面口径保守停止后续提交 |
 
 ## 第四版改动
 
