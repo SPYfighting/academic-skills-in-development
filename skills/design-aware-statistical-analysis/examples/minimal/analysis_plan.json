@@ -20,5 +20,15 @@
     "group_comparison": "$analysis.compare",
     "report": "$artifact.report"
   },
+  "requirement_bindings": {
+    "REQ-L003": {
+      "disposition": "planned",
+      "analyses": ["describe", "compare"],
+      "figures": ["groups"],
+      "artifacts": ["report.md", "result.json:quality", "result.json:changes"],
+      "contract_fields": ["descriptive_statistics", "group_comparison", "quality"],
+      "note": "The exact task line explicitly specifies independent groups, Welch t, A-minus-B, descriptive/effect/CI reporting, quality accounting, one authorized exact-duplicate rule, and a group figure; no design or unit was inferred."
+    }
+  },
   "pending_human": []
 }

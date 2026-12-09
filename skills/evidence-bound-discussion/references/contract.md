@@ -7,6 +7,8 @@
 - `work/context.json`: raw case, contract, source catalog, task texts and discovered word limits;
 - `output/result.json`: an early `unable_to_determine` placeholder.
 
+When there is no inline/JSON `output_contract`, `output_contract_documentation` lists any discovered common `output-requirements.md`. The model must read that full document in `task_files`. Its presence is recorded in `discovery_notes`, not `discovery_warnings`, so a complete conforming run is not mislabelled `partial` merely because the contract is prose in `common/`. If neither form is present, the discovery warning remains an unresolved uncertainty.
+
 Source IDs come from explicit `evidence_id`, `record_id`, `outline_id`, `question_id`, `item_id`, `finding_id`, `source_id` or `id` fields. Text-bearing objects without IDs receive deterministic `SRC###` handles. Always inspect the raw record and its JSON path; an automatically assigned handle is not evidence of source status.
 
 ## Discussion and registry
@@ -63,7 +65,7 @@ For predominantly Latin text, `word_count` counts alphanumeric tokens, retaining
 `check` always retains the unified outer fields:
 
 - `case_id`;
-- `result` (full discussion, paragraphs, claims, triage, word count and contract);
+- `result` (full discussion, paragraphs, claims, triage, word count, contract and common contract-document paths);
 - `evidence` (paragraph/claim/source path/quote mappings);
 - `status`;
 - `uncertainties`.

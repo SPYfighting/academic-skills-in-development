@@ -170,6 +170,40 @@ class AnalysisRun:
         (self.output / "cleaned").mkdir(exist_ok=True)
         (self.output / "figures").mkdir(exist_ok=True)
         self.result = {}
+        self.preflight = None
+        self.planning = {"preflight_status": "not_passed", "task_requirements": None,
+                         "bound_requirements": None}
+
+    def check_preflight(self):
+        """Fail closed unless the current plan and discovered inputs passed preflight."""
+        path = self.work / "preflight.json"
+        if not path.is_file():
+            raise ValueError("Run scripts/preflight.py with the reviewed --plan before analyze.py")
+        report = json.loads(path.read_text(encoding="utf-8"))
+        if report.get("status") != "passed":
+            raise ValueError("Plan preflight did not pass; inspect work/plan_review.md")
+        expected_hashes = {
+            "plan_sha256": sha256(self.plan_path),
+            "case_profile_sha256": sha256(self.profile_path),
+        }
+        task_relative = self.profile.get("task_path")
+        if task_relative:
+            expected_hashes["task_sha256"] = sha256(self.resolve_input(task_relative))
+        for key, actual in expected_hashes.items():
+            if report.get(key) != actual:
+                raise ValueError(f"Stale preflight: {key} does not match; rerun preflight.py")
+        for source, destination in ((self.work / "task_contract.json", self.output / "analysis" / "task_contract.json"),
+                                    (self.work / "plan_review.md", self.output / "plan_review.md")):
+            if not source.is_file():
+                raise ValueError("Missing preflight evidence: " + str(source))
+            shutil.copy2(source, destination)
+        self.preflight = report
+        self.planning = {"preflight_status": "passed",
+                         "task_requirements": report.get("requirement_count"),
+                         "bound_requirements": report.get("bound_requirement_count"),
+                         "required_contract_fields": report.get("required_contract_field_count"),
+                         "preflight_checks": len(report.get("checks") or []),
+                         "limitation": "Traceability and reference checks only; not proof of scientific-design validity."}
 
     def log(self, stage, message, **fields):
         row = {"time": now(), "stage": stage, "message": message, **fields}
@@ -198,8 +232,11 @@ class AnalysisRun:
                        "title": self.plan.get("title"),
                        "sources": self.sources, "quality": self.quality, "changes": self.changes,
                        "analyses": self.analyses, "figures": self.figures,
+                       "planning": self.planning,
                        "artifacts": {"cleaned_data": ["cleaned/" + s["id"] + ".csv" for s in self.sources],
                                      "report": "report.md" if (self.output / "report.md").is_file() else None,
+                                     "plan_review": "plan_review.md" if self.preflight else None,
+                                     "task_contract": "analysis/task_contract.json" if self.preflight else None,
                                      "figures": self.figures,
                                      "analysis_tables": [a.get("table") for a in self.analyses.values() if a.get("table")]},
                        "errors": self.errors, "warnings": self.warnings,
@@ -588,6 +625,10 @@ class AnalysisRun:
     def write_report(self):
         lines = ["# " + str(self.plan.get("title") or "Statistical analysis"), "",
                  "This report is generated from the current inputs and saved plan; it is not a prepared case answer.", "",
+                 "## Task/contract traceability", "",
+                 f"Preflight: `{self.planning.get('preflight_status')}`; exact task requirements bound: "
+                 f"{self.planning.get('bound_requirements')}/{self.planning.get('task_requirements')}. "
+                 "See `plan_review.md` and `analysis/task_contract.json`. These checks do not validate scientific design.", "",
                  "## Inputs and units", ""]
         for source in self.sources:
             lines.append(f"- `{source['id']}`: `{source['path']}`, SHA-256 `{source['sha256']}`, {source['rows_raw']} raw rows.")
@@ -633,6 +674,8 @@ class AnalysisRun:
     def run(self):
         self.checkpoint("running")
         try:
+            self.check_preflight()
+            self.checkpoint("running")
             self.load()
             self.checkpoint("running")
             self.run_analyses()
@@ -650,8 +693,9 @@ class AnalysisRun:
             return 0 if status == "completed" else 2
         except Exception as exc:
             message = type(exc).__name__ + ": " + str(exc)
-            self.errors.append({"stage": "runner", "error": message})
-            self.log("runner", "failed", error=message, traceback=traceback.format_exc())
+            stage = "runner" if self.preflight else "preflight"
+            self.errors.append({"stage": stage, "error": message})
+            self.log(stage, "failed", error=message, traceback=traceback.format_exc())
             self.checkpoint("partial")
             print(json.dumps({"status": "partial", "case_id": self.case_id, "errors": self.errors}, ensure_ascii=False))
             return 2

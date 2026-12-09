@@ -16,11 +16,37 @@ The generated template is advisory. The actual task and data dictionary are auth
   "analyses": [],
   "figures": [],
   "contract_values": {},
+  "requirement_bindings": {},
   "pending_human": []
 }
 ```
 
 `units` values must come from supplied evidence. Use `null` when unknown. `confidence` applies to CIs. The seed makes resampling reproducible; it does not make a scientific design valid.
+
+## Compiled task requirements and preflight
+
+Run `scripts/preflight.py --input <input> --work <work>` without `--plan` before drafting. It writes `task_contract.json`, preserving each visible non-heading task line as `REQ-Lnnn` with exact source text and listing all output-contract leaves. It does not infer scientific meaning.
+
+Bind every requirement in the plan:
+
+```json
+{
+  "requirement_bindings": {
+    "REQ-L001": {
+      "disposition": "planned",
+      "analyses": ["compare"],
+      "figures": ["groups"],
+      "artifacts": ["report.md", "result.json:quality"],
+      "contract_fields": ["analysis", "quality"],
+      "note": "How these declared targets cover this exact task requirement"
+    }
+  }
+}
+```
+
+`disposition` is `planned`, `not_applicable`, or `pending_human`. Planned bindings need at least one target and a `note`; the other dispositions need a specific `reason`, and pending requirements also need a top-level `pending_human` entry. Analysis/figure/contract references must exist. These are structural checks only: the Agent remains responsible for scientific coverage and must not invent a design, unit, pairing, or method to satisfy the gate.
+
+Run the same command with `--plan <analysis_plan.json>` after review. `status=passed` is required before execution. The runner enforces matching plan, task, and case-profile hashes and exports `plan_review.md` plus `analysis/task_contract.json`.
 
 ## Sources
 

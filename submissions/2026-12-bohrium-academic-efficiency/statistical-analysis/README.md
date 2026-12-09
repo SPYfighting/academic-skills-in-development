@@ -8,5 +8,6 @@
 - Validation：9 项单测和 7 类端到端场景通过；覆盖独立、多组、配对、分类、零方差和 SQLite
 - Public-data limitation：公开下载仅含元数据，未声称正式 Concrete/Iris/Wine 案例结果
 - First attempt：`152499`，job `122749`，**69.3333/100**，scored / partial；Harbor reward 0.69333333
+- Second candidate：`statistical-inference-v2.0.0`；仅增加任务/契约预检门控，统计公式不变；14 项单测、7 类场景与 UCI 36 项独立回算通过，提交结果另记于 `attempts.md`。
 - Quota：1/5；后续 4 次保留给评分反馈后的串行迭代
 - Bundle SHA-256：`2573c3a0687096db153063bbe2dd728ee07ec3f3124dbd8c36d00f3ebd4a936c`

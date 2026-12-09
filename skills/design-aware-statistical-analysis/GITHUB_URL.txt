@@ -1,1 +1,1 @@
-https://github.com/SPYfighting/academic-skills-in-development/tree/statistical-inference-v1.0.0/skills/design-aware-statistical-analysis
+https://github.com/SPYfighting/academic-skills-in-development/tree/statistical-inference-v2.0.0/skills/design-aware-statistical-analysis

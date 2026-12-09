@@ -321,13 +321,24 @@ def command_discover(args: argparse.Namespace) -> int:
                 contract = load_json(candidate)
                 contract_path = str(candidate.resolve())
         tasks = collect_task_files(case_path, Path(args.input_root).resolve())
+        contract_documentation = sorted(
+            path for path in tasks if Path(path).name == "output-requirements.md"
+        )
         catalog = build_catalog(case)
         limits = word_limits(case, contract)
         warnings = []
+        notes = []
         if not catalog:
             warnings.append("No source records with text were catalogued; inspect the raw case before drafting.")
         if contract_path == "not_present_in_case":
-            warnings.append("No inline output_contract was found; read all common output requirement files.")
+            if contract_documentation:
+                notes.append(
+                    "No inline output_contract; using the discovered common output-requirements.md."
+                )
+            else:
+                warnings.append(
+                    "No output_contract or common output-requirements.md was found; confirm the delivery contract."
+                )
         context = {
             "case_id": case_id,
             "case_path": str(case_path),
@@ -336,9 +347,11 @@ def command_discover(args: argparse.Namespace) -> int:
             "task_files": tasks,
             "output_contract": contract,
             "output_contract_path": contract_path,
+            "output_contract_documentation": contract_documentation,
             "evidence_catalog": catalog,
             "word_limits": limits,
             "discovery_warnings": warnings,
+            "discovery_notes": notes,
         }
         write_json(work / "context.json", context)
         write_json(out / "result.json", empty_result(
@@ -346,8 +359,12 @@ def command_discover(args: argparse.Namespace) -> int:
             warnings + ["Discussion drafting and evidence registration have not yet completed."],
             "discover",
         ))
-        print("case_id=%s sources=%d contract=%s" % (case_id, len(catalog), contract_path))
+        print("case_id=%s sources=%d contract=%s contract_docs=%d" % (
+            case_id, len(catalog), contract_path, len(contract_documentation),
+        ))
         print("context=%s" % (work / "context.json"))
+        for note in notes:
+            print("NOTE " + note)
         for warning in warnings:
             print("WARN " + warning)
         return 0
@@ -615,6 +632,7 @@ def command_check(args: argparse.Namespace) -> int:
             "review_notes": clean.get("review_notes", []),
             "artifacts": ["discussion.md", "result.json"],
             "output_contract": context.get("output_contract", {}),
+            "output_contract_documentation": context.get("output_contract_documentation", []),
         })
         evidence = [
             {"paragraph_id": p["id"], "claim_id": claim["id"], **binding}
@@ -637,7 +655,7 @@ def command_check(args: argparse.Namespace) -> int:
             "status": status,
             "uncertainties": uncertainties + errors,
             "run_record": {
-                "skill_version": "1.0.0",
+                "skill_version": "2.0.0",
                 "stage": "check",
                 "case_path": context.get("case_path", ""),
                 "case_sha256": context.get("case_sha256", ""),

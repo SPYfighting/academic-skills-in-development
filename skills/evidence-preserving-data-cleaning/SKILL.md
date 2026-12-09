@@ -28,18 +28,24 @@ Read `/app/work/case_profile.json` and `/input/task.md`. The profile records the
 
 If discovery reports missing/unreadable files, preserve that error and plan an honest partial result. Do not invent a replacement source.
 
-## 2. Compile the reviewed workorder
+## 2. Adapt the explicit workorder and preflight before execution
 
-Copy `/app/work/cleaning_plan.template.json` to `/app/work/cleaning_plan.json`, then review every entry against the actual task, dictionary, and cleaning workorder. **Never execute the unreviewed template.**
+Locate the actual cleaning workorder from the discovered input; do not assume its filename. Prefer `evidence-preserving-workorder/v1` (`tables`/`columns`/`duplicate_rules`) so the adapter can mechanically produce the native plan. A reviewed `evidence-preserving-cleaning-plan/v1` is also accepted. The discovery template remains **review-required and is never an executable workorder**.
 
-- Remove dictionary/rule files from `sources`; retain only actual transcription tables. After confirming a source role, remove its `REVIEW_REQUIRED...` marker; the runner rejects unreviewed candidates and placeholder semantics.
-- Confirm `case_id`, source roles, header mappings, output columns, and each field's semantic/type.
-- Transcribe dictionary sentinels and their meanings exactly. Do not add a sentinel because it looks unusual.
-- For each metric, configure its authorized source/target units, exact Decimal factor, aliases, and QC limits. Wide tables normally use one value-field configuration per metric; long tables may use `qc_by_key`.
-- Declare real duplicate keys and normalization from the workorder. Use `action: "flag"` unless dropping is authorized. Keep conflicting same-key rows for human review unless the workorder explicitly authorizes another resolution.
-- Put only values supported by this run or the explicit workorder in `contract_values`. Do not backfill scientific answers by guessing.
+```bash
+python3 -B "$SKILL_DIR/scripts/prepare_plan.py" \
+  --input /input --workorder /input/actual_workorder.json \
+  --work /app/work --output /app/output
+```
 
-See [references/workorder-schema.md](references/workorder-schema.md) for the executable schema and [references/field-rules.md](references/field-rules.md) for decision rules.
+- Read the task, dictionary, and workorder first. Remove dictionary/rule files from actual transcription sources. Confirm `case_id`, source roles, exact header mappings, output columns, and every field's explicit semantic/type.
+- Transcribe sentinels, unit aliases/factors, QC rules, and real duplicate keys only when the actual evidence explicitly supplies them. The adapter may default only technical encoding/delimiter/format from discovery. It never guesses units, missing meanings, QC, keys, or scientific contract values.
+- Use `action: "flag"` unless dropping is authorized. Keep conflicting same-key rows for human review unless the workorder explicitly authorizes another resolution.
+- Put only values supported by this run or the explicit workorder in `contract_values`; otherwise leave the original field unresolved rather than guessing.
+- Read `/app/work/workorder_preflight.json`. It inventories field/sentinel/unit/QC/duplicate-rule counts and all original contract fields. Unknown or misspelled rule keys, incomplete unit definitions, invalid keys, absent columns, and unknown contract mappings block execution. Fix only demonstrated transcription/schema errors; never silence an error by inventing a rule.
+- If the real workorder is not JSON or has another schema, transcribe only explicit rules into a reviewed native plan and run this same command with that plan. Record the limitation; do not approximately parse or infer the unknown schema. If preflight cannot pass, retain its contract-preserving error result and stop; the generated plan is replaced by an empty-`sources` checkpoint so a previous valid plan cannot execute stale.
+
+See [references/workorder-schema.md](references/workorder-schema.md) for both schemas and [references/field-rules.md](references/field-rules.md) for unchanged scientific decision rules.
 
 ## 3. Execute and checkpoint
 
@@ -49,7 +55,7 @@ python3 -B "$SKILL_DIR/scripts/clean.py" \
   --plan /app/work/cleaning_plan.json
 ```
 
-The runner writes an early partial `result.json`, snapshots and hashes each source under `/app/work/original_snapshot/`, applies only configured transformations, and writes:
+The runner independently repeats preflight into `/app/work/execution_preflight.json` before any snapshot or cleaning. A failed preflight returns a contract-preserving `error` result without a cleaned table. After validation, the runner writes an early partial `result.json`, snapshots and hashes each source under `/app/work/original_snapshot/`, applies only configured transformations, and writes:
 
 - `cleaned/<source>.csv`: cleaned values, with unresolved missing/invalid cells blank rather than imputed;
 - `change_ledger.json` and `.csv`: original value, action, result, rule, reason, source row, and review status;

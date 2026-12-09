@@ -28,6 +28,10 @@ def write_case(root, name, frame, design, extra=None, units=None, method="auto",
             "units": units or {}, "confidence": .95, "seed": 20261209, "bootstrap_samples": 200,
             "analyses": [analysis], "figures": [],
             "contract_values": {"analysis": "$analysis.primary", "report": "$artifact.report"},
+            "requirement_bindings": {"REQ-L001": {
+                "disposition": "planned", "analyses": ["primary"], "artifacts": ["report.md", "result.json:quality"],
+                "contract_fields": ["analysis", "quality"],
+                "note": "Synthetic scenario plan explicitly follows its one-line task; no design, unit, pairing, or method inference."}},
             "pending_human": []}
     case = {"case_id": name, "title": "SYNTHETIC; not official",
             "data_dictionary": {"note": "Synthetic test only; design is explicitly encoded in analysis_plan.json"},
@@ -83,6 +87,7 @@ def main():
         work, output = case_dir.parent / "work", case_dir.parent / "output"
         commands = [
             [sys.executable, str(scripts / "discover.py"), "--input", str(case_dir), "--work", str(work)],
+            [sys.executable, str(scripts / "preflight.py"), "--input", str(case_dir), "--work", str(work), "--plan", str(case_dir / "analysis_plan.json")],
             [sys.executable, str(scripts / "analyze.py"), "--input", str(case_dir), "--work", str(work), "--output", str(output), "--plan", str(case_dir / "analysis_plan.json")],
             [sys.executable, str(scripts / "verify.py"), "--output", str(output), "--plan", str(case_dir / "analysis_plan.json")]
         ]
@@ -93,7 +98,7 @@ def main():
             if completed.returncode not in (0, 2) or (command[1].endswith("verify.py") and completed.returncode != 0):
                 print(completed.stdout, completed.stderr)
                 raise RuntimeError(name + " failed: " + " ".join(command))
-        if codes[1] != expected_code:
+        if codes[1] != 0 or codes[2] != expected_code:
             raise AssertionError((name, codes, expected_code))
         result = json.loads((output / "result.json").read_text())
         qa = json.loads((output / "qa.json").read_text())

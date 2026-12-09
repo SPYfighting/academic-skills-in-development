@@ -103,6 +103,12 @@ def main():
     checks = []
     check_record(checks, "case_id", result.get("case_id") == plan.get("case_id"), result.get("case_id"), plan.get("case_id"))
     check_record(checks, "required_contract_fields_resolved", not result.get("contract_gaps"), result.get("contract_gaps"), [])
+    planning = result.get("planning") or {}
+    check_record(checks, "plan_preflight_passed", planning.get("preflight_status") == "passed",
+                 planning.get("preflight_status"), "passed")
+    check_record(checks, "all_task_requirements_bound",
+                 planning.get("task_requirements") == planning.get("bound_requirements"),
+                 planning.get("bound_requirements"), planning.get("task_requirements"))
     specs = {spec["id"]: spec for spec in plan.get("analyses", [])}
     for analysis_id, analysis in result.get("analyses", {}).items():
         spec = specs.get(analysis_id)
@@ -125,6 +131,9 @@ def main():
         check_record(checks, "artifact:" + artifact, (output / artifact).is_file())
     if result.get("artifacts", {}).get("report"):
         check_record(checks, "report_exists", (output / result["artifacts"]["report"]).is_file())
+    for key in ("plan_review", "task_contract"):
+        relative = result.get("artifacts", {}).get(key)
+        check_record(checks, key + "_exists", bool(relative) and (output / relative).is_file(), relative)
     failures = [check for check in checks if not check["passed"]]
     qa = {"status": "passed" if not failures else "failed", "checks": checks,
           "failures": failures, "note": "Structural and selected independent numerical recomputation; not proof of study-design validity."}

@@ -1,8 +1,48 @@
 # Executable cleaning workorder schema
 
-The plan is JSON with `schema_version: "evidence-preserving-cleaning-plan/v1"`. The cleaner intentionally accepts a small explicit vocabulary rather than guessing scientific intent. All source paths are relative to `/input` (or the example input root); absolute paths, `..`, and source symlinks are rejected.
+The native plan is JSON with `schema_version: "evidence-preserving-cleaning-plan/v1"`. The cleaner intentionally accepts a small explicit vocabulary rather than guessing scientific intent. All source paths are relative to `/input` (or the example input root); absolute paths, `..`, and source symlinks are rejected.
 
-## Top level
+## Explicit workorder adapter and mandatory preflight (v2)
+
+`scripts/prepare_plan.py` accepts either a reviewed native plan or the explicit workorder schema below. It performs only mechanical name/schema adaptation; it never derives scientific rules from values, column names, distributions, or domain memory.
+
+```json
+{
+  "schema_version": "evidence-preserving-workorder/v1",
+  "case_id": "copy exactly from case.json",
+  "tables": [
+    {
+      "id": "aggregate",
+      "path": "table.csv",
+      "columns": {"sample_id": {"type": "string", "semantic": "explicit dictionary semantic"}},
+      "duplicate_rules": [],
+      "header_map": {}
+    }
+  ],
+  "contract_values": {},
+  "artifacts": {},
+  "uncertainties": []
+}
+```
+
+- `tables` and `columns` mechanically become native `sources` and `fields`; `duplicate_rules` becomes `duplicates`. Field, unit, QC, sentinel, and duplicate rule bodies use exactly the native definitions below.
+- Only `format`, strict `encoding`, and `delimiter` may default from the matching discovery profile. These are parser settings, not scientific semantics. `header_map` defaults to empty and `duplicate_rules` defaults to no declared duplicate rule; the adapter does not invent mappings or keys.
+- Units, factors, sentinels, QC, output fields, and duplicate keys are never supplied by discovery. If omitted from the explicit workorder, they remain omitted and their zero counts are visible in `workorder_preflight.json`.
+- Unknown keys at every rule level are errors. This catches misspellings such as `sentinel` instead of `sentinels` instead of silently dropping the intended rule. Unsupported schemas are rejected rather than approximately interpreted.
+- Field `type` and reviewed `semantic` are mandatory. Unit conversion requires an explicit target, exactly one source selector, and nonempty exact Decimal factors. Contract-value/artifact keys must occur in the original output contract.
+- Adaptation preserves declared field order because it is cleaned-column order. Preflight reads source headers strictly but changes no source value and creates no cleaned table.
+
+Run after discovery, replacing the workorder path with the actual located file:
+
+```bash
+python3 -B "$SKILL_DIR/scripts/prepare_plan.py" \
+  --input /input --workorder /input/actual_workorder.json \
+  --work /app/work --output /app/output
+```
+
+Success writes `/app/work/cleaning_plan.json` and `workorder_preflight.json`. Failure writes an error report, replaces the generated plan with a non-executable empty-`sources` checkpoint so a previous valid plan cannot run stale, and, when `--output` is supplied, writes a contract-preserving error `result.json`. For a non-JSON or different documented workorder, transcribe only its explicit rules into a reviewed native plan, pass that plan to this same command, and record the adaptation limitation. `clean.py` independently repeats preflight into `execution_preflight.json` before any source snapshot or cleaned output, so calling the cleaner directly cannot bypass validation.
+
+## Native top level
 
 ```json
 {

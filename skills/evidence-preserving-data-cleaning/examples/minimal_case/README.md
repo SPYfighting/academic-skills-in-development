@@ -8,7 +8,8 @@ Run from the Skill root:
 
 ```bash
 python3 -B scripts/discover.py --input examples/minimal_case --work /tmp/evidence-cleaning-work
-python3 -B scripts/clean.py --input examples/minimal_case --work /tmp/evidence-cleaning-work --output /tmp/evidence-cleaning-output --plan examples/minimal_case/cleaning_workorder.json
+python3 -B scripts/prepare_plan.py --input examples/minimal_case --workorder examples/minimal_case/cleaning_workorder.json --work /tmp/evidence-cleaning-work --output /tmp/evidence-cleaning-output
+python3 -B scripts/clean.py --input examples/minimal_case --work /tmp/evidence-cleaning-work --output /tmp/evidence-cleaning-output --plan /tmp/evidence-cleaning-work/cleaning_plan.json
 ```
 
 Expected local example observations:

@@ -20,6 +20,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN
 from pathlib import Path
 
 from discover import contract_fields, decode, find_contract, read_json, sha256
+from prepare_plan import preflight_plan
 
 LEDGER_COLUMNS = [
     "event_id", "source", "row_number", "column", "original_value", "action",
@@ -810,6 +811,10 @@ def main():
         found = find_contract(case)
         contract = found[0] if found else None
         plan = read_json(Path(args.plan))
+        preflight = preflight_plan(plan, input_root, case, contract)
+        write_json(work / "execution_preflight.json", preflight)
+        if preflight["status"] != "ok":
+            raise ValueError("execution preflight failed: " + " | ".join(preflight["errors"]))
         cleaner = Cleaner(input_root, work, output, plan, case, contract)
         result = cleaner.execute()
         print(json.dumps({"status": result["status"], "case_id": result["case_id"],
@@ -828,7 +833,7 @@ def main():
                    "status": "error", "errors": [type(exc).__name__ + ": " + str(exc)],
                    "sources": [], "pending_human": [], "uncertainties": ["Runner failed before completion."]}
         for name in contract_fields(known_contract):
-            failure[name] = None
+            failure[name] = "error" if normalized_token(name) == "status" else None
         failure["unresolved_output_contract_fields"] = contract_fields(known_contract)
         write_json(output / "result.json", failure)
         print(json.dumps(failure, ensure_ascii=False))

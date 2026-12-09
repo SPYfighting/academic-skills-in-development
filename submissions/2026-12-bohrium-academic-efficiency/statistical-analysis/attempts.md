@@ -15,3 +15,10 @@
 - 评分：Harbor reward 0.69333333，`trace_factor=1`，`scoreIsFinal=true`；摘要为 `Received and graded in full. Solid — refine for a more complete and rigorous solution.`。
 - 复盘：首次基线为 69.3333/100；反馈没有具体统计错误或分项，不能据此认定检验选择、区间或解释哪一项失分。下一版需从真实输出契约与可复算案例形成一个单变量假设。
 - 下一步：页面 5 次规则优先于 `countsTowardQuota=false`，保守按已用 1 次处理；保留剩余 4 次。
+
+## v2 本地第二次提交候选（未提交）
+
+- 目录：`outputs/v2/submission/`；指定 tag：`statistical-inference-v2.0.0`。
+- 唯一变量：真实任务/契约到分析计划的逐行编译、绑定预检与哈希门控；统计公式、设计/单位/配对判定原则和任务指定方法优先级不变。
+- 本地验证：v1 的 9 项单测与 7 类场景通过；新增 5 项预检正负测试通过；真实本机 UCI 非官方验证 36 项独立回算通过；包审计通过。详见 `work/v2-验证记录.md`。
+- 平台状态：**未提交、无 attempt id、无 v2 分数，配额仍保守计为 1/5**；未执行 git 操作，故未声称 v2 远端 tag/目录已发布或匿名可访问。

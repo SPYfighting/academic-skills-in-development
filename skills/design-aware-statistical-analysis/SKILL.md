@@ -1,6 +1,6 @@
 ---
 name: design-aware-statistical-analysis
-description: "Analyze real CSV, TSV, JSON, or SQLite research data with explicit units, missing/duplicate/outlier accounting, independent or paired and multi-group or categorical design checks, SciPy/statsmodels inference, effect sizes, confidence intervals, multiplicity control, assumption diagnostics, cautious interpretation, and output-contract backfill. Use when statistical results must be executable and auditable rather than p-value-only."
+description: "Compile exact task/output-contract requirements into a traceability-gated analysis plan, then analyze real CSV, TSV, JSON, or SQLite research data with explicit units, missing/duplicate/outlier accounting, independent or paired and multi-group or categorical design checks, SciPy/statsmodels inference, effect sizes, confidence intervals, multiplicity control, cautious interpretation, and independent QA. Use when statistical results must be complete, executable, and auditable rather than p-value-only."
 ---
 
 # Design-aware statistical analysis
@@ -26,9 +26,34 @@ Read `/app/work/case_profile.json`, `/app/work/analysis_plan.template.json`, and
 
 Do not infer units, pairing, group roles, endpoint direction, exclusions, or causality from filenames such as Concrete, Iris, or Wine. Use the supplied dictionary and task. For SQLite, inspect table schemas and sample rows; open databases read-only and retain the executed query.
 
-## 2. Write and review the analysis plan
+## 2. Compile the task/contract, then write and gate the analysis plan
 
-Copy the template to `/app/work/analysis_plan.json`, then replace every review placeholder using actual evidence. Remove a `pending_human` item only after resolving it. See [references/plan-schema.md](references/plan-schema.md).
+Compile the actual task and output contract **before** drafting the plan:
+
+```bash
+python3 -B /skills/weekly-skill/scripts/preflight.py --input /input --work /app/work
+```
+
+Read `/app/work/task_contract.json`. Every visible non-heading `task.md` line is preserved verbatim as `REQ-Lnnn` with a line-level source. The compiler does **not** infer design, units, pairing, endpoints, exclusions, or methods.
+
+Copy `analysis_plan.template.json` to `/app/work/analysis_plan.json`, replace every review placeholder using actual evidence, and add one `requirement_bindings` entry per compiled requirement. Remove a `pending_human` item only after resolving it. See [references/plan-schema.md](references/plan-schema.md).
+
+```json
+{
+  "requirement_bindings": {
+    "REQ-L001": {
+      "disposition": "planned",
+      "analyses": ["primary"],
+      "figures": [],
+      "artifacts": ["report.md", "result.json:quality"],
+      "contract_fields": ["analysis", "quality"],
+      "note": "Evidence-based coverage note quoting or precisely paraphrasing the task requirement"
+    }
+  }
+}
+```
+
+Use `disposition: "not_applicable"` or `"pending_human"` with a specific `reason` when justified; do not silently drop a requirement. Planned references must point to declared analyses, figures, artifacts, and actual contract leaves. Preflight checks structural coverage, not whether the scientific mapping is sensible.
 
 Before execution, write a design card in the plan/report:
 
@@ -62,6 +87,15 @@ Minimum independent-group analysis:
 
 Use [references/methods.md](references/methods.md) for estimands, effect sizes, intervals, diagnostics, and degradation rules. If a requested method is unsuitable, still honor it when computable, show diagnostics/warnings, and optionally label a separate sensitivity analysis—never silently switch.
 
+Run the gate after reviewing the plan, and inspect `/app/work/plan_review.md` plus `/app/work/preflight.json`:
+
+```bash
+python3 -B /skills/weekly-skill/scripts/preflight.py \
+  --input /input --work /app/work --plan /app/work/analysis_plan.json
+```
+
+The gate must return `status=passed`. It rejects unbound task lines, unresolved required contract fields, invalid analysis/contract references, template placeholders, missing explicit group-comparison designs, and non-declared methods. `analyze.py` also rejects a missing, failed, or stale preflight (plan/task/profile hashes must match).
+
 ## 3. Execute
 
 ```bash
@@ -70,7 +104,7 @@ python3 -B /skills/weekly-skill/scripts/analyze.py \
   --plan /app/work/analysis_plan.json
 ```
 
-The runner snapshots inputs under work, records source hashes and versions, writes cleaned tables and change ledgers, computes analyses, renders only planned figures, writes `report.md`, and checkpoints `result.json`. Exit code 2 means an honest partial/limited result; inspect it rather than hiding the failure.
+The runner first enforces the current passed preflight, copies `plan_review.md` and `analysis/task_contract.json` into the output, snapshots inputs under work, records source hashes and versions, writes cleaned tables and change ledgers, computes analyses, renders only planned figures, writes `report.md`, and checkpoints `result.json`. Exit code 2 means an honest partial/limited or preflight-blocked result; inspect it rather than hiding the failure.
 
 ## 4. Independently verify and inspect
 
@@ -79,10 +113,11 @@ python3 -B /skills/weekly-skill/scripts/verify.py \
   --output /app/output --plan /app/work/analysis_plan.json
 ```
 
-Read `/app/output/qa.json`, `result.json`, `report.md`, analysis tables, cleaning changes, and figures. QA independently recomputes Welch/Student/Mann–Whitney, classic ANOVA, paired-wide t, and chi-square results where applicable, plus artifacts and case identity. Passing QA does not validate a wrong scientific design.
+Read `/app/output/qa.json`, `result.json`, `plan_review.md`, `analysis/task_contract.json`, `report.md`, analysis tables, cleaning changes, and figures. QA independently recomputes Welch/Student/Mann–Whitney, classic ANOVA, paired-wide t, and chi-square results where applicable, plus preflight coverage, plan evidence, artifacts, contract gaps, and case identity. Passing QA does not validate a wrong scientific design.
 
 Check that:
 
+- every exact task requirement has a reviewed binding and the current plan passed preflight;
 - raw and analysis sample sizes reconcile with missing/duplicate changes;
 - units and contrast direction are explicit;
 - test statistic, df, exact method, p, effect size, and CIs agree;
@@ -95,7 +130,8 @@ Check that:
 
 | Artifact | Content |
 |---|---|
-| `result.json` | Original `case_id` and contract fields, status, sources, analyses, quality, changes, uncertainties, pending review, runtime |
+| `result.json` | Original `case_id` and contract fields, status, sources, analyses, planning/preflight coverage, quality, changes, uncertainties, pending review, runtime |
+| `plan_review.md`, `analysis/task_contract.json` | Exact task-line sources, requirement dispositions, contract leaves, and preflight findings |
 | `cleaned/*.csv` | Tables after only explicitly authorized duplicate policies |
 | `analysis/*.json`, `*.csv` | Full statistical payload and tabular estimates |
 | `analysis/*.sql` | Actual read-only SQLite query when applicable |
@@ -106,4 +142,4 @@ Check that:
 
 ## Boundaries
 
-No experimental design, sample-size planning, automated causal claims, silent imputation, arbitrary outlier deletion, or guarantee of practical importance. Fisher exact is supported for 2×2 tables; larger sparse tables receive a chi-square warning rather than a false exact result. Unknown units permit limited numerical output but block domain-complete status. If a source or query fails, preserve successful stages and identify the exact failed source/stage.
+No experimental design, sample-size planning, automated causal claims, silent imputation, arbitrary outlier deletion, or guarantee of practical importance. The compiler/preflight does not understand scientific semantics or prove completeness beyond exact task lines and the supplied contract. Fisher exact is supported for 2×2 tables; larger sparse tables receive a chi-square warning rather than a false exact result. Unknown units permit limited numerical output but block domain-complete status. If a source or query fails, preserve successful stages and identify the exact failed source/stage.

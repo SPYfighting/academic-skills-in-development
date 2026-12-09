@@ -15,3 +15,11 @@
 - 评分：Harbor reward 0.67，`trace_factor=1`，`scoreIsFinal=true`；摘要为 `Received and graded in full. Solid — refine for a more complete and rigorous solution.`。
 - 复盘：首次基线为 67/100；公开反馈没有分项或具体失败案例，不能据此断定是科学保真、文风还是交付字段失分。下一版需形成一个可检验的单变量假设后再提交。
 - 下一步：页面 5 次规则优先于 `countsTowardQuota=false`，保守按已用 1 次处理；保留剩余 4 次。
+
+## v2 本地候选（非 attempt）
+
+- 日期：2026-12-09；目录 `outputs/v2/submission/`，版本 `discussion-drafting-v2.0.0`。
+- 唯一变量：真实公共 `output-requirements.md` 存在时，不再把“无 inline output_contract”误记为未解决不确定性；契约来源全缺失时仍保留 warning/`partial`。
+- v1 attempt 152495 仍为唯一已评分基线（67/100）。通用摘要没有分项，v2 不据此声称失分原因或预期分数。
+- 验证：v1 原套件对 v1/v2 各 13 条命令、6 组断言通过；公共契约中英 A/B 和缺契约路径 15 条命令、3 组断言通过；严格包审计 17 个文本文件、82,614 bytes、0 error。详见 `work/v2-验证记录.md`。
+- 状态：仅本地候选，**未 dry-run、未提交、无新 attempt、无 v2 分数**；未执行 git，配额仍保守按 1/5。

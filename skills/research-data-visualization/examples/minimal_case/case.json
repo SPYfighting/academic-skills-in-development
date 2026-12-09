@@ -1,0 +1,12 @@
+{
+  "case_id": "synthetic-example-001",
+  "task_type": "research_data_visualization",
+  "output_contract": {
+    "summary": "one-sentence result",
+    "editable_source": "path to SVG",
+    "preview": "path to PNG",
+    "chart_count": "integer",
+    "sample_size": "integer"
+  },
+  "constraints": {"formats": ["svg", "pdf", "png"], "dpi": 300}
+}

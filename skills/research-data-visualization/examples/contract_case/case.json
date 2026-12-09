@@ -1,0 +1,15 @@
+{
+  "case_id": "synthetic-contract-example",
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "summary": {"type": "string"},
+      "editable_source": {"type": "string"},
+      "preview": {"type": "string"},
+      "chart_count": {"type": "integer"},
+      "units": {"type": "object"},
+      "error_definition": {"type": "string"},
+      "significance": {"type": "object"}
+    }
+  }
+}

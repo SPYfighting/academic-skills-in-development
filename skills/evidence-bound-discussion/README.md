@@ -41,6 +41,10 @@ For another installation root, replace `/skills/weekly-skill` with the actual Sk
 
 The prose does not contain evidence tables, paragraph IDs or self-assessment. Those remain in the run record. If the supplied contract names additional result fields or artifacts, follow that contract before the final check.
 
+### Contract-source handling
+
+Version 2.0.0 keeps the v1 scientific-writing workflow unchanged and fixes one delivery-status issue. When no inline/JSON `output_contract` exists but discovery finds `common/output-requirements.md`, the model must read that full document in `context.task_files`. The helper records its path in `output_contract_documentation` and treats it as a real contract source, not an unresolved uncertainty. A complete conforming run can therefore be `success` rather than being forced to `partial` solely because the contract lives in `common/`. If neither contract form is present, the explicit discovery warning and `partial` status remain.
+
 ## Local synthetic example
 
 `examples/minimal_case/` contains input only, not a formal answer. To inspect discovery without creating a submission answer:

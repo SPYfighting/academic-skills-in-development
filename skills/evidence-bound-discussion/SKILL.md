@@ -48,9 +48,9 @@ Read all of `/app/work/context.json`, especially:
 
 - the raw `case` and its case-specific instructions;
 - `task_files`, including common task and output requirements;
-- the actual `output_contract` and `output_contract_path`;
+- the actual `output_contract` and `output_contract_path`; when the contract is supplied only as common prose, follow the full text in `task_files` and use `output_contract_documentation` to locate it;
 - `evidence_catalog`, whose IDs are stable handles rather than a semantic judgement;
-- `word_limits` and discovery warnings.
+- `word_limits`, unresolved `discovery_warnings` and informational `discovery_notes`. A discovered common `output-requirements.md` is a real contract source, not an uncertainty; absence of both an inline/file contract and that common document remains a warning.
 
 The helper writes an honest placeholder `/app/output/result.json`. Keep it updated through the later commands; do not reconstruct missing source material from a summary. If the case is unreadable or essential records are missing, report `unable_to_determine`/`failed`, identify the missing material and stop semantic drafting.
 
@@ -147,12 +147,14 @@ The command writes:
 - `/app/output/discussion.md`: the complete editable discussion only;
 - `/app/output/result.json`: `case_id`, `result`, `evidence`, `status`, `uncertainties`, plus a deterministic run record and QA results.
 
-`result` contains the full body, paragraph and claim mappings, triage, omissions, word-count details and the discovered contract. `status=success` means structural and lexical checks passed, **not** that the helper proved scientific correctness. The model remains responsible for the final semantic review.
+`result` contains the full body, paragraph and claim mappings, triage, omissions, word-count details, the discovered contract and any common contract-document paths. `status=success` means structural checks passed with no unresolved uncertainties, **not** that the helper proved scientific correctness; lexical findings remain review warnings. The model remains responsible for the final semantic review.
 
 ## Failure handling and budget
 
 - Reference budget: 64 model requests, 900 seconds, 16384 tokens per response including reasoning. Save the draft and registry incrementally when the case is long.
 - Missing case or unreadable JSON: retain the placeholder result and explain the exact problem; do not invent a discussion.
+- No inline `output_contract` but a discovered common `output-requirements.md`: read and follow that document; this alone does not force `partial`.
+- Neither a structured contract nor a common output-requirements document: keep the discovery warning and `partial`; inspect the supplied task before drafting, and do not silently discard the unresolved contract warning.
 - Missing research record for an outline claim: omit the unsupported assertion or mark the run partial; do not fill it with domain knowledge.
 - Contradictory records: do not choose silently. Narrow the statement to what is supported or record the contradiction in `uncertainties`.
 - Word-limit failure: revise the prose while preserving all key findings and boundaries, then register and check again. Do not truncate mid-paragraph.
