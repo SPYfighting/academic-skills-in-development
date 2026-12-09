@@ -47,8 +47,10 @@ These are local checks, not Harbor results. The first Harbor submission is queue
 - Invocation: one required `all` command.
 - Local validation: all prior regressions passed; v3-design 37/37, Iris 36/36, Wine 37/37; exact 183 mm PDF and 2161 px 300 dpi PNG verified.
 - Open-source references: K-Dense `06ce43d` (MIT), academic-figure-skill `1df994` (Apache-2.0), agent-lab `34133b` (MIT), claude-code-templates `ac80012` (MIT). Concepts only; no source copied.
-- Attempt: `151084` (submitted / queued)
+- Attempt: `151084` (scored / partial)
 - Skill commit: `af05f093fb7533f57546d5b2d5cb45405969ea09`
 - Bundle SHA-256: `0b7e236ea9b8b5783ed3b9f36920648e5cc44fdf555cebd6c74ba8aeef718255`
 - Worker job: `121335`
+- Score: **71.0 / 100**, delta +2.6667 versus v1/v2
+- Summary: identical “Solid — refine for a more complete and rigorous solution.”
 - Quota: 3/5 used

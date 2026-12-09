@@ -5,13 +5,13 @@
 ## research-data-visualization v3 — 2026-12-08
 
 - Baseline：v1/v2 均 68.3333；v2 零提升
-- Attempt：`151084`（submitted / queued；job `121335`）
+- Attempt：`151084`（scored / partial；job `121335`）
 - 单一变量：科学图契约 + 多面板反冗余 + 精确尺寸导出 + 渲染后视觉 QA
 - 新增：`figure_contract.json`、89/183 mm 精确画布、多面板复合图、raw snapshot、palette contrast/grayscale screen、PDF→PNG visual QA、layout bbox 检查
 - 调用简化：唯一必需入口 `all`；`contract` 仅诊断且不阻断
 - 本地验证：v1/v2 全回归通过；v3-design 37/37；Iris 36/36；Wine 37/37；所有复合图 PDF 物理宽度与 300 dpi PNG 通过
 - 开源参考：K-Dense `06ce43d`、academic-figure-skill `1df994`、agent-lab `34133b`、claude-code-templates `ac80012`；仅借鉴设计，不复制源码
-- 结果：待 Harbor；若回退则回到 v2 `d2664a1`
+- 结果：**71.0 / 100，delta +2.6667**；v3 成为当前最佳，科学图契约/多面板/视觉 QA 形成正向增益
 - Bundle SHA-256：`0b7e236ea9b8b5783ed3b9f36920648e5cc44fdf555cebd6c74ba8aeef718255`；配额 3/5
 
 ## research-data-visualization v2 — 2026-12-08

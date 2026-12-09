@@ -80,7 +80,7 @@ Local validation: all v1/v2 regressions passed; v3 two-panel case 37/37, Iris 36
 
 ![v3 two-panel synthetic figure](research-data-visualization-v3.png)
 
-No hidden score is claimed. The third attempt `151084` is queued; quota 3/5.
+No hidden score is claimed. The third attempt `151084` scored 71.0/100, a +2.6667 improvement and the new best; quota 3/5.
 
 ## Boundaries
 
