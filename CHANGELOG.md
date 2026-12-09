@@ -4,7 +4,7 @@
 
 - 第四次 attempt `151064` 未获评分；Harbor verifier 返回码 125，日志显示 sandbox `ConnectRefused`。该失败没有提供内容层反馈。
 - 本轮固定 Skill commit `8c60103`、原输出包与真实轨迹，只重建 attempt，以单独验证评测链是否恢复。
-- 第五次 attempt：`151822`，worker job `122073`；提交时间 `2026-12-09T07:14:43Z`，初始状态 `queued / awaiting_receipt`，分数待定。
+- 第五次 attempt：`151822`，worker job `122073`；提交时间 `2026-12-09T07:14:43Z`，初始状态 `queued / awaiting_receipt`；最新 CLI 查询显示 `received / evaluating`，尚无分数。
 - Bundle SHA-256 仍为 `fb802956d02b9949e388184fd0612fecd1b2de888c926d7ece1f625c664e132`；native trace SHA-256 `b225768326bf6231d9d4a83b140f7c741f28e912bc7e585cd94b86a50b1c923c`。
 - API 配额快照为 `used=4/5`、`countsTowardQuota=false`、`admitted=true`。按赛事页面规则保守处理，不再安排新 attempt。
 - 本轮未修改 Skill，不能据此主张内容分数提升；收到有效评分后再依据结果决定内容优化方向。
