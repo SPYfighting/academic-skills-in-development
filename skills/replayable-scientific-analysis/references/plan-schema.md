@@ -66,7 +66,7 @@ Common fields: `id`, `type`, `dataset`, `title`, `x`, `y`, optional `hue`, `colu
 
 ## Report and contract
 
-`report` accepts `title`, `summary`, `answer`, `conclusions` (list), and `limitations` (list). The runner adds neutral computed summaries from actual analyses when conclusions are absent. The runner adds source, cleaning, analysis, figure, and QA sections from actual outputs.
+`report` accepts `title`, `summary`, `answer`, `conclusions` (list), and `limitations` (list). `answer` is a direct 2–5 sentence task answer; if empty, the runner uses computed summaries and records `answer_source=computed`. The runner adds neutral computed summaries from actual analyses when conclusions are absent. The runner adds source, cleaning, analysis, figure, and QA sections from actual outputs.
 
 `contract_values` maps original contract field names to computed JSON values. `artifacts` maps them to output paths. The runner also fills common fields such as `cleaned_data`, `analysis_results`, `figures`, `report`, `sources`, `quality`, and `changes`, plus normalized aliases such as `cleaned_dataset`, `statistical_summary`, `plot_files`, and `analysis_report`.
 
@@ -91,3 +91,10 @@ Top-level `output_contract` keys are authoritative. Nested objects are flattened
 ## Draft plan
 
 `scripts/draft_plan.py` writes `analysis_plan.draft.json` using discovered columns and task keywords. It is deliberately conservative and review-required. Confirm the primary source, endpoint, group, predictors, cleaning rules, and contract mappings before copying it to `analysis_plan.json`.
+
+
+## Task compiler and repair loop
+
+`compile_task.py` writes `requirements.json`, `data_dictionary.json`, `field_mapping.json`, and a review-required `analysis_plan.draft.json`. It enables pairwise group comparisons and adds an answer placeholder.
+
+`repair_loop.py` runs analysis plus validation for at most two iterations. Fix the plan according to `qa.json` and rerun; iteration history is stored in `repair_state.json`.

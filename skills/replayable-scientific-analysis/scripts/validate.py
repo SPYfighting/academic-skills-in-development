@@ -6,11 +6,13 @@ import json
 import math
 import os
 import re
+import sqlite3
 import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 
 def utc_now():
@@ -38,7 +40,7 @@ def sha256(path):
 
 
 CONTRACT_META_KEYS = {"type", "required", "description", "format", "items", "enum",
-                      "example", "value", "default", "nullable"}
+                      "example", "value", "default", "nullable", "path", "filename", "file", "output", "artifact_path"}
 
 
 def _contract_name(item):
@@ -218,6 +220,72 @@ def main():
                         ok = False; break
                 if not ok: break
         check("descriptive_recompute:" + str(aid), ok, "reported statistics differ from cleaned data")
+
+    # Independently recompute non-descriptive analyses from cleaned data.
+    for spec in plan.get("analyses", []):
+        typ = spec.get("type")
+        if typ == "descriptive":
+            continue
+        aid = str(spec.get("id"))
+        payload = (result.get("analysis_details") or result.get("analyses") or {}).get(aid) or {}
+        if payload.get("status") == "failed":
+            check("analysis_recompute:" + aid, False, payload.get("error"))
+            continue
+        csv_path = out / payload.get("csv", "")
+        if not csv_path.is_file():
+            check("analysis_recompute:" + aid, False, "missing analysis CSV")
+            continue
+        try:
+            if typ == "group_compare":
+                df = pd.read_csv(cleaned[spec["dataset"]])
+                sub = df[[spec["numeric"], spec["group"]]].dropna().copy()
+                sub[spec["numeric"]] = pd.to_numeric(sub[spec["numeric"]], errors="coerce")
+                sub = sub.dropna()
+                names = list(pd.unique(sub[spec["group"]]))
+                arrays = [sub.loc[sub[spec["group"]] == g, spec["numeric"]].to_numpy(dtype=float) for g in names]
+                method = payload.get("method")
+                if method == "welch_ttest": stat, pv = stats.ttest_ind(arrays[0], arrays[1], equal_var=False)
+                elif method == "mannwhitneyu": stat, pv = stats.mannwhitneyu(arrays[0], arrays[1], alternative="two-sided")
+                elif method == "anova": stat, pv = stats.f_oneway(*arrays)
+                elif method == "kruskal": stat, pv = stats.kruskal(*arrays)
+                else: raise ValueError("unknown method " + str(method))
+                check("analysis_recompute:" + aid, close(stat, payload.get("statistic")) and close(pv, payload.get("p_value")),
+                      "test statistic or p-value differs")
+            elif typ == "correlation":
+                df = pd.read_csv(cleaned[spec["dataset"]])
+                cols = spec.get("columns") or [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
+                method = "spearman" if str(spec.get("method", "pearson")).lower().startswith("sp") else "pearson"
+                expected = df[cols].corr(method=method)
+                reported = pd.read_csv(csv_path, index_col=0)
+                ok = list(reported.index) == list(expected.index) and list(reported.columns) == list(expected.columns)
+                ok = ok and np.allclose(reported.to_numpy(dtype=float), expected.to_numpy(dtype=float), equal_nan=True)
+                check("analysis_recompute:" + aid, ok, "correlation matrix differs")
+            elif typ == "regression":
+                from statsmodels.formula.api import ols
+                df = pd.read_csv(cleaned[spec["dataset"]])
+                model = ols(payload["formula"], data=df).fit()
+                reported = pd.read_csv(csv_path).set_index("term")
+                ok = list(reported.index) == list(model.params.index)
+                ok = ok and np.allclose(reported["coefficient"].to_numpy(dtype=float), model.params.to_numpy(dtype=float), equal_nan=True)
+                check("analysis_recompute:" + aid, ok, "regression coefficients differ")
+            elif typ == "sql":
+                path = inp / spec["path"]
+                uri = "file:" + str(path.resolve()).replace("?", "%3f").replace("#", "%23") + "?mode=ro"
+                conn = sqlite3.connect(uri, uri=True)
+                try: expected = pd.read_sql_query(spec["query"], conn)
+                finally: conn.close()
+                reported = pd.read_csv(csv_path)
+                ok = list(expected.columns) == list(reported.columns) and len(expected) == len(reported)
+                if ok:
+                    for col in expected.columns:
+                        if pd.api.types.is_numeric_dtype(expected[col]):
+                            ok = ok and np.allclose(pd.to_numeric(reported[col], errors="coerce").to_numpy(dtype=float),
+                                                    expected[col].to_numpy(dtype=float), equal_nan=True)
+                        else:
+                            ok = ok and list(expected[col].astype(str)) == list(reported[col].astype(str))
+                check("analysis_recompute:" + aid, ok, "SQL result differs")
+        except Exception as exc:
+            check("analysis_recompute:" + aid, False, type(exc).__name__ + ": " + str(exc))
 
     for fig in result.get("figure_details") or result.get("figures") or []:
         if not isinstance(fig, dict):

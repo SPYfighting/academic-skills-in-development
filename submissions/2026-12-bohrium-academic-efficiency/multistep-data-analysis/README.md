@@ -14,3 +14,5 @@
 - v3：attempt `150914`（2026-12-08 13:25 UTC），72.6667/100，当前 best；Skill commit `3c7bc9fe97d2d6b5f90f95f7510fd98130a980f8`；bundle SHA-256 `19debfbd64912c57761b4838a4b3bf03c627568a8548a29035186676f4bb70e9`；配额已用 3/5。
 
 - v4：attempt `151068`（2026-12-08 14:52 UTC），77/100，当前 best；Skill commit `b0afc0d6d6710e02e0e899e137b3c3c2f388b016`；bundle SHA-256 `ae9774ebd0697c1ec89fe7f01f95732c6a0d5a56fe7c2b0a16c6adb76d39f539`；配额已用 4/5。
+
+- v5：待提交；需求编译器、数据字典、answer-first、契约路径、修复循环与全类型复算；模型标签将使用 step-5。

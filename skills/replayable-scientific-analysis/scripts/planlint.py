@@ -167,6 +167,10 @@ def main():
         if missing:
             error("figure_column", "figure column missing", figure=fid, columns=sorted(set(missing)))
 
+    answer = str((plan.get("report") or {}).get("answer") or "").strip()
+    if not answer or "WRITE_A_DIRECT" in answer:
+        warn("answer_missing", "write a direct 2-5 sentence task answer before finalizing")
+
     contract = profile.get("output_contract")
     if isinstance(contract, dict):
         contract_keys = set(contract.keys())

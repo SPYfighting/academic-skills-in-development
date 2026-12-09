@@ -10,11 +10,11 @@ Copy this directory to an Agent Skills location, or load it directly. Keep `scri
 
 ```bash
 python3 -B scripts/discover.py --input /input --work /app/work
-python3 -B scripts/draft_plan.py --input /input --work /app/work
-# Review analysis_plan.draft.json and save the confirmed plan as analysis_plan.json
+python3 -B scripts/compile_task.py --input /input --work /app/work
+# Review requirements/data dictionary/draft and save the confirmed plan as analysis_plan.json
 python3 -B scripts/planlint.py --input /input --work /app/work --plan /app/work/analysis_plan.json
 python3 -B scripts/run.py --input /input --work /app/work --output /app/output --plan /app/work/analysis_plan.json
-python3 -B scripts/validate.py --input /input --work /app/work --output /app/output --plan /app/work/analysis_plan.json
+python3 -B scripts/repair_loop.py --input /input --work /app/work --output /app/output --plan /app/work/analysis_plan.json --max-iterations 2
 ```
 
 The hidden case supplies the task and data. The Skill supplies a repeatable execution and evidence structure.
@@ -22,6 +22,10 @@ The hidden case supplies the task and data. The Skill supplies a repeatable exec
 ## Dependencies
 
 Python 3.9+. The full workflow uses pandas, NumPy, SciPy, statsmodels, and matplotlib. Discovery and contract checks use the standard library. See `requirements.txt`.
+
+## v5 focus
+
+v5 adds requirement compilation, structured data dictionaries, answer-first reporting, contract path compliance, bounded repair loops, and full numerical recomputation. The v4 statistical core remains unchanged.
 
 ## v4 focus
 

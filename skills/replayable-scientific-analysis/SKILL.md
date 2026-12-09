@@ -27,13 +27,13 @@ Read `/app/work/case_profile.json`, `/app/work/analysis_plan.template.json`, and
 
 ### 2. Write the analysis plan
 
-Generate a conservative draft, then review it against the actual task and data dictionary:
+Compile the task and data dictionary into a conservative, evidence-mapped draft:
 
 ```bash
-python3 -B scripts/draft_plan.py --input /input --work /app/work
+python3 -B scripts/compile_task.py --input /input --work /app/work
 ```
 
-Copy `/app/work/analysis_plan.draft.json` to `/app/work/analysis_plan.json` and confirm every suggested source, endpoint, cleaning rule, analysis, figure, and contract mapping. The draft is review-required and may be wrong; the task and data remain authoritative. The plan is the executable specification: source paths, cleaning operations, analyses, figures, report content, advisory requirement evidence, and contract-field values.
+Read `/app/work/requirements.json`, `/app/work/data_dictionary.json`, `/app/work/field_mapping.json`, and `/app/work/analysis_plan.draft.json`. Copy the draft to `/app/work/analysis_plan.json` and confirm every suggested source, endpoint, cleaning rule, analysis, figure, answer, and contract mapping. The draft is review-required and may be wrong; the task and data remain authoritative. The plan is the executable specification: source paths, cleaning operations, analyses, figures, report content, advisory requirement evidence, and contract-field values.
 
 Read [references/plan-schema.md](references/plan-schema.md) for the full schema. Use [references/statistics-guide.md](references/statistics-guide.md) when choosing a test or model. Do not infer a grouping variable, endpoint, unit, exclusion rule, or causal claim from a dataset name.
 
@@ -79,18 +79,20 @@ python3 -B scripts/run.py --input /input --work /app/work --output /app/output \
   --plan /app/work/analysis_plan.json
 ```
 
-The runner snapshots sources, applies each cleaning operation with row/cell counts, writes cleaned CSVs and a change ledger, runs analyses, renders PNG+SVG figures from the same data, writes a Markdown report with computed summaries, and updates `result.json` after every stage. It never deletes an input.
+The runner snapshots sources, applies each cleaning operation with row/cell counts, writes cleaned CSVs and a change ledger, runs analyses, renders PNG+SVG figures from the same data, writes an answer-first Markdown report, materializes contract-specified output paths, and updates `result.json` after every stage. It never deletes an input.
 
 Use the plan's `contract_values` for computed answers and `artifacts` for contract fields that expect a path. Common contract aliases are filled automatically when their names clearly indicate cleaned data, statistics, figures, reports, sources, quality, or changes. Top-level contract keys remain authoritative. If a required top-level field cannot be filled, leave it `null` and add a specific `pending_human` or `uncertainty` entry; the runner will mark the result partial.
 
-### 5. Independently verify
+### 5. Run the bounded repair loop
 
 ```bash
-python3 -B scripts/validate.py --input /input --work /app/work --output /app/output \
-  --plan /app/work/analysis_plan.json
+python3 -B scripts/repair_loop.py --input /input --work /app/work --output /app/output \
+  --plan /app/work/analysis_plan.json --max-iterations 2
 ```
 
-Read `/app/output/qa.json`. Validation checks input hashes, top-level contract completion, artifact existence, row-count reconciliation, and recomputation of descriptive statistics. Nested leaf gaps and unresolved requirement evidence are advisory warnings; required top-level outputs and real run errors still determine partial status. A passing structural check does not prove scientific correctness; inspect the actual tables, figures, and report before finishing.
+If `repair_required.json` reports errors, fix the plan and rerun the same command. The loop preserves each iteration in `repair_state.json` and stops after two attempts.
+
+Read `/app/output/qa.json`. Validation checks input hashes, top-level contract completion, artifact existence, row-count reconciliation, answer presence, and recomputation of descriptive, group-comparison, correlation, regression, and SQL results. Nested leaf gaps and unresolved requirement evidence are advisory warnings; required top-level outputs and real run errors still determine partial status. A passing structural check does not prove scientific correctness; inspect the actual tables, figures, and report before finishing.
 
 ## Statistical guardrails
 

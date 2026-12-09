@@ -105,7 +105,7 @@ def md_table(rows, columns=None):
 
 
 CONTRACT_META_KEYS = {"type", "required", "description", "format", "items", "enum",
-                      "example", "value", "default", "nullable"}
+                      "example", "value", "default", "nullable", "path", "filename", "file", "output", "artifact_path"}
 
 
 def _contract_name(item):
@@ -259,6 +259,9 @@ class Runner:
         self.required_contract_gaps = []
         self.requirements_matrix = []
         self.auto_conclusions = []
+        self.answer = None
+        self.answer_source = None
+        self.contract_path_copies = []
         self.out.mkdir(parents=True, exist_ok=True)
         self.work.mkdir(parents=True, exist_ok=True)
         (self.out / "cleaned").mkdir(exist_ok=True)
@@ -356,6 +359,9 @@ class Runner:
             "required_contract_gaps": self.required_contract_gaps,
             "requirements_matrix": self.requirements_matrix,
             "auto_conclusions": self.auto_conclusions,
+            "answer": self.answer,
+            "answer_source": self.answer_source,
+            "contract_path_copies": self.contract_path_copies,
             "runtime": {
                 "python": platform.python_version(),
                 "pandas": pd.__version__,
@@ -844,14 +850,49 @@ class Runner:
                 conclusions.append(f"{aid}: the recorded read-only SQL query returned {payload.get('rows')} rows.")
         return conclusions
 
+    def build_answer(self, rep):
+        candidate = str(rep.get("answer") or "").strip()
+        if candidate and "WRITE_A_DIRECT" not in candidate:
+            return candidate, "agent"
+        if self.auto_conclusions:
+            return " ".join(self.auto_conclusions), "computed"
+        return "No computed answer is available; inspect the analysis tables and limitations.", "computed"
+
+    def materialize_contract_paths(self):
+        for path, spec in contract_leaves(self.contract):
+            if not path or not isinstance(spec, dict):
+                continue
+            expected = next((spec.get(k) for k in ("path", "filename", "file", "output", "artifact_path")
+                             if spec.get(k)), None)
+            if not expected:
+                continue
+            expected = str(expected)
+            ep = Path(expected)
+            if ep.is_absolute() or ".." in ep.parts:
+                self.errors.append({"stage": "contract_path", "path": path, "error": "unsafe expected path", "value": expected})
+                continue
+            value = lookup_path(self.result.get("output_contract", {}), path)
+            candidates = value if isinstance(value, list) else [value]
+            source = next((self.out / str(v) for v in candidates if isinstance(v, str) and (self.out / v).is_file()), None)
+            if not source:
+                continue
+            target = self.out / expected
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if source.resolve() != target.resolve():
+                shutil.copy2(source, target)
+            self.plan.setdefault("artifacts", {})[path] = expected
+            self.contract_path_copies.append({"contract_field": path, "source": str(source.relative_to(self.out)),
+                                               "target": expected, "sha256": sha256(target)})
+            self.log("contract_path", "materialized", field=path, source=str(source.relative_to(self.out)), target=expected)
+
     def write_report(self):
         rep = self.plan.get("report") or {}
         self.auto_conclusions = self.build_auto_conclusions()
+        self.answer, self.answer_source = self.build_answer(rep)
         lines = ["# " + str(rep.get("title") or self.plan.get("title") or "Scientific analysis report"), ""]
         if rep.get("summary"):
             lines += [str(rep["summary"]), ""]
-        if rep.get("answer"):
-            lines += ["## Task answer", "", str(rep["answer"]), ""]
+        lines += ["## Task answer", "", self.answer, ""]
         lines += ["## Data sources", ""]
         for src in self.plan.get("sources", []):
             ds = self.datasets.get(src["id"])
@@ -943,6 +984,8 @@ class Runner:
             self.run_analyses()
             self.render_figures()
             self.write_report()
+            self.checkpoint("running")
+            self.materialize_contract_paths()
             self.checkpoint("running")
             status = self.finalize()
         except Exception as exc:

@@ -110,6 +110,42 @@ class PipelineSmokeTest(unittest.TestCase):
             self.assertIsNotNone(result["output_contract"]["plot_files"])
             self.assertEqual(result["output_contract"]["analysis_report"], "report.md")
 
+
+    def test_compiler_answer_contract_paths_and_repair_loop(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            inp, work, out = tmp / "input", tmp / "work", tmp / "output"
+            inp.mkdir(); work.mkdir()
+            (inp / "data.csv").write_text("group,value\na,1\na,2\na,3\nb,4\nb,5\nb,6\nc,7\nc,8\nc,9\n")
+            (inp / "dictionary.md").write_text("| Field | Type | Unit | Description |\n|---|---|---|---|\n| group | categorical | none | experimental group |\n| value | numeric | a.u. | measured value |\n")
+            case = {"case_id": "compiler-test", "output_contract": {
+                "cleaned_data": {"type": "path", "required": True, "path": "exports/cleaned.csv"},
+                "analysis_report": {"type": "path", "required": True, "filename": "exports/report.md"},
+            }}
+            (inp / "case.json").write_text(json.dumps(case))
+            (inp / "task.md").write_text("# Compiler test\nCompare value by group, report pairwise differences, and give a direct answer.\n")
+            command(ROOT / "scripts" / "discover.py", "--input", inp, "--work", work)
+            compiled = command(ROOT / "scripts" / "compile_task.py", "--input", inp, "--work", work)
+            self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)
+            draft = json.loads((work / "analysis_plan.draft.json").read_text())
+            self.assertTrue(draft["draft_metadata"]["answer_required"])
+            self.assertTrue(draft["analyses"][0]["pairwise"])
+            dictionary = json.loads((work / "data_dictionary.json").read_text())
+            self.assertGreaterEqual(dictionary["field_count"], 2)
+            plan_path = work / "analysis_plan.json"
+            plan_path.write_text(json.dumps(draft))
+            repair = command(ROOT / "scripts" / "repair_loop.py", "--input", inp, "--work", work,
+                             "--output", out, "--plan", plan_path, "--max-iterations", 2)
+            self.assertEqual(repair.returncode, 0, repair.stdout + repair.stderr)
+            result = json.loads((out / "result.json").read_text())
+            self.assertEqual(result["status"], "completed")
+            self.assertEqual(result["answer_source"], "computed")
+            self.assertTrue((out / "exports" / "cleaned.csv").is_file())
+            self.assertTrue((out / "exports" / "report.md").is_file())
+            self.assertEqual(result["output_contract"]["cleaned_data"], "exports/cleaned.csv")
+            self.assertEqual(result["output_contract"]["analysis_report"], "exports/report.md")
+            self.assertTrue("pairwise" in result["analyses"]["compare_groups"] or "pairwise_tukey" in result["analyses"]["compare_groups"])
+
     def test_planlint_stops_bad_column(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)

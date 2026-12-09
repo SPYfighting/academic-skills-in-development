@@ -6,27 +6,42 @@ All checks below were run locally on 2026-12-08 with Python 3.9 and the dependen
 
 | Version | Attempt | Score |
 |---|---|---|
-| v1 | `150518` | 72/100 |
-| v2 | `150670` | 69.3333/100 |
-| v3 | `150914` | 72.6667/100 |
+| v1 | 150518 | 72/100 |
+| v2 | 150670 | 69.3333/100 |
+| v3 | 150914 | 72.6667/100 |
+| v4 | 151068 | 77/100 |
 
-## v4 validation
+## v5 validation
 
 | Check | Result |
 |---|---|
-| Automated tests | 4/4 passed: example, hybrid contract, planlint gate, draft+alias+auto conclusion |
-| Synthetic SQLite + correlation + regression + SQL | passed; 34 QA checks |
-| UCI Concrete representative regression | passed; 29 QA checks; 1030 → 1005 rows |
-| UCI Iris representative group comparison | passed; 24 QA checks; 150 → 147 rows |
-| UCI Wine representative group comparison | passed; 24 QA checks; 178 rows retained |
-| Draft plan on UCI inputs | all drafts passed planlint |
-| Contract aliases | cleaned/statistical/plot/report aliases filled without manual mapping |
-| Auto conclusions | report includes computed method, n, p/effect or R² summaries |
+| Automated tests | 5/5 passed, including compiler + answer + contract path + repair loop |
+| Synthetic SQLite + correlation + regression + SQL | repair loop passed on iteration 1 |
+| UCI Concrete representative regression | repair loop passed on iteration 1 |
+| UCI Iris representative group comparison | repair loop passed on iteration 1 |
+| UCI Wine representative group comparison | repair loop passed on iteration 1 |
+| Data dictionary extraction | Markdown field/type/unit/description parsed |
+| Pairwise comparison | three-group draft produced Tukey pairwise results |
+| Answer-first | empty agent answer replaced by computed answer with source label |
+| Contract paths | expected export paths created and contract fields updated |
+| Full recomputation | descriptive/group/correlation/regression/SQL checks passed |
+
+## Synthetic workflow A/B
+
+This is a workflow comparison on synthetic data, not a model-agent A/B.
+
+| Metric | Minimal baseline | v5 Skill |
+|---|---|---|
+| Artifacts | 2 | 4 |
+| Contract fields filled | 0/3 | 3/3 |
+| QA checks | 0 | 19 |
+| QA status | n/a | passed |
 
 Reproduce:
 
 ```bash
 python3 -B -m unittest discover -s tests -v
+python3 -B benchmarks/workflow_ab.py
 ```
 
-These are local structural, numerical, and representative-data checks, not official Harbor scores.
+These are local structural, numerical, and workflow checks, not official Harbor scores.
