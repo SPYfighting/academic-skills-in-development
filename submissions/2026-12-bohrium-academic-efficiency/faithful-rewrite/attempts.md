@@ -6,6 +6,7 @@
 | 2026-12-08 09:50 | 150662 | 58.33 | scored / partial | 第二版 Harbor 提交；bundle SHA-256 `137dba89c4394019077c76e01d77e53718f0dbf79c2305ddec36e53f8ba086f9`；配额 2/5；Skill commit `97e9cda` |
 | 2026-12-08 13:27 | 150916 | 58.33 | scored / partial | 第三版 Harbor 提交；bundle SHA-256 `65f0076c8efdfdffd5081867548112868051ffd2e84296f2958ae1dee5f3758e`；配额 3/5；Skill commit `c38914d`；tag `faithful-rewrite-v1.2.0` |
 | 2026-12-08 14:51 | 151064 | — | verifier infrastructure failure | 第四版提交已创建但未评分；2026-12-09 平台错误详情显示 verifier return code 125、sandbox `ConnectRefused`，无 Harbor 分项或作品反馈；平台页面未分配 ARMI 编号；额度页面仍显示已用 4/5；bundle SHA-256 `fb802956d02b9949e388184fd0612fecd1b2de888c926d7ece1ef625c664e132`；Skill commit `8c60103` |
+| 2026-12-09 07:14 | 151822 | — | submitted / queued | 第五次提交；复用原始 v1.3.0 bundle 与真实轨迹，只检验评测链；job `122073`；bundle SHA-256 `fb802956d02b9949e388184fd0612fecd1b2de888c926d7ece1ef625c664e132`；API `countsTowardQuota=false`，按页面口径保守停止后续提交 |
 
 ## 第四版改动
 
@@ -48,6 +49,8 @@
 - 2026-12-09 在 Playground 提交详情和历史列表检查 attempt `151064`。详情显示“未出分”，无 ARMI 编号；展开错误详情后，Harbor 日志显示 verifier return code 125、`lbg exec poll failed permanently` 与 sandbox `ConnectRefused`。平台对未出分的解释为没有可读结构化原因，建议查看执行日志或询问赛事组。
 - 归因：当前证据指向评测沙箱启动/轮询故障；没有运行输出、R/V/S 分项或可定位的 Skill 行为问题。不得把该轮当作 1.3.0 的评分反馈，也不得据此叠加内容启发式。
 - 下一轮验证目标：在同一个不可变 Skill commit `8c60103` 和同一提交包上，仅验证平台评测链是否恢复。保持作品变量不变，避免把基础设施重试和作品优化混为一项。
-- 执行条件：若主办方确认基础设施失败不计入有效次数，或平台明确恢复且允许重试，再复用原 bundle/commit 进行一次正式评分；保留原 attempt `151064` 的故障记录，不覆盖。
-- 若平台确认 151064 已占用一次且无法豁免：第五次是剩余唯一额度。应先询问赛事组是否能为该 sandbox failure 停表/恢复额度，再决定提交。拿到有效评分前不另改写作 Skill。
-- 本轮本地检查：原 1.3.0 已有的合成、C01-like/C02-like/C03-like 与 AI-pattern 回归记录仍有效；本次未获得任何新平台运行结果。
+- 用户明确要求继续提交后，已用同一不可变 commit 与 bundle 建立 attempt `151822`，不改动 Skill 内容，避免把平台恢复验证和写作逻辑变化混淆。
+- attempt `151822` 初始为 `queued / awaiting_receipt`，job `122073`，尚无 Harbor 分数或运行反馈。
+- API 响应的 quota 字段为 `used=4/5`、`countsTowardQuota=false`，并返回 `admitted=true`。遵循页面规则保守处理，不再创建新 attempt。
+- 本地 trace validate 通过，原 bundle SHA-256 与原始记录一致；正式重提复用了原 package，不使用重新打包的 dry-run 文件。
+- 评分结果到达前不改内容逻辑；若成功评分，从 v1.3.0 作为基线按具体反馈优化。若再次发生 verifier 故障，保留已有三次有效评分中的最佳基线，不追加启发式。

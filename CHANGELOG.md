@@ -1,5 +1,14 @@
 # 版本与比赛记录
 
+## faithful-rewrite v1.3.0 重提 — 2026-12-09
+
+- 第四次 attempt `151064` 未获评分；Harbor verifier 返回码 125，日志显示 sandbox `ConnectRefused`。该失败没有提供内容层反馈。
+- 本轮固定 Skill commit `8c60103`、原输出包与真实轨迹，只重建 attempt，以单独验证评测链是否恢复。
+- 第五次 attempt：`151822`，worker job `122073`；提交时间 `2026-12-09T07:14:43Z`，初始状态 `queued / awaiting_receipt`，分数待定。
+- Bundle SHA-256 仍为 `fb802956d02b9949e388184fd0612fecd1b2de888c926d7ece1f625c664e132`；native trace SHA-256 `b225768326bf6231d9d4a83b140f7c741f28e912bc7e585cd94b86a50b1c923c`。
+- API 配额快照为 `used=4/5`、`countsTowardQuota=false`、`admitted=true`。按赛事页面规则保守处理，不再安排新 attempt。
+- 本轮未修改 Skill，不能据此主张内容分数提升；收到有效评分后再依据结果决定内容优化方向。
+
 本仓库记录 Bohrium Playground 挑战 `challenge-98e5a474`（Creating and Editing Scientific Diagrams）的五轮提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
 ## v5 — 2026-12-08

@@ -11,11 +11,12 @@
 - Second attempt: `150662`, score 58.33/100, partial
 - Third attempt: `150916`, score 58.33/100, partial
 - Fourth attempt: `151064`, Harbor verifier infrastructure failure on 2026-12-09; no score or ARMI identifier
-- Quota: 4 of 5 used
+- Fifth attempt: `151822`, job `122073`, queued / awaiting worker receipt; score pending
+- Quota snapshot: API reports `used=4/5` and `countsTowardQuota=false`; conservatively treat the page limit as exhausted
 - Fourth bundle SHA-256: `fb802956d02b9949e388184fd0612fecd1b2de888c926d7ece1ef625c664e132`
 - Fourth-version focus: fine-grained AI-pattern taxonomy, pattern codes, second-pass sweep and pattern regression case
 - Public material issue: official P01 Word is absent from the public download; recorded in `skills/faithful-rewrite/P01_RUN_RECORD.md`
 
 ## Fourth-attempt review
 
-The Playground detail page showed no score and no ARMI identifier. Its expanded error details report verifier return code 125 and a sandbox `ConnectRefused` failure. This attempt provides no content-level score feedback. The remaining quota shown in the platform is 1 of 5, so the next action is to seek organizer handling of this infrastructure failure and rerun the unchanged immutable v1.3.0 package only after the platform confirms the evaluation path is available. The package and reproducible local validation remain at `skills/faithful-rewrite/` and `skills/faithful-rewrite/P01_RUN_RECORD.md`.
+The Playground detail page showed no score and no ARMI identifier. Its expanded error details report verifier return code 125 and a sandbox `ConnectRefused` failure. This attempt provides no content-level score feedback. On 2026-12-09, the unchanged immutable v1.3.0 bundle and its original real trace were submitted as attempt `151822` to isolate the evaluation path. The CLI response reported job `122073` in `queued / awaiting_receipt`, with no score yet. The bundle digest remained `fb802956d02b9949e388184fd0612fecd1b2de888c926d7ece1f625c664e132`. No Skill change or content-score claim is attached to this retry. The API quota snapshot says `used=4/5` and `countsTowardQuota=false`; follow the contest page conservatively and create no further attempts.
