@@ -519,27 +519,95 @@ def command_register(args: argparse.Namespace) -> int:
         return 2
 
 
-def defensive_scan(paragraphs: List[Dict[str, Any]], patterns: List[Dict[str, str]]) -> List[Dict[str, str]]:
+EVIDENCE_ANCHOR_PATTERNS = [
+    r"\bn\s*=\s*\d+",
+    r"\b(?:p|P)\s*[=<>≤≥]\s*0?\.\d+",
+    r"\d+(?:\.\d+)?\s*%",
+    r"\b(?:95\s*%\s*)?CI\b|\bconfidence\s+interval\b",
+    r"\d+(?:\.\d+)?\s*(?:mg|g|kg|µg|μg|ng|mL|ml|L|mol|mmol|µmol|μmol|mM|µM|μM|nM|kPa|MPa|Pa|°C|K|h|min|s|mm|cm|µm|μm|nm|kDa|Da|fold)\b",
+    r"\b(?:in\s+vitro|in\s+vivo|ex\s+vivo|in\s+situ)\b",
+    r"\b(?:mice|mouse|rats?|patients?|participants?|volunteers?|cell\s+lines?|cohorts?|samples?|specimens?)\b",
+    r"\b(?:randomi[sz]ed|blinded|placebo|single[- ]cent(?:re|er)|multi[- ]cent(?:re|er)|retrospective|prospective|cross[- ]sectional|longitudinal|case[- ]control)\b",
+    r"\b(?:did\s+not\s+differ|no\s+significant|not\s+significantly?\s+different|no\s+difference)\b",
+    r"\d+\s*(?:例|名|只|人|个样本|份)",
+    r"(?:体外|体内|小鼠|大鼠|患者|受试者|细胞系|队列|样本|标本)",
+    r"(?:随机|盲法|安慰剂|单中心|多中心|回顾性|前瞻性|横断面|纵向|病例对照)",
+    r"(?:无显著差异|未见显著差异|差异无统计学意义|无统计学差异)",
+]
+
+SPECIFIC_NEXT_STEP_PATTERN = (
+    r"\b(?:should|would|will|need\s+to)\b[^.!?\n]{0,40}\b(?:test|measure|compare|validate|replicate|assess|quantify)\b"
+    r"|(?:应当|需要|应|必须|须)[^。！？\n]{0,30}(?:检测|测量|比较|验证|重复|评估|量化|复测|重测|随访|追踪|测定|检验)"
+)
+
+REDUNDANT_CODES = ("STACKED_HEDGE", "STOCK_SIGNPOST")
+CONDITIONAL_CODES = ("NEGATIVE_DISCLAIMER", "GENERIC_LIMITATION")
+
+
+def evidence_anchors(sentence: str) -> List[str]:
+    """Return short sourced-evidence markers that make a qualifier legitimate."""
+    anchors = []
+    for pattern in EVIDENCE_ANCHOR_PATTERNS:
+        match = re.search(pattern, sentence, re.I)
+        if match:
+            anchors.append(match.group(0).strip())
+    return anchors[:3]
+
+
+def classify_finding(code: str, sentence: str, anchors: List[str]) -> Tuple[str, str]:
+    """Decide whether a flagged sentence should be revised or protected.
+
+    ``revise`` marks a wording problem the drafter should fix; ``keep`` marks a
+    qualifier carrying sourced scope that must not be deleted to sound
+    confident. The helper only advises: the model still makes the call.
+    """
+    if code in REDUNDANT_CODES:
+        return "revise", "Redundant modality or signpost carries no additional scientific information."
+    if code in CONDITIONAL_CODES:
+        if anchors:
+            return "keep", "Qualifier is anchored to sourced design or measurement detail (%s)." % ", ".join(anchors)
+        return "revise", "Self-protective wording without a sourced constraint; state positive scope instead."
+    if code == "GENERIC_FUTURE":
+        if re.search(SPECIFIC_NEXT_STEP_PATTERN, sentence, re.I):
+            return "keep", "Authorized next step is stated specifically."
+        return "revise", "Generic future work without an authorized, specific next step."
+    return "review", "Unclassified pattern; judge by its function."
+
+
+def defensive_scan(paragraphs: List[Dict[str, Any]], patterns: List[Dict[str, str]]) -> List[Dict[str, Any]]:
     findings = []
     for paragraph in paragraphs:
         text = paragraph["text"]
-        for item in patterns:
-            match = re.search(item["pattern"], text, re.I)
-            if match:
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?。！？])\s+", text) if norm(s)]
+        for sentence in sentences:
+            anchors = evidence_anchors(sentence)
+            for item in patterns:
+                match = re.search(item["pattern"], sentence, re.I)
+                if not match:
+                    continue
+                decision, reason = classify_finding(item["code"], sentence, anchors)
                 findings.append({
                     "paragraph_id": paragraph["id"],
                     "code": item["code"],
                     "match": match.group(0),
                     "message": item["message"],
+                    "sentence": sentence,
+                    "decision": decision,
+                    "reason": reason,
+                    "evidence_anchors": anchors,
                 })
-        sentences = [norm(s).lower() for s in re.split(r"(?<=[.!?。！？])\s+", text) if norm(s)]
-        duplicates = sorted({sentence for sentence in sentences if sentences.count(sentence) > 1})
+        normalized = [norm(s).lower() for s in re.split(r"(?<=[.!?。！？])\s+", text) if norm(s)]
+        duplicates = sorted({sentence for sentence in normalized if normalized.count(sentence) > 1})
         for sentence in duplicates:
             findings.append({
                 "paragraph_id": paragraph["id"],
                 "code": "REPEATED_SENTENCE",
                 "match": sentence,
                 "message": "Repeated sentence found; check for repeated disclaimer or duplicated finding.",
+                "sentence": sentence,
+                "decision": "review",
+                "reason": "Repeated sentence; keep once where the claim depends on it.",
+                "evidence_anchors": evidence_anchors(sentence),
             })
     return findings
 
@@ -565,21 +633,6 @@ def required_artifacts(contract: Any) -> List[str]:
                     if name not in {".", ".."}:
                         artifacts.add(name)
     return sorted(artifacts)
-
-
-def required_result_fields(contract: Any) -> List[str]:
-    """Return explicitly declared result-field names without inferring prose requirements."""
-    fields = set()
-    for _, node in walk_items(contract):
-        if not isinstance(node, dict):
-            continue
-        values = node.get("required_result_fields")
-        if not isinstance(values, list):
-            continue
-        for value in values:
-            if isinstance(value, str) and value.strip():
-                fields.add(value.strip())
-    return sorted(fields)
 
 
 def load_patterns(config_path: Optional[str]) -> List[Dict[str, str]]:
@@ -648,12 +701,6 @@ def command_check(args: argparse.Namespace) -> int:
             "output_contract": context.get("output_contract", {}),
             "output_contract_documentation": context.get("output_contract_documentation", []),
         })
-        missing_result_fields = [
-            field for field in required_result_fields(context.get("output_contract", {}))
-            if field not in result_body
-        ]
-        if missing_result_fields:
-            errors.append("Required result fields are missing: %s." % ", ".join(missing_result_fields))
         evidence = [
             {"paragraph_id": p["id"], "claim_id": claim["id"], **binding}
             for p in clean.get("paragraphs", []) for claim in p["claims"]
@@ -680,7 +727,7 @@ def command_check(args: argparse.Namespace) -> int:
             "status": status,
             "uncertainties": uncertainties + errors,
             "run_record": {
-                "skill_version": "4.0.0",
+                "skill_version": "3.0.0",
                 "stage": "check",
                 "case_path": context.get("case_path", ""),
                 "case_sha256": context.get("case_sha256", ""),

@@ -1,26 +1,25 @@
 # Changelog
 
-## 4.0.0 — 2026-12-10
+## 5.0.0 — 2026-12-10
 
-Fourth directed-optimization candidate; prepared and tested locally, not submitted to the platform.
+Fifth submission candidate, branched from the v3 champion (74.0/100); v4 (71.0) is archived and not extended.
 
-- Scoped variable: presence of fields explicitly declared in `output_contract.required_result_fields` after standard fields and `registry.result_extra` are assembled.
-- Reproduced the v3 gap with a synthetic `delivery_summary`: v3 returned `success` with zero QA errors even though the declared field was absent. v4 reports the missing field, exits 2 and sets `status=failed`.
-- The positive A/B supplies `delivery_summary` through `result_extra`; v3 and v4 both succeed with byte-identical `discussion.md`, the same complete result body and evidence, a 71-word count and the same two-file artifact manifest.
-- Preserved v2's common-output-contract status behavior and v3's complete, truthful `result.artifacts` behavior. Scientific drafting, evidence validation, word counting, defensive-expression scanning and artifact discovery/checking are unchanged.
-- Validation: the unchanged v1 representative suite passed against v1, v2, v3 and v4 (52 commands, 24 assertion groups). The common-contract suite passed against v2, v3 and v4 (45 commands, 9 assertion groups). The inherited artifact-manifest A/B passed against v3 and v4 (24 commands, 8 assertion groups). The new required-result-field A/B passed 12 commands and 4 assertion groups: 133 functional helper commands and 45 assertion groups in total, excluding separate syntax and package audits.
-- v3 attempt `153155` scored **74.0/100**, +1.3333 over v2, and is the current champion. Its generic Harbor summary has no rubric-level details. No official fixed-case local run, platform submission or v4 score is claimed.
+- Single variable: the defensive-expression pass now works at sentence level with a decision per finding. `defensive_scan` reports every match instead of the first match per paragraph, attaches the flagged sentence, and classifies it as `revise` (redundant or unsupported), `keep` (carries sourced scope, a design detail or an authorized specific next step) or `review` (function-dependent).
+- `keep` protects a qualifier from deletion: negative disclaimers and generic limitations become `keep` when the same sentence carries numeric, design, population or comparator evidence. Stacked hedges and stock signposts stay `revise` regardless.
+- `config.json` adds `defensive_decision_policy`; `references/defensive-review.md` adds a decision table with English and Chinese contrasts; `SKILL.md` step 4 tells the drafter how to act on each decision.
+- No new blocking gate: findings remain QA warnings, exit codes and status semantics are unchanged from v3, and no text is deleted by the helper.
+- Reported honestly: this changes drafting guidance and review precision, not the scientific content. The local corpus measures whether protected qualifiers survive and redundant hedges are caught; it cannot show the official fixed cases or a Harbor score.
 
 ## 3.0.0 — 2026-12-10
 
-Third platform submission, attempt `153155`; scored **74.0/100** (+1.3333 over v2), current champion.
+Third submission candidate; prepared and tested locally, not submitted to the platform.
 
 - Scoped variable: completeness and truthfulness of `result.artifacts` when the contract names additional required artifacts.
 - Reproduced the v2 gap with a synthetic `delivery_note.txt`: the file existed and the run was `success`, but v2 still hard-coded the manifest to only `discussion.md` and `result.json`.
 - v3 now lists every contract-required artifact actually present at the final check. A missing additional artifact still causes exit 2 and `status=failed`, and is not listed as delivered.
 - Preserved v2's common-output-contract fix, source triage, scientific drafting, evidence validation, word counting, defensive-expression scanning and required-artifact checks.
 - Validation: the unchanged v1 representative suite passed against v1, v2 and v3 (13 commands and 6 assertion groups each). The common-contract suite passed against v2 and v3 (15 commands and 3 assertion groups each). The new artifact-manifest A/B passed 12 commands and 4 assertion groups: 81 functional helper commands and 28 assertion groups in total, excluding separate syntax and package audits.
-- v3 attempt `153155` scored 74.0/100, +1.3333 over v2; its generic Harbor summary has no rubric-level details. No official fixed-case local run is claimed; the platform score is not a locally reproduced benchmark.
+- v2 attempt `152662` scored 72.6667/100, +5.6667 over v1; its generic Harbor summary has no rubric-level details. No official fixed-case run, platform submission or v3 score is claimed.
 
 ## 2.0.0 — 2026-12-09
 

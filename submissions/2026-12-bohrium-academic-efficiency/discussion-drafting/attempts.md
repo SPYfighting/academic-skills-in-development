@@ -52,3 +52,12 @@
 - dry-run：通过；bundle SHA-256 `5eba45469627b8972443d39609029912cd1d6871706cfa1f8aa33f18a92bb73f`，226,343 bytes。
 - 正式提交：attempt `153813`，job `124053`；bundle `work/playground-arm-v4-formal.zip`，226,343 bytes，47 entries；SHA-256 `dd13a0af78265f3363e45259966148122aaafc3b137afbd4a75139024c835731`。
 - 状态：submitted / evaluating，配额 **4/5**，仅剩最后 1 次；出分前不提交第五版。若回退，最终版回到 v3。
+- 出分复盘（2026-12-10 刷新）：attempt `153813` = **71.0/100**（`displayScore=71`，`scoreIsFinal=true`，`trace_factor=1`），较 v3 **回退 −3.0**。唯一新增变量为硬门控，记为假设不成立；v4 归档，最终版回到 v3。
+
+## v5 / attempt（第 5 次，最后一轮）
+
+- 日期：2026-12-10；目录 `outputs/v5/submission/`，tag `discussion-drafting-v5.0.0`，从 v3（74.0 冠军）复制，不继承 v4。
+- 唯一变量：防御性表达检查改为句子级、报告全部命中，并逐条给出 `revise`/`keep`/`review` 与证据锚点。对应 R1（40 分），并以 `keep` 保护 R2 的必要限定。不新增任何阻断门控。
+- 本地验证：判定语料 6/6 必要限定保留、8/8 冗余设防命中、0 误报，并证实 v3 同段两处同类冗余只报 1 条；原代表性套件 13 命令/6 组断言、公共契约套件 15 命令/3 组断言通过；包审计 17 文件、96,567 bytes、0 error。
+- 详见 `PLAN_V5.md`、`VALIDATION_V5.md` 与题目目录 `work/v5-优化方案与假设卡.md`、`work/v5-验证记录.md`。
+- 配额：本次为第 5 次，提交后该题无剩余次数。

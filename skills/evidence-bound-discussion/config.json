@@ -1,5 +1,5 @@
 {
-  "skill_version": "4.0.0",
+  "skill_version": "5.0.0",
   "default_paths": {
     "case": "/input/case.json",
     "task": "/input/task.md",
@@ -26,7 +26,7 @@
     },
     {
       "code": "NEGATIVE_DISCLAIMER",
-      "pattern": "\\b(?:we|this\\s+(?:study|paper|analysis))\\s+(?:do|does)\\s+not\\s+claim\\b|\\bthis\\s+does\\s+not\\s+mean\\b|本文并不声称|本研究无意|这并不是说",
+      "pattern": "\\b(?:we|this\\s+(?:study|paper|analysis))\\s+(?:do|does)\\s+not\\s+claim\\b|\\bthis\\s+does\\s+not\\s+mean\\b|(?:本文|本研究)?(?:并)?不声称|本研究无意|这并不是说",
       "message": "Negative disclaimer found; use positive scope unless the negation itself is necessary."
     },
     {
@@ -45,5 +45,15 @@
       "message": "Generic future-work wording found; include only an outline-authorized, specific recommendation."
     }
   ],
-  "qa_semantics": "Lexical matches are review warnings, not proof of scientific error. The model must inspect them and preserve sourced limits, negative results, faithful translations and authorized future work."
+  "qa_semantics": "Lexical matches are review warnings, not proof of scientific error. The model must inspect them and preserve sourced limits, negative results, faithful translations and authorized future work.",
+  "defensive_decision_policy": {
+    "scope": "sentence",
+    "all_matches": true,
+    "decisions": {
+      "revise": "Edit this sentence: the qualifier is redundant or unsupported. Keep every sourced fact it surrounds.",
+      "keep": "Do not delete this qualifier: it carries sourced scope, design detail or an authorized specific next step.",
+      "review": "Judge by function; do not delete without a stated source-status reason."
+    },
+    "anchor_rule": "A negative disclaimer or generic limitation becomes keep when the same sentence carries numeric, design or population evidence."
+  }
 }

@@ -130,7 +130,13 @@ Fix all registration errors. Do not weaken a claim merely to make a quote match,
 
 **Evidence pass:** Read each source quote, then the registered statement. Check evidence ownership, research state, comparator, direction, numbers and units, negation, exception, population/setting, causality and modality. Check that every necessary outline point is represented and every omitted item has a valid reason. Confirm that unresolved questions have not silently become defects.
 
-**Defensive-expression pass:** For every hedge, concession, limitation and future sentence, ask what supplied fact makes it necessary. Remove unsupported self-protection and duplicates. Retain and state precisely any sourced scope, design limit or negative result. Do not mechanically remove “may”, “however”, “not”, “only” or their Chinese equivalents; their function matters.
+**Defensive-expression pass:** Every flagged item now carries a sentence, a `decision` and the `evidence_anchors` found in that sentence. Work item by item:
+
+- `revise` — the qualifier is redundant or unsupported. Rewrite that sentence to state the supported finding and its positive scope; keep every sourced fact it surrounds.
+- `keep` — the qualifier carries sourced scope, a design detail or an authorized specific next step. Leave it in place and make sure the same claim still depends on it.
+- `review` — judge by function: what scientific information does the phrase carry, which supplied source supports it, and would deletion change correctness, scope or reader use?
+
+A `keep` finding is protected: never delete or weaken it to reduce warning count, and never answer it by moving the same caveat elsewhere. If a `revise` sentence also contains a necessary number, unit, comparator, direction or population, keep those tokens verbatim while removing only the redundant modality. Do not mechanically remove “may”, “however”, “not”, “only” or their Chinese equivalents; their function matters.
 
 After any edit, update `registry.json` and rerun `register`. The helper cannot perform these semantic judgements.
 
@@ -140,7 +146,7 @@ After any edit, update `registry.json` and rerun `register`. The helper cannot p
 python3 /skills/weekly-skill/scripts/discussion_tool.py check --work /app/work --out /app/output
 ```
 
-Inspect every warning as well as every error. Warnings are lexical review aids and do not invalidate necessary scientific language; unresolved factual uncertainty belongs in `uncertainties`, not in a defensive sentence. If the real contract requires an additional result field, preserve the unified outer fields and supply the additional field through `result_extra`. Every name explicitly listed in `output_contract.required_result_fields` must be present in the assembled `result`; a missing declared field is an error, produces exit 2/`status=failed`, and is reported by name. If it requires an additional artifact, create that artifact honestly before running `check`; never claim an artifact that does not exist. `result.artifacts` lists every contract-required artifact actually present at the final check, including additional files; a missing required file remains an error and is not listed as delivered.
+Inspect every warning as well as every error. Warnings are lexical review aids and do not invalidate necessary scientific language; unresolved factual uncertainty belongs in `uncertainties`, not in a defensive sentence. If the real contract requires an additional result field, preserve the unified outer fields and supply the additional field through `result_extra`. If it requires an additional artifact, create that artifact honestly before running `check`; never claim an artifact that does not exist. `result.artifacts` lists every contract-required artifact actually present at the final check, including additional files; a missing required file remains an error and is not listed as delivered.
 
 The command writes:
 
