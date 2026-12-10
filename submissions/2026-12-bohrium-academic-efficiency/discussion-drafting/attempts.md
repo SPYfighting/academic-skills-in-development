@@ -5,7 +5,7 @@
 | 2026-12-09T13:23:47Z | 152495 | **67.0** | scored / partial；job 122745；配额 1/5 | v1 / `discussion-drafting-v1.0.0` |
 | 2026-12-09T15:11:02Z | 152662 | **72.6667** | scored；job 122904；配额 2/5 | v2 / `discussion-drafting-v2.0.0` |
 | 2026-12-10T02:45:24Z | 153155 | **74.0** | scored / partial；job 123398；配额 3/5 | v3 / `discussion-drafting-v3.0.0` |
-| 2026-12-10T09:13:06Z | 153813 | 待评分 | submitted / queued；job 124053；配额 4/5 | v4 / `discussion-drafting-v4.0.0` |
+| 2026-12-10T09:13:06Z | 153813 | 待评分 | submitted / evaluating；job 124053；配额 4/5 | v4 / `discussion-drafting-v4.0.0` |
 
 ## attempt 152495
 
@@ -51,4 +51,4 @@
 - 发布提交：`c4690278d6e82119b21ceabf984d1c76a5296542`；固定 tag 的目录、SKILL 和示例 SVG 匿名 HTTP 200；本轮轨迹 18/18 可用。
 - dry-run：通过；bundle SHA-256 `5eba45469627b8972443d39609029912cd1d6871706cfa1f8aa33f18a92bb73f`，226,343 bytes。
 - 正式提交：attempt `153813`，job `124053`；bundle `work/playground-arm-v4-formal.zip`，226,343 bytes，47 entries；SHA-256 `dd13a0af78265f3363e45259966148122aaafc3b137afbd4a75139024c835731`。
-- 状态：submitted / queued，配额 **4/5**，仅剩最后 1 次；出分前不提交第五版。若回退，最终版回到 v3。
+- 状态：submitted / evaluating，配额 **4/5**，仅剩最后 1 次；出分前不提交第五版。若回退，最终版回到 v3。

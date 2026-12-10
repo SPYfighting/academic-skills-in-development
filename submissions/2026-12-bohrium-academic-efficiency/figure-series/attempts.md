@@ -4,7 +4,7 @@
 |-|-|-|-|-|
 | 2026-12-09T13:26:01Z | 152500 | 64.75/100 | scored / partial；`trace_factor=1`；job 122750；配额 1/5，剩 4 次 | v1 / `figure-series-v1.0.0` |
 | 2026-12-10T02:46:03Z | 153161 | 64.0/100 | scored；job 123404；配额 2/5；相对 v1 −0.75，已归档 | v2 / `figure-series-v2.0.0` |
-| 2026-12-10T09:13:37Z | 153816 | 待评分 | submitted / queued；job 124056；配额 3/5，剩 2 次 | v3 / `figure-series-v3.0.0`（回到 v1 基线） |
+| 2026-12-10T09:13:37Z | 153816 | 待评分 | submitted / evaluating；job 124056；配额 3/5，剩 2 次 | v3 / `figure-series-v3.0.0`（回到 v1 基线） |
 
 ## attempt 152500
 
@@ -35,4 +35,4 @@
 - 发布提交：`c4690278d6e82119b21ceabf984d1c76a5296542`；固定 tag 匿名链接验证通过；本轮轨迹 18/18 可用。
 - dry-run：通过；bundle SHA-256 `0c257bbb191d19b48c15ad95ec2094ff5c161d6b846dd53ef849c5b6477ed92a`，333,241 bytes。
 - 正式提交：attempt `153816`，job `124056`；bundle `work/playground-arm-v3-formal.zip`，333,241 bytes，87 entries；SHA-256 `aa2f87ae7617efe276459401a292d26c35763190d5ed3c3251f147057660e2eb`。
-- 状态：submitted / queued，配额 **3/5**，剩 2 次；出分前不提交第四版。本地 `model_calls=0`，真实图像模型/Harness 路径与真图质量未验证。若回退，下一版回到 v1。
+- 状态：submitted / evaluating，配额 **3/5**，剩 2 次；出分前不提交第四版。本地 `model_calls=0`，真实图像模型/Harness 路径与真图质量未验证。若回退，下一版回到 v1。

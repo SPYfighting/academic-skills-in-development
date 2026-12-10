@@ -5,7 +5,7 @@
 | 2026-12-09T13:24:52Z | 152497 | **71.0** | scored / partial；job 122747；配额 1/5 | v1 / `research-cleaning-v1.0.0` |
 | 2026-12-09T15:11:12Z | 152664 | 69.6667 | scored；相对 v1 回退 −1.3333；job 122906；配额 2/5 | v2 / `research-cleaning-v2.0.0` |
 | 2026-12-10T02:45:36Z | 153158 | **71.3333** | scored / 当前冠军；较 v1 +0.3333（幅度很小）；job 123401；配额 3/5 | v3 / `research-cleaning-v3.0.0`（回到 v1 基线） |
-| 2026-12-10T09:13:15Z | 153814 | 待评分 | submitted / queued；job 124054；配额 4/5 | v4 / `research-cleaning-v4.0.0` |
+| 2026-12-10T09:13:15Z | 153814 | 待评分 | submitted / evaluating；job 124054；配额 4/5 | v4 / `research-cleaning-v4.0.0` |
 
 ## attempt 152497
 
@@ -51,4 +51,4 @@
 - 发布提交：`c4690278d6e82119b21ceabf984d1c76a5296542`；固定 tag 匿名链接验证通过；本轮轨迹 18/18 可用。
 - dry-run：通过；bundle SHA-256 `0d1c2c396d9806e49957d600d112b73a4859bfa1c4db7863c0f6f3dfc85b34d1`，308,149 bytes。
 - 正式提交：attempt `153814`，job `124054`；bundle `work/playground-arm-v4-formal.zip`，308,149 bytes，65 entries；SHA-256 `d9f41ed7058df6ca59803eb04ceb0789d77fe848cb9de160bd6aa1965272ba46`。
-- 状态：submitted / queued，配额 **4/5**，仅剩最后 1 次；出分前不提交第五版。若回退，最终版回到 v3。
+- 状态：submitted / evaluating，配额 **4/5**，仅剩最后 1 次；出分前不提交第五版。若回退，最终版回到 v3。
