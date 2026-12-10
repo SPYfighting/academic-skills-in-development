@@ -3,7 +3,7 @@
 | 时间（UTC） | attempt id | 分数 | 状态 | 版本 |
 |-|-|-|-|-|
 | 2026-12-09T13:26:01Z | 152500 | 64.75/100 | scored / partial；`trace_factor=1`；job 122750；配额 1/5，剩 4 次 | v1 / `figure-series-v1.0.0` |
-| 2026-12-10T02:46:03Z | 153161 | 待评分 | submitted / queued；job 123404；配额 2/5，剩 3 次 | v2 / `figure-series-v2.0.0` |
+| 2026-12-10T02:46:03Z | 153161 | 待评分 | submitted / evaluating；job 123404；配额 2/5，剩 3 次 | v2 / `figure-series-v2.0.0` |
 
 ## attempt 152500
 
@@ -24,4 +24,4 @@
 - 发布提交：`b7719dffd52a547c599db043f69abea86207659f`；固定 tag 的作品目录、SKILL 和示例 SVG 匿名 HTTP 200；本轮轨迹 18/18 可用。
 - dry-run：通过；bundle SHA-256 `28e67d6a0cf777856f3fa8d078cba6fbed92bf74e2d9c525c3c38dc2e37c6b86`，322,105 bytes。
 - 正式提交：attempt `153161`，job `123404`；bundle `work/playground-arm-v2-formal.zip`，322,105 bytes，87 entries；SHA-256 `04d0a8cf068ec4165109ff8d1389f617ce719c964a873ea99b0ccd5d3206c612`。
-- 状态：submitted / queued，配额 2/5；出分前不提交第三版。本地 `model_calls=0`、真实生图质量未验证的限制不变；若回退则保留 v1。
+- 状态：submitted / evaluating，配额 2/5；出分前不提交第三版。本地 `model_calls=0`、真实生图质量未验证的限制不变；若回退则保留 v1。

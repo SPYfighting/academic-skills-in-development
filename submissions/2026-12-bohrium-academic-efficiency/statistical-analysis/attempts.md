@@ -4,7 +4,7 @@
 |-|-|-|-|-|
 | 2026-12-09T13:25:27Z | 152499 | **69.3333** | scored / partial；job 122749；配额 1/5 | v1 / `statistical-inference-v1.0.0` |
 | 2026-12-09T15:11:21Z | 152665 | **70.0** | scored；job 122907；配额 2/5 | v2 / `statistical-inference-v2.0.0` |
-| 2026-12-10T02:45:49Z | 153159 | 待评分 | submitted / queued；job 123402；配额 3/5 | v3 / `statistical-inference-v3.0.0` |
+| 2026-12-10T02:45:49Z | 153159 | 待评分 | submitted / evaluating；job 123402；配额 3/5 | v3 / `statistical-inference-v3.0.0` |
 
 ## attempt 152499
 
@@ -37,4 +37,4 @@
 - 发布提交：`b7719dffd52a547c599db043f69abea86207659f`；固定 tag 匿名链接验证通过；本轮轨迹 18/18 可用。
 - dry-run：通过；bundle SHA-256 `54cf7be79bc872830a7e2a12a7fb3023155e4767eb817cd3576a3cfa9b961346`，469,762 bytes。
 - 正式提交：attempt `153159`，job `123402`；bundle `work/playground-arm-v3-formal.zip`，469,762 bytes，69 entries；SHA-256 `cb52ec5c47e92492d8fc88a368c0db0d4a3482482d54e3443fe1e03c3572e1c0`。
-- 状态：submitted / queued，配额 3/5；出分前不提交第四版。若低于 v2 的 70.0，则回到 `statistical-inference-v2.0.0`。
+- 状态：submitted / evaluating，配额 3/5；出分前不提交第四版。若低于 v2 的 70.0，则回到 `statistical-inference-v2.0.0`。

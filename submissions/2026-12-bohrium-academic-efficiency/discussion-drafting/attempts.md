@@ -4,7 +4,7 @@
 |-|-|-|-|-|
 | 2026-12-09T13:23:47Z | 152495 | **67.0** | scored / partial；job 122745；配额 1/5 | v1 / `discussion-drafting-v1.0.0` |
 | 2026-12-09T15:11:02Z | 152662 | **72.6667** | scored；job 122904；配额 2/5 | v2 / `discussion-drafting-v2.0.0` |
-| 2026-12-10T02:45:24Z | 153155 | 待评分 | submitted / queued；job 123398；配额 3/5 | v3 / `discussion-drafting-v3.0.0` |
+| 2026-12-10T02:45:24Z | 153155 | **74.0** | scored / partial；job 123398；配额 3/5 | v3 / `discussion-drafting-v3.0.0` |
 
 ## attempt 152495
 
@@ -39,4 +39,5 @@
 - 发布提交：`b7719dffd52a547c599db043f69abea86207659f`；固定 tag 的作品目录、SKILL 和示例 SVG 匿名 HTTP 200；本轮轨迹 18/18 可用。
 - dry-run：通过；bundle SHA-256 `a9f6eaaba09f20e997c4eeeb691fb7baee5b7be2ebd19af4e64d31e5d884a9f0`，214,643 bytes。
 - 正式提交：attempt `153155`，job `123398`；bundle `work/playground-arm-v3-formal.zip`，214,643 bytes，47 entries；SHA-256 `c6f7e291e1e6aef1020cd814a2830fbd73d62f71c8f7e574ba805907cebf3fc9`。
-- 状态：submitted / queued，配额 3/5；出分前不提交第四版。若低于 v2，则回到 `discussion-drafting-v2.0.0`。
+- 结果：**74.0/100**，Harbor reward 0.74，`trace_factor=1`，`scoreIsFinal=true`；较 v2 的 72.6667 **+1.3333**，成为新冠军；配额 3/5，剩 2 次。
+- 评分摘要仍为 `Received and graded in full. Solid — refine for a more complete and rigorous solution.`，无分项；本轮不继续提交第四版。
