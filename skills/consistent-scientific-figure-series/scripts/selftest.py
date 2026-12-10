@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import binascii
+import hashlib
 import json
 import os
 import shutil
@@ -159,92 +160,175 @@ def main(argv=None):
         write_json(path, data)
     negative("result_contract_failure", missing_result_field, "contract_result_field:style_config")
 
+    # --- style token binding: one variable, check/apply/refuse paths ---
+    def qa_arguments(root):
+        return ["qa.py", "--case", str(root / "input/case.json"),
+                "--mapping", str(root / "output/asset_map.json"),
+                "--style", str(root / "output/style.json"),
+                "--runs", str(root / "output/generation_runs.json"),
+                "--result", str(root / "output/result.json"),
+                "--output", str(root / "output"), "--report", str(root / "output/qa.json"),
+                "--allow-synthetic"]
+
+    def bind_arguments(root, mode):
+        return ["style_bind.py", mode, "--style", str(root / "output/style.json"),
+                "--mapping", str(root / "output/asset_map.json"), "--output", str(root / "output")]
+
+    def sha(path):
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+    def replace_once(path, old, new):
+        path = Path(path)
+        data = path.read_bytes()
+        needle = old.encode("utf-8")
+        assert data.count(needle) == 1, (path.name, old, data.count(needle))
+        path.write_bytes(data.replace(needle, new.encode("utf-8")))
+
+    fixture_hashes = {path.name: sha(path) for path in sorted((example / "figures").glob("*.svg"))}
+    bind_checks = [check for check in report["checks"] if check["id"].startswith("style_bind:")]
+    clean = invoke("style_bind_clean_check", bind_arguments(positive, "--check"))
+    clean_report = json.loads(clean.stdout)
+    assert bind_checks and all(check["ok"] for check in bind_checks), bind_checks
+    assert clean_report["summary"]["blockers"] == 0
+    assert clean_report["summary"]["targets"] == len(bind_checks) == 18
+    assert clean_report["advisories"] == [] and clean_report["exemptions"] == []
+    assert report["style_bind"]["blockers"] == 0 and report["style_bind"]["advisories"] == []
+    tests.append({"name": "style_bind_zero_false_positive", "ok": True,
+                  "targets": len(bind_checks), "examples": 3})
+
+    deviation = work / "style_bind_deviation"
+    shutil.copytree(positive, deviation, dirs_exist_ok=True)
+    dev_out = deviation / "output"
+    dev_svg = dev_out / "figures/fig-a.svg"
+    dev_original = dev_svg.read_bytes()
+    for old, new in (
+            ('font-size="15" fill="#172B4D">Reactor</text>',
+             'font-size="13.5" fill="#172B4D">Reactor</text>'),
+            ('rx="16" fill="#DCEAF7" stroke="#172B4D" stroke-width="2"',
+             'rx="16" fill="#DCEAF7" stroke="#172B4D" stroke-width="1.6"'),
+            ('stroke="#2F6B9A" stroke-width="2.5"', 'stroke="#000000" stroke-width="2.5"'),
+            ('L9,3 z" fill="#2F6B9A"', 'L9,3 z" fill="#000000"')):
+        replace_once(dev_svg, old, new)
+    dev_check = invoke("style_bind_deviation_check", bind_arguments(deviation, "--check"), expected=1)
+    dev_report = json.loads(dev_check.stdout)
+    dev_blockers = sorted(blocker["id"] for blocker in dev_report["blockers"])
+    assert dev_report["summary"]["blockers"] == 3 == len(dev_blockers), dev_report["blockers"]
+    assert dev_blockers == ["style_bind:fig-a:E1:edge", "style_bind:fig-a:R1:label",
+                            "style_bind:fig-a:R1:shape"], dev_blockers
+    invoke("style_bind_deviation_qa", qa_arguments(deviation), expected=1)
+    dev_qa = load_json(dev_out / "qa.json")
+    dev_failed = sorted(check["id"] for check in dev_qa["checks"] if not check["ok"])
+    assert dev_failed == dev_blockers, dev_failed
+    dev_apply = invoke("style_bind_deviation_apply", bind_arguments(deviation, "--apply"))
+    dev_apply_report = json.loads(dev_apply.stdout)
+    assert len(dev_apply_report["changes"]) == 3, dev_apply_report["changes"]
+    applied = []
+    for change in dev_apply_report["changes"]:
+        assert change["target"].startswith("style_bind:fig-a:")
+        assert change["element"] and change["binding"] in ("label", "shape", "edge")
+        assert change["attributes"], change
+        for attribute in change["attributes"]:
+            assert attribute["name"] in ("fill", "stroke", "stroke-width", "font-size",
+                                         "font-family", "font-weight", "stroke-dasharray")
+            assert attribute["before"] != attribute["after"]
+            assert attribute["line"] >= 1 and attribute["location"] == "attribute"
+            applied.append((attribute["name"], attribute["before"], attribute["after"]))
+    assert sorted(applied) == [("fill", "#000000", "#2F6B9A"), ("font-size", "13.5", "15"),
+                               ("stroke", "#000000", "#2F6B9A"), ("stroke-width", "1.6", "2")], applied
+    assert dev_svg.read_bytes() == dev_original, "repair must restore the exact source bytes"
+    for name in ("fig-b.svg", "fig-c.svg"):
+        assert sha(dev_out / "figures" / name) == sha(output_dir / "figures" / name)
+    recheck = invoke("style_bind_deviation_recheck", bind_arguments(deviation, "--check"))
+    assert json.loads(recheck.stdout)["summary"]["blockers"] == 0
+    tests.append({"name": "style_bind_three_blockers_repaired", "ok": True, "blockers": 3,
+                  "changes": 3, "qa_failed_checks": 3})
+
+    dev_hashes = {path.name: sha(path) for path in sorted((dev_out / "figures").glob("*.svg"))}
+    second_apply = invoke("style_bind_idempotent_apply", bind_arguments(deviation, "--apply"))
+    second = json.loads(second_apply.stdout)
+    assert second["changes"] == [] and second["summary"]["changes"] == 0
+    assert {path.name: sha(path) for path in sorted((dev_out / "figures").glob("*.svg"))} == dev_hashes
+    tests.append({"name": "style_bind_idempotent_apply", "ok": True, "second_run_changes": 0,
+                  "sha256_stable": True})
+
+    advisory = work / "style_bind_advisory"
+    shutil.copytree(positive, advisory, dirs_exist_ok=True)
+    replace_once(advisory / "output/figures/fig-a.svg", 'font-size="20"', 'font-size="17"')
+    advisory_check = invoke("style_bind_advisory_check", bind_arguments(advisory, "--check"))
+    advisory_report = json.loads(advisory_check.stdout)
+    assert advisory_report["summary"]["blockers"] == 0
+    assert len(advisory_report["advisories"]) == 1, advisory_report["advisories"]
+    invoke("style_bind_advisory_qa", qa_arguments(advisory))
+    advisory_qa = load_json(advisory / "output/qa.json")
+    assert advisory_qa["ok"] is True and advisory_qa["style_bind"]["advisories"]
+    tests.append({"name": "style_bind_outside_text_advisory", "ok": True,
+                  "advisories": len(advisory_report["advisories"]), "qa_ok": True})
+
+    exemption = work / "style_bind_exemption"
+    shutil.copytree(positive, exemption, dirs_exist_ok=True)
+    replace_once(exemption / "output/figures/fig-a.svg", 'fill="#172B4D">Reactor', 'fill="url(#grad)">Reactor')
+    exemption_check = invoke("style_bind_exemption_check", bind_arguments(exemption, "--check"))
+    exemption_report = json.loads(exemption_check.stdout)
+    assert exemption_report["summary"]["blockers"] == 0
+    assert [item["attribute"] for item in exemption_report["exemptions"]] == ["fill"]
+    invoke("style_bind_exemption_qa", qa_arguments(exemption))
+    assert load_json(exemption / "output/qa.json")["ok"] is True
+    tests.append({"name": "style_bind_paint_exemption", "ok": True, "exemptions": 1})
+
+    refusal = work / "style_bind_refusal"
+    shutil.copytree(positive, refusal, dirs_exist_ok=True)
+    replace_once(refusal / "output/figures/fig-c.svg", '<text id="title"',
+                 '<text id="title" style="display:none"')
+    refused_hash = sha(refusal / "output/figures/fig-c.svg")
+    refused = invoke("style_bind_refuse_inline_display", bind_arguments(refusal, "--apply"), expected=2)
+    assert "display/visibility" in (json.loads(refused.stdout).get("error") or "")
+    assert sha(refusal / "output/figures/fig-c.svg") == refused_hash
+    tests.append({"name": "style_bind_refuse_unsafe_inline_style", "ok": True, "exit": 2,
+                  "bytes_unchanged": True})
+
+    bad_color = work / "style_bind_bad_color"
+    shutil.copytree(positive, bad_color, dirs_exist_ok=True)
+    bad_style = load_json(bad_color / "output/style.json")
+    bad_style["strokes"]["color"] = "missing_accent"
+    write_json(bad_color / "output/style.json", bad_style)
+    validated = invoke("style_bind_bad_color_validate", [
+        "validate_config.py", "--mapping", str(bad_color / "output/asset_map.json"),
+        "--style", str(bad_color / "output/style.json"), "--input", str(bad_color / "input")], expected=1)
+    assert any("strokes.color" in error for error in json.loads(validated.stdout)["errors"])
+    tests.append({"name": "style_bind_unknown_strokes_color", "ok": True, "validator": "strokes.color"})
+
+    optional = work / "style_bind_optional_color"
+    shutil.copytree(positive, optional, dirs_exist_ok=True)
+    optional_style = load_json(optional / "output/style.json")
+    optional_style["strokes"]["color"] = "accent"
+    write_json(optional / "output/style.json", optional_style)
+    invoke("style_bind_optional_color_validate", [
+        "validate_config.py", "--mapping", str(optional / "output/asset_map.json"),
+        "--style", str(optional / "output/style.json"), "--input", str(optional / "input")])
+    invoke("style_bind_optional_color_check", bind_arguments(optional, "--check"))
+    tests.append({"name": "style_bind_optional_color_compatible", "ok": True, "required_unchanged": True})
+
     invoke("synthetic_guard", ["qa.py"] + common, expected=1)
     guard_report = load_json(output_dir / "qa.json")
     guard_failed = [check["id"] for check in guard_report["checks"] if not check["ok"]]
     assert any("generation_not_synthetic" in check for check in guard_failed)
     tests.append({"name": "synthetic_guard", "ok": True, "expected_failure_detected": "generation_not_synthetic"})
 
-    # v3 single-variable tests: an already annotated editable SVG is the sole
-    # semantic/geometric authority. Only presentation attributes may change.
-    source_test = work / "source-preserving"
-    source_test.mkdir(parents=True, exist_ok=True)
-    source_svg = source_test / "source.svg"
-    edited_svg = source_test / "edited.svg"
-    source_text = (output_dir / "figures/fig-a.svg").read_text(encoding="utf-8")
-    source_text = source_text.replace("#DCEAF7", "#111111").replace("#FBE4D5", "#222222")
-    source_text = source_text.replace('font-family="Arial"', 'font-family="Liberation Sans"')
-    source_text = source_text.replace('font-size="15"', 'font-size="14"')
-    source_svg.write_text(source_text, encoding="utf-8")
-    source_before = source_svg.read_bytes()
-    source_arguments = ["--source", str(source_svg), "--mapping", str(output_dir / "asset_map.json"),
-                        "--style", str(output_dir / "style.json"), "--figure-id", "fig-a"]
-    invoke("source_style_positive", ["source_svg_style.py"] + source_arguments + [
-        "--output", str(edited_svg), "--report", str(source_test / "edit-report.json")])
-    edit_report = load_json(source_test / "edit-report.json")
-    assert source_svg.read_bytes() == source_before and source_before != edited_svg.read_bytes()
-    assert edit_report["ok"] and edit_report["protected"]["node_ids"] == ["R1", "C1"]
-    assert edit_report["protected"]["edge_ids"] == ["E1"]
-    assert edit_report["protected"]["xml_ids"] and edit_report["protected"]["text_count"] == 4
-    assert edit_report["protected"]["geometry_and_non_style_attributes_unchanged"]
-    assert {"fill", "font-family", "font-size", "stroke"}.issubset(
-        set(edit_report["changed_style_properties"]))
-    invoke("source_style_positive_check", ["source_svg_style.py"] + source_arguments + [
-        "--output", str(edited_svg), "--check", "--report", str(source_test / "check-report.json")])
-    assert load_json(source_test / "check-report.json")["ok"]
-    tests.append({"name": "source_preserving_style_positive", "ok": True,
-                  "protected": edit_report["protected"],
-                  "changed_style_properties": edit_report["changed_style_properties"]})
-
-    # The edited source must still satisfy the unchanged v1 100-check QA chain.
-    source_qa = work / "source-style-full-series"
-    shutil.copytree(positive, source_qa, dirs_exist_ok=True)
-    shutil.copyfile(edited_svg, source_qa / "output/figures/fig-a.svg")
-    source_common = ["--case", str(source_qa / "input/case.json"),
-                     "--mapping", str(source_qa / "output/asset_map.json"),
-                     "--style", str(source_qa / "output/style.json"),
-                     "--runs", str(source_qa / "output/generation_runs.json"),
-                     "--result", str(source_qa / "output/result.json"),
-                     "--output", str(source_qa / "output"),
-                     "--report", str(source_qa / "output/qa.json"), "--allow-synthetic"]
-    invoke("source_style_full_series_qa", ["qa.py"] + source_common)
-    source_qa_report = load_json(source_qa / "output/qa.json")
-    assert source_qa_report["ok"] and source_qa_report["summary"]["total"] == 100
-    tests.append({"name": "source_style_v1_qa_compatibility", "ok": True, "checks": 100})
-
-    def source_negative(name, old, new, expected_error):
-        bad_svg = source_test / (name + ".svg")
-        mutated = edited_svg.read_text(encoding="utf-8")
-        assert old in mutated
-        bad_svg.write_text(mutated.replace(old, new, 1), encoding="utf-8")
-        report_path = source_test / (name + ".json")
-        invoke(name, ["source_svg_style.py"] + source_arguments + [
-            "--output", str(bad_svg), "--check", "--report", str(report_path)], expected=1)
-        negative_report = load_json(report_path)
-        assert not negative_report["ok"]
-        assert any(expected_error in error for error in negative_report["errors"]), negative_report
-        tests.append({"name": name, "ok": True, "expected_failure_detected": expected_error})
-
-    source_negative("source_text_tamper", ">Reactor</text>", ">Changed</text>", "text changed")
-    source_negative("source_node_tamper", 'data-node-id="R1"', 'data-node-id="R1-changed"',
-                    "protected attribute changed: data-node-id")
-    source_negative("source_edge_tamper", 'data-source="R1" data-target="C1"',
-                    'data-source="C1" data-target="R1"', "protected attribute changed: data-source")
-    source_negative("source_xml_id_tamper", 'id="node-R1"', 'id="renamed-R1"',
-                    "protected attribute changed: id")
-    source_negative("source_geometry_tamper", '<rect x="60" y="90" width="140"',
-                    '<rect x="61" y="90" width="140"', "protected attribute changed: x")
-    source_negative("source_hidden_semantic_tamper", '<g id="node-R1"',
-                    '<g style="display: none" id="node-R1"', "forbidden inline style change: display")
-
     invoke("package_qa", ["package_qa.py", "--root", str(skill_root), "--report", str(work / "package-qa.json")])
     package_report = load_json(work / "package-qa.json")
     tests.append({"name": "text_package_contract", "ok": package_report["ok"],
                   "files": package_report["files"], "bytes": package_report["bytes"]})
+    assert {path.name: sha(path) for path in sorted((example / "figures").glob("*.svg"))} == fixture_hashes
 
     summary = {"ok": True, "model_calls": 0, "positive_figures": 3,
-               "positive_checks": report["summary"]["total"],
-               "source_preservation_positive": 1, "source_preservation_negative": 6, "tests": tests,
+               "positive_checks": report["summary"]["total"], "tests": tests,
+               "style_bind": {"targets": len(bind_checks),
+                              "blockers": len(dev_blockers),
+                              "repaired_changes": len(dev_apply_report["changes"]),
+                              "second_apply_changes": len(second["changes"]),
+                              "advisories": len(advisory_report["advisories"]),
+                              "exemptions": len(exemption_report["exemptions"]),
+                              "refused_exit": 2},
                "note": "All generated images are temporary structural PNG fixtures, not model-generated scientific answers."}
     write_json(work / "summary.json", summary)
     (work / "selftest.log").write_text("\n\n".join(logs), encoding="utf-8")

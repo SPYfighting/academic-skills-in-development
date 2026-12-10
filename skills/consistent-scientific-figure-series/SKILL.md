@@ -5,7 +5,7 @@ description: "Reuse supplied assets and explicit style tokens to restyle, replac
 
 # Consistent scientific figure series
 
-Produce actual files, not recommendations. The model call, content-protection map, editable SVG, exported PNG, reusable configurations, and `result.json` are separate deliverables; none substitutes for another. For an existing editable SVG, preserve that source's semantic structure and geometry and change only its presentation styles; an image-model draft is a visual reference, never a redraw authority.
+Produce actual files, not recommendations. The model call, content-protection map, editable SVG, exported PNG, reusable configurations, and `result.json` are separate deliverables; none substitutes for another.
 
 ## Runtime contract
 
@@ -18,10 +18,10 @@ Produce actual files, not recommendations. The model call, content-protection ma
 ## Non-negotiable gates
 
 1. **Actually invoke the image model.** Resolve the environment's image generation/edit tool and call it for every restyled, replaced, or added figure. A prompt, SVG alone, or deterministic script is not a model call. For an available `generate_image`-compatible tool, pass the concrete prompt, every required asset/reference in `reference_images`, and a real `/app/work/model/...png` destination. Otherwise call the equivalent tool named by the Harness. Record what was actually returned; never invent a model name, request id, or successful result.
-2. **Use the model result as visual reference.** Inspect every returned draft and use it when confirming visual tokens and comparing the final rendering. Keep drafts in `/app/work/model/`; do not leave an unused model call as decorative compliance. For an existing editable SVG, never import the draft's text, object identities, layout, node/edge geometry, or XML IDs into the final SVG.
-3. **Protect content before styling.** Freeze scientific statements, exact labels/numbers/units, layout orientation, node count/identity, edges and direction, and required asset/object counts in `asset_map.json`. Style may change; these facts may not unless the case explicitly replaces them. For restyle, the existing source SVG is authoritative; for replace, the replacement source is authoritative; for add, the case-supplied new content is authoritative.
+2. **Use the model result.** Inspect every returned draft and use it as the visual basis for that figure's editable SVG and final PNG. Keep drafts in `/app/work/model/`; do not leave an unused model call as decorative compliance.
+3. **Protect content before styling.** Freeze scientific statements, exact labels/numbers/units, layout orientation, node count/identity, edges and direction, and required asset/object counts in `asset_map.json`. Style may change; these facts may not unless the case explicitly replaces them.
 4. **Reuse identity.** An asset maps to a scientific object, and that object maps into every relevant figure. The same object keeps `asset_ids`, `style_token`, and `render_token` across the series. Do not substitute a visually similar but unapproved asset.
-5. **Editable, source-preserving delivery.** Final SVG has real vector shapes and live `<text>`/`<tspan>`, not a raster wrapper, outlined labels, scripts, or `foreignObject`. When the authoritative source is an annotated editable SVG, retain every element, text value, node/edge, XML ID, geometric attribute, and non-style attribute byte-for-byte at the XML-value level; change only allowlisted presentation style properties. Final PNG is rendered from that final SVG so the two representations agree.
+5. **Editable delivery.** Final SVG has real vector shapes and live `<text>`/`<tspan>`, not a raster wrapper, outlined labels, scripts, or `foreignObject`. Final PNG is rendered from the final SVG so the two representations agree.
 6. **Add/replace inherits.** `replace` retains the replaced figure's protection baseline except changes explicitly supplied by the case. `add` derives its protection baseline only from the case. Both set `inherits_from` to an existing figure and reuse the same style `version`, object mappings, and tokens; do not start a second style.
 7. **Truthful status.** Model/tool/export failures and unresolved semantic uncertainty produce `partial` or `failed` plus limitations. Never claim visual or scientific verification that was not performed.
 
@@ -69,28 +69,22 @@ Write `/app/work/generation_runs.json` immediately after the calls. Minimum reco
 
 Use `status: "failed"` and the actual error when a call fails. Do not mark completed until a draft was returned and inspected. If the tool reports no model name, use `"unknown"` rather than guessing.
 
-### 4. Build editable final figures without redraw drift
+### 4. Build editable final figures from the inspected drafts
 
-Follow `references/svg-contract.md`; never embed the model draft as `<image>`.
+Create `/app/output/figures/<figure-id>.svg` following `references/svg-contract.md`. Reconstruct editable shapes and text from the model draft plus the authoritative input; do not embed the draft as `<image>`. Retain stable node and edge IDs and the required `data-*` semantics so the mapping is auditable. Keep decorative marks outside semantic node groups so they do not inflate node counts.
 
-**Authoritative annotated editable SVG (restyle, replacement SVG, or case-supplied addition SVG):** use the mapped `source` file itself, not the model draft, as the semantic and geometric starting point. Run the source-preserving editor:
+Immediately after each SVG is written, and again after any later SVG edit, bind the declared tokens with this fixed command pair:
 
 ```bash
-python3 "$SKILL_DIR/scripts/source_svg_style.py" \
-  --source '/input/<figure-source.svg>' \
-  --output '/app/output/figures/<figure-id>.svg' \
-  --mapping /app/work/asset_map.json --style /app/work/style.json \
-  --figure-id '<figure-id>' \
-  --report '/app/work/source-preservation/<figure-id>.json'
+python3 "$SKILL_DIR/scripts/style_bind.py" --apply \
+  --style /app/output/style.json --mapping /app/output/asset_map.json --output /app/output
+python3 "$SKILL_DIR/scripts/style_bind.py" --check \
+  --style /app/output/style.json --mapping /app/output/asset_map.json --output /app/output
 ```
 
-The editor copies the XML tree, applies the confirmed palette/typography/strokes to existing elements, and audits that text, node/edge inventories, XML IDs, geometry, and all non-style attributes are unchanged. Only the presentation properties listed in `references/svg-contract.md` may differ. Do not manually redraw, move, relabel, regroup, add, or delete anything. The model draft only informs visual comparison and token selection. For `replace`, `--source` is the **replacement** SVG, not the obsolete figure. For `add`, use an editable source only when the case actually supplies one.
+`--apply` is idempotent and rewrites only `fill`, `stroke`, `stroke-width`, `font-size`, `font-family`, `font-weight`, and `stroke-dasharray` on the annotated semantic subset: each node label's `font-size` and text `fill`, the first (main) graphic inside each node group (`stroke`, `stroke-width`), and each edge's stroke, width, and arrowhead `fill`. It never adds or removes elements and never changes ids, `data-*`, text content, or geometry; it refuses inline `display`/`visibility` with exit 2. `--check` exits 1 while a blocking deviation remains. `none`/`url(#...)` paints are exemptions, text outside node groups is advisory only, and icon sub-elements inside a node group are not restyled.
 
-**No editable SVG source:** retain v1 behavior. Reconstruct editable shapes and live text from the inspected model draft plus the applicable authority: replacement source plus explicit case changes for `replace`, or case-supplied content for `add`. Do not invent source geometry for an addition. Retain stable node/edge IDs and the required `data-*` semantics; keep decorative marks outside semantic node groups.
-
-The strict editor requires the source to carry the semantic annotations and layers already required by the final SVG contract. If an existing SVG lacks them, do not silently redraw it or add semantic IDs under the style-only claim. Keep the source, record the incompatibility, and leave the run `partial` unless the case supplies a compliant annotated editable source.
-
-Export each final SVG to its mapped PNG using an available renderer (for example CairoSVG, `rsvg-convert`, Inkscape, or the environment renderer). Record renderer fallbacks in generation notes/limitations. Do not submit a PNG that came from a different draft than the final SVG.
+Export each final SVG to its mapped PNG using an available renderer (for example CairoSVG, `rsvg-convert`, Inkscape, or the environment renderer). Record renderer fallbacks in generation notes/limitations. Do not submit a PNG that came from a different draft than the final SVG. If `style_bind.py --apply` changed anything, export that SVG again so the PNG matches it.
 
 Copy the reviewed mapping/style/runs to canonical output names:
 
@@ -120,7 +114,7 @@ If `output_contract` has a mandatory field not recognized by the builder, supply
 
 Open every final PNG and compare it with its source, replacement instruction, model draft, and `scientific_statements`. Check all labels/numbers/units, object/asset identity and counts, orientation, edge endpoints/directions, typography, palette, icon geometry, clipping, and overlap. Automated QA does **not** prove scientific meaning or visual fidelity.
 
-Repair presentation style/configuration and export again, then rerun QA. For every source-edited figure, rerun the same editor command with `--check` against the final SVG; any text/node/edge/ID/geometry/non-style difference must be fixed before success. A semantic change requested by the case belongs in a replacement/addition authority, not in a restyle source; an unrequested semantic change is a failure, not an improvement. After every real model run and visual review passes, set in `result.json`:
+Repair the SVG/configuration and export again, then rerun QA. A semantic change requested by the case must update both the map and SVG; an unrequested semantic change is a failure, not an improvement. After every real model run and visual review passes, set in `result.json`:
 
 ```json
 "visual_review": {"status":"passed","reviewer":"harness-agent","figures":["...actual ids..."]}
@@ -133,22 +127,22 @@ Run QA again. Only when it passes and no limitation remains, set `status` to `su
 | Condition | Required action |
 |-|-|
 | No usable image-generation tool/call | Do not pretend a model ran. Keep any useful editable fallback, mark `partial`/`failed`, and record the exact limitation. |
-| Model changes text, counts, meaning, orientation, or arrows | Reject those draft semantics; never import them into an editable source SVG. Retain source structure/geometry, adjust only style, and make a targeted new call if budget allows. |
+| Model changes text, counts, meaning, orientation, or arrows | Reject the draft semantically; preserve the source checklist in the editable reconstruction and make a targeted new call if budget allows. |
 | Asset identity is ambiguous | Do not guess. Use only explicitly allowed assets, record the ambiguity, and mark partial if it affects required output. |
 | Existing style config is supplied | Extend it conservatively; preserve its version/tokens unless the case explicitly requests a new version. |
 | PNG export fails | Keep SVG, record the renderer error, mark partial; do not rename another image to satisfy the path. |
-| Source-preservation audit fails | Restore the authoritative source SVG and reapply only allowlisted styles. Never waive a text, node, edge, ID, geometry, or non-style difference. |
 | QA or contract fails | Fix and rerun. Never edit `qa.json` to turn a failure into a pass. |
+| `style_bind.py --check` reports style drift | Rerun `--apply`, export the affected PNG again, then `--check`. Never hand-edit `qa.json`, the SVGs' `data-*`, or the binding report to clear it; when `--apply` refuses (exit 2), fix the SVG or the style config instead. |
 | Public/test data unavailable | Use only the current `/input` materials; do not fabricate cases, credentials, or scores. |
 
 ## Package resources
 
 - `scripts/discover_case.py`: input and `output_contract` discovery.
 - `scripts/validate_config.py` + `schemas/`: schema and cross-reference checks.
-- `scripts/qa.py`: editable SVG, nodes/edges/text/style, PNG structure, generation provenance, and artifact/result contract QA.
+- `scripts/qa.py`: editable SVG, nodes/edges/text/style, PNG structure, generation provenance, and artifact/result contract QA; includes the token-binding checks.
+- `scripts/style_bind.py`: standalone `--check`/`--apply` style-token binding with byte-level, idempotent repair.
 - `scripts/build_result.py`: truthful result assembly with synthetic-run guard.
-- `scripts/source_svg_style.py`: source-preserving style editor and final source-vs-output audit for annotated editable SVG.
 - `scripts/package_qa.py`: text-package/frontmatter/size/type/symlink/credential checks.
-- `scripts/selftest.py`: three-figure synthetic integration, v1 fault injections, source-preservation positive/negative tests; writes outside the package.
+- `scripts/selftest.py`: three-figure synthetic integration, binding, and negative tests; writes outside the package.
 - `references/`: model-call, content/style, and SVG rules.
 - `examples/minimal_series/`: hand-written synthetic fixtures, not formal answers and not evidence of model quality.

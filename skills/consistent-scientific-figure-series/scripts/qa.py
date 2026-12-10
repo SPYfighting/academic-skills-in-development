@@ -13,6 +13,7 @@ from pathlib import Path
 
 from contract import (field_value, get_case_id, get_output_contract, load_json,
                       output_path, required_artifacts, required_result_fields, write_json)
+from style_bind import inspect_svg_file as inspect_style_binding
 from validate_config import validate_configs
 
 
@@ -75,7 +76,34 @@ def png_details(path):
     return {"width": width, "height": height, "idat_bytes": idat_bytes, "bytes": len(data)}
 
 
-def inspect_svg(path, figure, mapping, style):
+def style_bind_checks(path, figure, style, notes):
+    """Turn the token-binding report into ordinary checks plus advisory notes."""
+    checks = []
+    try:
+        result = inspect_style_binding(path, figure["id"], figure, style)
+    except Exception as exc:
+        checks.append({"id": "style_bind:" + figure["id"] + ":unavailable",
+                       "figure_id": figure["id"], "ok": False,
+                       "detail": "style binding could not run: " + str(exc)})
+        return checks
+    seen = set()
+    for target in result["targets"]:
+        seen.add(target["id"])
+        checks.append({"id": target["id"], "figure_id": figure["id"],
+                       "ok": target["ok"], "detail": target["detail"]})
+    for blocker in result["blockers"]:
+        if blocker["id"] in seen:
+            continue
+        seen.add(blocker["id"])
+        checks.append({"id": blocker["id"], "figure_id": figure["id"],
+                       "ok": False, "detail": blocker["detail"]})
+    if notes is not None:
+        notes["advisories"].extend(result["advisories"])
+        notes["exemptions"].extend(result["exemptions"])
+    return checks
+
+
+def inspect_svg(path, figure, mapping, style, style_notes=None):
     checks = []
 
     def add(name, ok, detail):
@@ -155,11 +183,13 @@ def inspect_svg(path, figure, mapping, style):
             bad_fonts.append({"text": norm("".join(text.itertext())), "font": actual})
     add("series_font", not bad_fonts, f"expected {expected_font!r}; deviations={bad_fonts}")
     add("live_text", bool(text_elements), f"{len(text_elements)} text elements")
+    checks.extend(style_bind_checks(path, figure, style, style_notes))
     return checks
 
 
 def run_qa(case, mapping, style, runs, result, output_dir, report_path, schema_dir, allow_synthetic):
     checks = []
+    style_notes = {"advisories": [], "exemptions": []}
 
     def add(name, ok, detail):
         checks.append({"id": name, "ok": bool(ok), "detail": detail})
@@ -179,7 +209,7 @@ def run_qa(case, mapping, style, runs, result, output_dir, report_path, schema_d
         if not svg_path.is_file():
             add("svg_exists:" + figure["id"], False, figure["svg"])
         else:
-            checks.extend(inspect_svg(svg_path, figure, mapping, style))
+            checks.extend(inspect_svg(svg_path, figure, mapping, style, style_notes))
         try:
             details = png_details(png_path)
             add("png_valid:" + figure["id"], details["width"] >= 2 and details["height"] >= 2, details)
@@ -235,6 +265,13 @@ def run_qa(case, mapping, style, runs, result, output_dir, report_path, schema_d
             "figures": len(mapping.get("figures", [])),
         },
         "warnings": warnings,
+        "style_bind": {
+            "blockers": sum(1 for check in checks
+                            if check["id"].startswith("style_bind:") and not check["ok"]),
+            "targets": sum(1 for check in checks if check["id"].startswith("style_bind:")),
+            "advisories": style_notes["advisories"],
+            "exemptions": style_notes["exemptions"],
+        },
     }
 
 

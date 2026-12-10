@@ -29,7 +29,8 @@
       "properties": {
         "default_width": {"type": "number", "minimum": 0.1},
         "arrow_width": {"type": "number", "minimum": 0.1},
-        "dash": {"type": "string"}
+        "dash": {"type": "string"},
+        "color": {"type": "string", "minLength": 1, "description": "Optional palette key for edge/arrow colour; falls back to the palette accent token when omitted."}
       }
     },
     "layout": {

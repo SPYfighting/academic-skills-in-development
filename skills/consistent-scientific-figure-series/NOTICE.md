@@ -1,6 +1,6 @@
 # Sources and notices
 
-This is a new, self-contained Python/text implementation. No external source code, fonts, images, model weights, credentials, or third-party binaries are bundled. All example science and SVG artwork are synthetic and hand-written for this package. The v3 `source_svg_style.py` editor/audit is newly implemented for this package and copies no external code.
+This is a new, self-contained Python/text implementation. No external source code, fonts, images, model weights, credentials, or third-party binaries are bundled. All example science and SVG artwork are synthetic and hand-written for this package.
 
 The following works were read for workflow/specification ideas; no code or expressive text was copied:
 

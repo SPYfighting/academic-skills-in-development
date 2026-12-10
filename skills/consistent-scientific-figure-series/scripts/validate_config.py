@@ -73,6 +73,9 @@ def validate_configs(mapping, style, mapping_schema, style_schema, input_dir=Non
         for field in ("fill", "stroke", "text_color"):
             if rule[field] not in style["palette"]:
                 errors.append(f"style {token}.{field}: unknown palette token {rule[field]}")
+    edge_color = style["strokes"].get("color")
+    if edge_color is not None and edge_color not in style["palette"]:
+        errors.append(f"style strokes.color: unknown palette token {edge_color}")
     return errors
 
 
