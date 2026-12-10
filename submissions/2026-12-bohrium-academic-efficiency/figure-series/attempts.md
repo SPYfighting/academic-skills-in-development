@@ -4,6 +4,7 @@
 |-|-|-|-|-|
 | 2026-12-09T13:26:01Z | 152500 | 64.75/100 | scored / partial；`trace_factor=1`；job 122750；配额 1/5，剩 4 次 | v1 / `figure-series-v1.0.0` |
 | 2026-12-10T02:46:03Z | 153161 | 64.0/100 | scored；job 123404；配额 2/5；相对 v1 −0.75，已归档 | v2 / `figure-series-v2.0.0` |
+| 2026-12-10T09:13:37Z | 153816 | 待评分 | submitted / queued；job 124056；配额 3/5，剩 2 次 | v3 / `figure-series-v3.0.0`（回到 v1 基线） |
 
 ## attempt 152500
 
@@ -26,11 +27,12 @@
 - 正式提交：attempt `153161`，job `123404`；bundle `work/playground-arm-v2-formal.zip`，322,105 bytes，87 entries；SHA-256 `04d0a8cf068ec4165109ff8d1389f617ce719c964a873ea99b0ccd5d3206c612`。
 - 评分结果：**64.0/100**，相对 v1 **−0.75**；Harbor 摘要无分项。逐图检查点与真实性完成门假设未转化为可观察增益，不能据通用摘要唯一归因为检查点开销、结果扩展、评估波动或其他因素。v2 归档，不作为 v3 父版；v1 152500 仍是当前冠军。
 
-## v3 本地候选（未提交）
+## v3 / attempt 153816
 
-- 日期：2026-12-10；目录：`outputs/v3/submission/`；候选定位 tag `figure-series-v3.0.0`。从 v1 `outputs/submission/` 复制，不含 v2 `checkpoint.py` / `result.checkpoint` / 新增完成门；未执行 git，未验证 tag 部署。
-- 唯一变量：已有可编辑 SVG 以源 SVG 为语义与几何权威，只做源保留式样式统一；模型草稿仅作视觉参考。每图真实调用要求与记录保持 v1，add/replace 继续使用各自权威来源。详见 `work/v3-优化方案与假设卡.md`。
-- 实测：v1 基线与 v3 均复跑 3 图 **100/100** 结构检查和原八类故障注入/保护；v3 新增源保留正向、100 项 QA 兼容与文字/节点/边/XML ID/几何/隐藏语义六类负例全部通过。证据：`work/v3-test-results/v1-baseline/`、`work/v3-test-results/final/`、`work/v3-验证记录.md`。
-- 严格审计：37 文件、137494 bytes、最大文件 14799 bytes；全 UTF-8，无符号链接/二进制/凭证模式/预生成正式答案；树 SHA-256 `99984baaa1a847053f7cd71017f8020c3e9f7e86d15f5175f34c47e7f0eb9d5d`。
-- 真实状态：本轮 `model_calls=0`，真实图像模型/Harness 路径、真图质量与 v3 分数均未验证；没有平台提交或 dry-run，配额仍已用 2/5。若之后使用第 3 次，按 5 次预算保留 2 次。
-- 回滚：任一 v1 回归、源保留失败、调用真实性受损、包审计失败、真实运行合法案例/预算/科学内容恶化，或 v3 得分低于 64.75，即回到 v1 `0879f77b362ee41437740626076ac3015f8f3cb2`。
+- 日期：2026-12-10；目录：`outputs/v3/submission/`；tag `figure-series-v3.0.0`。从 v1 复制，不含 v2 `checkpoint.py` / `result.checkpoint` / 新增完成门。
+- 唯一变量：已有可编辑 SVG 以源 SVG 为语义与几何权威，只做样式白名单编辑；模型草稿仅作视觉参考。每图真实调用要求与记录保持 v1，add/replace 继续使用各自权威来源。
+- 实测：v1 与 v3 均通过 3 图 100/100 结构检查和原八类故障注入；新增源保留正例及六类语义/几何负例全部通过；37 文件、137,494 bytes 严格审计通过。
+- 发布提交：`c4690278d6e82119b21ceabf984d1c76a5296542`；固定 tag 匿名链接验证通过；本轮轨迹 18/18 可用。
+- dry-run：通过；bundle SHA-256 `0c257bbb191d19b48c15ad95ec2094ff5c161d6b846dd53ef849c5b6477ed92a`，333,241 bytes。
+- 正式提交：attempt `153816`，job `124056`；bundle `work/playground-arm-v3-formal.zip`，333,241 bytes，87 entries；SHA-256 `aa2f87ae7617efe276459401a292d26c35763190d5ed3c3251f147057660e2eb`。
+- 状态：submitted / queued，配额 **3/5**，剩 2 次；出分前不提交第四版。本地 `model_calls=0`，真实图像模型/Harness 路径与真图质量未验证。若回退，下一版回到 v1。

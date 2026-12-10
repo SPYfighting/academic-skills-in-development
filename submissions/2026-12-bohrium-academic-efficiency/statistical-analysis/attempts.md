@@ -5,6 +5,7 @@
 | 2026-12-09T13:25:27Z | 152499 | **69.3333** | scored / partial；job 122749；配额 1/5 | v1 / `statistical-inference-v1.0.0` |
 | 2026-12-09T15:11:21Z | 152665 | **70.0** | scored；job 122907；配额 2/5 | v2 / `statistical-inference-v2.0.0` |
 | 2026-12-10T02:45:49Z | 153159 | **69.6667** | scored；job 123402；配额 3/5 | v3 / `statistical-inference-v3.0.0` |
+| 2026-12-10T09:13:25Z | 153815 | 待评分 | submitted / queued；job 124055；配额 4/5 | v4 / `statistical-inference-v4.0.0`（回到 v2 基线） |
 
 ## attempt 152499
 
@@ -39,12 +40,13 @@
 - 正式提交：attempt `153159`，job `123402`；bundle `work/playground-arm-v3-formal.zip`，469,762 bytes，69 entries；SHA-256 `cb52ec5c47e92492d8fc88a368c0db0d4a3482482d54e3443fe1e03c3572e1c0`。
 - 状态：**scored，69.6667/100**，配额 3/5；相对 v2 回退 **−0.3333**。解释卡变量记为未转化增益；Harbor 摘要无分项，不能据此确认是假设错误、实现回归还是评估波动。v3 保留归档，但不作为第四版基线；回到 `statistical-inference-v2.0.0`。
 
-## v4 本地第四次定向优化候选（未提交）
+## v4 / attempt 153815
 
-- 目录：`outputs/v4/submission/`；指定 tag：`statistical-inference-v4.0.0`。只从 v2 冠军复制，不继承 v3 的 `interpretation.py`/解释卡 QA；v3 原目录和记录保留。
-- 唯一变量：为 completed paired-long paired-t 加入独立数值复核/QA；不改统计执行结果、统计公式、预检门控、设计/单位/配对原则或解释文本。
-- 本地验证：v2 的 **9 项统计单测、5 项预检测试与 7 类场景全部通过**；新增 **5 项 paired-long 正负测试通过**，真实篡改 statistic/p/CI/方向均被检出。paired-long QA 10→19，其余场景不变。
-- 精确一致性：v2/v4 在同一输入上对 **15 个分析、508 项比较 0 失败**，覆盖全部既有分析字段、嵌套数值、逐分析 JSON 与报告/解释字节；无统计数值变化。
-- UCI：本地非官方 **36 项独立回算全通过**；Concrete/Iris completed，Wine 因无单位保持 partial。
-- 包审计：**27 文件，188937 bytes**，最大 40261 bytes；全 UTF-8 文本，无符号链接/二进制/缓存/凭证/个人路径/正式答案，YAML/AST/JSON 通过，指定 URL 第一行准确。详见 `work/v4-优化方案与假设卡.md`、`work/v4-验证记录.md`。
-- 状态：仅本地候选，未平台提交、未 dry-run、未执行 git 命令、未产生 v4 attempt/bundle/分数；未发布或匿名验证指定 tag。配额仍按 **3/5**，保留最后 1 次；任何回归或未来实测回退则回滚 v2。
+- 目录：`outputs/v4/submission/`；tag `statistical-inference-v4.0.0`。只从 v2 冠军复制，不继承 v3 的 `interpretation.py`/解释卡 QA；v3 原目录和记录保留。
+- 唯一变量：completed paired-long paired-t 独立数值复核/QA；不改统计执行结果、统计公式、预检门控、设计/单位/配对原则或解释文本。
+- 本地验证：19 项单测和 7 类场景通过；paired-long QA 10→19，篡改 statistic/p/CI/方向均检出；15 个分析、508 项既有字段比较 0 失败；本地非官方 UCI 36 项独立回算通过。
+- 包审计：27 文件、188,937 bytes，全 UTF-8 文本，无符号链接/二进制/缓存/凭证/个人路径/正式答案。
+- 发布提交：`c4690278d6e82119b21ceabf984d1c76a5296542`；固定 tag 匿名链接验证通过；本轮轨迹 18/18 可用。
+- dry-run：通过；bundle SHA-256 `24f7028401fca8ec654c3f904fbccc8ed3338458ec760b6f951a5387af8704e1`，424,823 bytes。
+- 正式提交：attempt `153815`，job `124055`；bundle `work/playground-arm-v4-formal.zip`，424,823 bytes，67 entries；SHA-256 `beb64a33a37c55dbc9e7174d6b594c3aac6264045c4e574eaf1b8ade471036b2`。
+- 状态：submitted / queued，配额 **4/5**，仅剩最后 1 次；出分前不提交第五版。若回退，最终版回到 v2。

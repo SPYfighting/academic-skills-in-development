@@ -9,6 +9,7 @@
 - `evidence-preserving-data-cleaning` v4：从 v3 冠军分支，唯一变量为早期异常结果复用契约感知 `Cleaner.build_result`，保留 `status=error` 和原契约结构，不伪造未知科学值；合法运行的 11 个输出文件与 v3 完全同哈希。
 - `design-aware-statistical-analysis` v4：v3 解释卡未转化增益，回到 v2 冠军；唯一变量为 completed paired-long paired-t 的独立数值 QA。19 项单测、7 类场景、15 个分析 508 项既有字段一致性比较和 UCI 36 项独立回算通过。
 - `consistent-scientific-figure-series` v3：v2 检查点/完成门未转化增益，回到 v1；唯一变量为已有可编辑 SVG 的源保留式样式白名单编辑，模型草稿仅作视觉参考。v1 的 100 项结构检查与故障注入通过，新增 6 类语义/几何篡改均检出；本地 `model_calls=0`，真实生图路径未验证。
+- 正式提交：讨论 v4=`153813`（job 124053）、科研数据清洗 v4=`153814`（job 124054）、统计 v4=`153815`（job 124055），均为 submitted / queued、配额 4/5；系列图 v3=`153816`（job 124056）、submitted / queued、配额 3/5。发布提交 `c4690278d6e82119b21ceabf984d1c76a5296542`，12 个匿名链接检查 HTTP 200，四题 dry-run 和 18/18 轨迹校验通过。
 - 公开工作副本已移除回滚版本遗留的 5 个陈旧脚本，四个目标技能目录与正式候选逐文件一致。文献清洗 `152496` 仍无成绩，不在本轮范围；其余旧题配额耗尽。
 
 ## 第三轮单变量优化候选 — 2026-12-10
