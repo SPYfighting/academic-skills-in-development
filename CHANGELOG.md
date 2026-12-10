@@ -9,6 +9,7 @@
 - `evidence-preserving-data-cleaning` v3：v2 严格适配/预检假设未转化为增益，回到 v1 冠军；唯一变量为事后、非阻断 `delivery_audit.json`。v1 既有 10 个输出文件与 v3 同名同 SHA-256，科学结果、状态与 QA 不变。
 - `design-aware-statistical-analysis` v3：从 v2 冠军分支，唯一变量为逐分析、数值绑定的结构化解释卡与 QA；21 项单测、7 类场景、15 个分析共 482 项 v2/v3 数值一致性比较及 UCI 36 项独立回算通过。
 - `consistent-scientific-figure-series` v2：唯一变量为逐图原子检查点与完整真实运行完成门；样式、映射、内容保护与既有 QA 算法不变。本地 100 项结构检查、原故障注入和新增门控测试通过；`model_calls=0`，真实图像模型路径仍未验证。
+- 正式提交：讨论 v3=`153155`（job 123398）、科研数据清洗 v3=`153158`（job 123401）、统计 v3=`153159`（job 123402），均为 submitted / queued、配额 3/5；系列图 v2=`153161`（job 123404）、submitted / queued、配额 2/5。发布提交 `b7719dffd52a547c599db043f69abea86207659f`，12 个匿名作品链接检查全部 HTTP 200，四题 dry-run 和 18/18 轨迹校验通过。
 - 文献清洗 `152496` 仍为 JudgeUnavailable / pending_review，没有成绩，不纳入本轮“已出分题目”的提交范围。所有 Harbor 摘要仍为通用文本，不据此推断具体评分细则。
 
 ## 四题反馈驱动优化 — 2026-12-09

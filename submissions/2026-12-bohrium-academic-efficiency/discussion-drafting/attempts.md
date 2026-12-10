@@ -4,6 +4,7 @@
 |-|-|-|-|-|
 | 2026-12-09T13:23:47Z | 152495 | **67.0** | scored / partial；job 122745；配额 1/5 | v1 / `discussion-drafting-v1.0.0` |
 | 2026-12-09T15:11:02Z | 152662 | **72.6667** | scored；job 122904；配额 2/5 | v2 / `discussion-drafting-v2.0.0` |
+| 2026-12-10T02:45:24Z | 153155 | 待评分 | submitted / queued；job 123398；配额 3/5 | v3 / `discussion-drafting-v3.0.0` |
 
 ## attempt 152495
 
@@ -35,4 +36,7 @@
 - 唯一变量：`result.artifacts` 由 v2 的固定两项改为最终实际存在的完整契约必需产物集合；附加必需产物缺失仍退出 2/`failed`，且不伪列为已交付。
 - 保留 v2 公共契约状态修复及全部科学写作、证据、字数与防御性表达规则。
 - 功能回归合计 81 条辅助脚本命令、28 组断言通过；严格包审计 17 个 UTF-8 文本文件、0 error。详见 `work/v3-优化方案与假设卡.md`、`work/v3-验证记录.md` 和 `work/v3-tests/`。
-- 未执行 git、发布、平台 dry-run 或正式提交；v3 没有 attempt id、bundle 或分数。
+- 发布提交：`b7719dffd52a547c599db043f69abea86207659f`；固定 tag 的作品目录、SKILL 和示例 SVG 匿名 HTTP 200；本轮轨迹 18/18 可用。
+- dry-run：通过；bundle SHA-256 `a9f6eaaba09f20e997c4eeeb691fb7baee5b7be2ebd19af4e64d31e5d884a9f0`，214,643 bytes。
+- 正式提交：attempt `153155`，job `123398`；bundle `work/playground-arm-v3-formal.zip`，214,643 bytes，47 entries；SHA-256 `c6f7e291e1e6aef1020cd814a2830fbd73d62f71c8f7e574ba805907cebf3fc9`。
+- 状态：submitted / queued，配额 3/5；出分前不提交第四版。若低于 v2，则回到 `discussion-drafting-v2.0.0`。

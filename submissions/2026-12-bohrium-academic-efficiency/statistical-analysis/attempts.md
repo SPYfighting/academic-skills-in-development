@@ -4,6 +4,7 @@
 |-|-|-|-|-|
 | 2026-12-09T13:25:27Z | 152499 | **69.3333** | scored / partial；job 122749；配额 1/5 | v1 / `statistical-inference-v1.0.0` |
 | 2026-12-09T15:11:21Z | 152665 | **70.0** | scored；job 122907；配额 2/5 | v2 / `statistical-inference-v2.0.0` |
+| 2026-12-10T02:45:49Z | 153159 | 待评分 | submitted / queued；job 123402；配额 3/5 | v3 / `statistical-inference-v3.0.0` |
 
 ## attempt 152499
 
@@ -33,4 +34,7 @@
 - 目录：`outputs/v3/submission/`；指定 tag：`statistical-inference-v3.0.0`。
 - 唯一变量：逐分析、数值绑定的结构化解释卡及 QA；统计公式、检验选择、预检门控、设计/单位/配对判定原则不变。
 - 本地验证：v2 的 9 项统计单测、5 项预检测试与 7 类场景通过；新增 7 项解释卡正负测试通过；15 个分析、482 项 v2/v3 精确字段比较 0 失败；本地非官方 UCI 36 项独立回算通过。详见 `work/v3-验证记录.md`。
-- 未调用平台提交、未执行 git 操作、未产生 v3 attempt、bundle 或分数；指定远端 tag/目录尚未发布。
+- 发布提交：`b7719dffd52a547c599db043f69abea86207659f`；固定 tag 匿名链接验证通过；本轮轨迹 18/18 可用。
+- dry-run：通过；bundle SHA-256 `54cf7be79bc872830a7e2a12a7fb3023155e4767eb817cd3576a3cfa9b961346`，469,762 bytes。
+- 正式提交：attempt `153159`，job `123402`；bundle `work/playground-arm-v3-formal.zip`，469,762 bytes，69 entries；SHA-256 `cb52ec5c47e92492d8fc88a368c0db0d4a3482482d54e3443fe1e03c3572e1c0`。
+- 状态：submitted / queued，配额 3/5；出分前不提交第四版。若低于 v2 的 70.0，则回到 `statistical-inference-v2.0.0`。
