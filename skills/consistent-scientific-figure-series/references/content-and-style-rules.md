@@ -22,6 +22,8 @@ For each source/replacement figure, inspect and record:
 
 Reuse the same object mapping in every panel. A replacement may change content only where the case says so; it inherits the confirmed visual system. An addition obtains its scientific content from the case, not by extrapolating an existing figure.
 
+Authority is operation-specific: restyle uses the existing source SVG; replace uses the replacement source plus explicit case changes; add uses only case-supplied new content. When that authority is an annotated editable SVG, its elements, text, nodes, edges, XML IDs and geometry remain authoritative even if the model draft disagrees. The draft supplies visual reference only, and style tokens are applied without redrawing the source.
+
 ## Explicit tokens
 
 Style is data, not adjectives. Record palette hex values, font family/sizes/weight, line widths/dashes, layout spacing/background, and per-object geometry/icon/fill/stroke/text/line style. `version` identifies the reusable series configuration. Every figure's `style_version` must match it.
@@ -33,8 +35,8 @@ A `render_token` stabilizes the drawing variant for an object (for example `roun
 | Operation | Scientific baseline | Style baseline | Required action |
 |-|-|-|-|
 | `preserve` | Existing figure | Existing confirmed config | Keep content and configuration; export only as required |
-| `restyle` | Existing figure | Confirmed series config | Actual model edit/generation, then editable reconstruction |
-| `replace` | Replacement source plus explicit case changes | `inherits_from` existing figure | Do not carry over obsolete source content; do not create a new style |
-| `add` | New content explicitly supplied by case | `inherits_from` existing figure | Reuse existing objects/assets/tokens unless new ones are supplied |
+| `restyle` | Existing figure/source SVG | Confirmed series config | Actual model visual-reference call; for annotated editable SVG, source-preserving style-only edit |
+| `replace` | Replacement source plus explicit case changes | `inherits_from` existing figure | Do not carry over obsolete source content; style a replacement SVG source-preservingly, otherwise retain v1 reconstruction; do not create a new style |
+| `add` | New content explicitly supplied by case | `inherits_from` existing figure | Reuse existing objects/assets/tokens unless new ones are supplied; use a case-supplied editable SVG when present, otherwise retain v1 reconstruction |
 
 When a case supplies an existing mapping/style file, treat it as the baseline and extend it rather than replacing identifiers gratuitously. Preserve unresolved ambiguities in `limitations`.

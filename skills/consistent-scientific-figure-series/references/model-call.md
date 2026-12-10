@@ -11,7 +11,7 @@ generate_image(
 )
 ```
 
-This is an invocation requirement, not a suggestion to write a prompt. Make the call using the available tool, receive a file, inspect it, and use it in the editable reconstruction. Never fabricate a tool return. If the equivalent tool has different parameters, follow that schema and record the actual tool name.
+This is an invocation requirement, not a suggestion to write a prompt. Make the call using the available tool, receive a file, and inspect it. For an existing editable SVG, use the returned draft only as visual reference for confirmed style tokens and final visual comparison; the source SVG remains the sole semantic/geometric authority. For add/replace without an editable SVG, retain v1 reconstruction from the applicable authoritative source. Never fabricate a tool return. If the equivalent tool has different parameters, follow that schema and record the actual tool name.
 
 ## Figure-specific prompt template
 
@@ -34,16 +34,16 @@ Required object/asset occurrence counts: [COUNTS].
 Keep all protected content unchanged. Do not add, remove, merge, split, reverse,
 or relabel scientific objects. Do not introduce data, mechanisms, captions,
 legends, or decorative icons not supplied by the case. Keep labels legible and
-inside the canvas. Produce a clean draft for editable vector reconstruction.
+inside the canvas. Produce a clean visual-reference draft. Do not assume its
+text, geometry, or object identities will replace an editable source SVG.
 ```
 
 ## Recording and review
 
-- Append one record per actual invocation immediately after it returns; include failures and give retries separate records. Every changed figure needs a completed record.
-- Set `model_call: true` only for an actual image-model request, and `synthetic: false` only for a real run. If no request was made, record `model_call: false`; never use these flags to make a manual fallback look generated.
+- One completed record per changed figure in `generation_runs.json`; include failures too.
 - Save actual drafts under `/app/work/model/`, never as substitutes for final editable SVG.
-- Inspect draft vs source before reconstruction. Model aesthetics never override the content map.
+- Inspect draft vs source before styling/reconstruction. Model aesthetics never override the content map or an editable source's structure/geometry.
+- For an annotated editable source SVG, run `scripts/source_svg_style.py`; the draft is not a redraw input. The final SVG must differ from its source only in allowlisted presentation styles.
 - The final PNG must be exported from the final SVG. Do not copy the model draft to the final PNG path.
-- After the current SVG/PNG pair is ready, run `scripts/checkpoint.py` before the next model invocation. It reports `model_calls` by counting only records explicitly marked as real calls.
-- `--allow-synthetic` is forbidden outside local fixture tests. Synthetic checkpoints always remain `partial`, even if structural QA passes.
+- A real run uses `synthetic: false`; `--allow-synthetic` is forbidden outside local fixture tests.
 - If no image tool is available or the call fails, report `partial`/`failed`; a manually drawn fallback is not a completed model run.

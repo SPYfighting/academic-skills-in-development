@@ -7,9 +7,8 @@ A loadable text Skill for a Harness Agent that must **actually call an environme
 - Discovers `/input/case.json`, `/input/task.md`, source files, and the case's actual `output_contract`.
 - Freezes an asset → object → figure/node mapping plus scientific statements, exact text, orientation, node counts, and directed edges.
 - Stores palette, typography, strokes, layout, object geometry/icon and render variants as explicit reusable tokens.
-- Requires one inspected model draft per changed figure, then editable SVG reconstruction and SVG-derived PNG export.
-- **v2 single change:** atomically checkpoints each completed figure's SVG/PNG, configs, invocation log, result, and QA before the next model call. Final success is bound to complete artifacts, explicit real-call records, visual review, and QA; partial snapshots never masquerade as complete.
-- Validates mapping/style schemas, SVG semantics, protected text, node/edge counts and direction, PNG structure, generation records, required files, and mandatory `result.json` fields.
+- Requires one inspected model draft per changed figure. For an existing annotated editable SVG, the draft is visual reference only: the source SVG supplies all semantics and geometry, and only allowlisted presentation styles change. Add/replace without an editable SVG retain their v1 authoritative-source reconstruction.
+- Validates mapping/style schemas, SVG semantics, protected text, node/edge counts and direction, source-vs-final preservation, PNG structure, generation records, required files, and mandatory `result.json` fields.
 - Makes `replace`/`add` inherit an existing figure and style version rather than starting a new visual language.
 
 ## Entrypoint and runtime
@@ -38,7 +37,7 @@ Run from this directory, with scratch **outside** the package:
 python3 scripts/selftest.py --work /app/work/consistent-series-selftest
 ```
 
-The test uses three hand-written SVG fixtures (`restyle`, `replace`, `add`) and creates temporary structurally valid PNGs. It runs discovery, schema/reference validation, result assembly, 100 positive QA checks, the original seven negative fault-injection cases, the original synthetic-run guard, three incremental checkpoint states, and new guards against synthetic finalization, missing-PNG finalization, and records lacking `model_call: true`. The final package check is asserted rather than merely reported. It makes **zero model calls** and is not a visual-quality benchmark. See `SUBMISSION.md` and `CHANGELOG.md` for the actual recorded run.
+The test uses three hand-written SVG fixtures (`restyle`, `replace`, `add`) and creates temporary structurally valid PNGs. It runs discovery, schema/reference validation, result assembly, the unchanged v1 100 positive QA checks, all eight original fault-injection/guard cases, and the text-package contract check. The v3 source-preservation suite additionally proves that a real style edit leaves text, nodes, edges, XML IDs, geometry and non-style attributes unchanged, remains compatible with all 100 v1 checks, and rejects six mutations: text, node identity, edge direction, XML ID, geometry, and `display:none` semantic hiding. It makes **zero model calls** and is not a visual-quality benchmark. See `SUBMISSION.md` and `CHANGELOG.md` for the recorded run.
 
 Package-only check:
 
@@ -51,19 +50,20 @@ Individual commands:
 ```bash
 python3 scripts/discover_case.py --input /input --work /app/work
 python3 scripts/validate_config.py --mapping /app/work/asset_map.json --style /app/work/style.json --input /input
-python3 scripts/checkpoint.py --case /input/case.json --mapping /app/work/asset_map.json --style /app/work/style.json --runs /app/work/generation_runs.json --output /app/output
-# Only after actual final-PNG review and complete real generation:
-python3 scripts/checkpoint.py --case /input/case.json --mapping /app/work/asset_map.json --style /app/work/style.json --runs /app/work/generation_runs.json --output /app/output --visual-review-passed --request-success
+python3 scripts/source_svg_style.py --source '/input/<figure-source.svg>' --output '/app/output/figures/<figure-id>.svg' --mapping /app/work/asset_map.json --style /app/work/style.json --figure-id '<figure-id>' --report '/app/work/source-preservation/<figure-id>.json'
+python3 scripts/build_result.py --case /input/case.json --mapping /app/output/asset_map.json --runs /app/output/generation_runs.json --result /app/output/result.json --status partial
+python3 scripts/qa.py --case /input/case.json --mapping /app/output/asset_map.json --style /app/output/style.json --runs /app/output/generation_runs.json --result /app/output/result.json --output /app/output --report /app/output/qa.json
 ```
 
-## v2 candidate scope and baseline
+## v3 candidate scope and baseline
 
-v1 attempt `152500` scored **64.75/100** (`scored / partial`, `trace_factor=1`); its generic summary contained no per-dimension breakdown. The v1 release was commit `0879f77b362ee41437740626076ac3015f8f3cb2`, tag `figure-series-v1.0.0`. v2 therefore changes only checkpoint/finalization scheduling and provenance binding, not the style system, asset mapping, SVG semantics, or contract checker. No v2 platform score or real-model quality result is claimed, and the v2 tag link is a required candidate locator rather than evidence of deployment.
+v1 attempt `152500` scored **64.75/100** and remains the champion. v2 attempt `153161` scored **64.0/100**, a **−0.75** regression, so its checkpoint/finalization approach is archived and none of its code is included. v3 was copied from the v1 package and changes only the editable-SVG construction strategy: source-preserving style editing instead of model-guided redraw. The generic Harbor summaries have no per-dimension breakdown, so no score gain is assumed. The required v3 tag URL is a candidate locator, not evidence that the tag has been deployed.
 
 ## Boundaries
 
 - No invented scientific content, data, credentials, model calls, checks, or scores.
-- The model draft does not override the source content map; visual/scientific review remains an Agent responsibility.
+- The model draft does not override the source content map or an editable source SVG; visual/scientific review remains an Agent responsibility.
+- The strict source editor supports annotated editable SVG without DTD/entity dependencies. It does not infer missing semantic IDs/layers or normalize a plain/raster source into a new drawing; incompatible inputs remain partial rather than receiving a hidden redraw.
 - Automated QA requires semantic `data-*` annotations. It does not perform pixel similarity, OCR, full CSS computation, font rendering checks, or scientific reasoning.
 - Only the small JSON Schema subset used by the bundled schemas is implemented internally.
 - The submission intentionally contains no PNG, formal hidden-case answer, generated `result.json`, binary, or credential. Runtime PNGs and `result.json` are produced by the Harness Agent.

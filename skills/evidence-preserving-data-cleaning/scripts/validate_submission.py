@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-EXPECTED_URL = "https://github.com/SPYfighting/academic-skills-in-development/tree/research-cleaning-v3.0.0/skills/evidence-preserving-data-cleaning"
+EXPECTED_URL = "https://github.com/SPYfighting/academic-skills-in-development/tree/research-cleaning-v4.0.0/skills/evidence-preserving-data-cleaning"
 REQUIRED = {"SKILL.md", "README.md", "SUBMISSION.md", "NOTICE.md", "LICENSE", "GITHUB_URL.txt"}
 SECRET_PATTERNS = [re.compile(r"asp_[A-Za-z0-9_-]{12,}"), re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")]
 

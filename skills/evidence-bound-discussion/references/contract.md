@@ -50,7 +50,7 @@ Rules:
 - each claim needs at least one source binding;
 - each quote must occur verbatim in the catalogued source after whitespace normalization;
 - triage layers: `fact`, `unverified_question`, `future_recommendation`;
-- `result_extra` can add case-required result fields but cannot replace the standard body and evidence fields built by the helper.
+- `result_extra` can add case-required result fields but cannot replace the standard body and evidence fields built by the helper. Every field name explicitly listed in `output_contract.required_result_fields` must be present after standard fields and `result_extra` are assembled. A missing declared field produces a named error, exit code 2 and `status=failed`; this check verifies presence, not the scientific adequacy of the value.
 
 Run `register --registry ... --work ...` after every prose or registry edit. It writes `work/evidence_ledger.json` and returns nonzero on registration errors.
 
@@ -74,7 +74,7 @@ It also writes `run_record` with input hashes, semantic-review disclaimer, error
 
 - `success`: no structural errors and no declared/discovery uncertainties; semantic correctness still requires model review.
 - `partial`: no structural errors but unresolved uncertainties remain.
-- `failed`: empty/inconsistent draft, invalid evidence, count/range violation or missing required artifact.
+- `failed`: empty/inconsistent draft, invalid evidence, count/range violation, missing required artifact or missing explicitly declared required result field.
 
 Lexical warnings are recorded under `run_record.qa.warnings` and do not automatically change status. The process returns exit code 0 for `success`/`partial`, and 2 for discovery, registration or final-check errors.
 

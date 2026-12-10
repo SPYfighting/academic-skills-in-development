@@ -1,8 +1,10 @@
 # Local self-test record
 
-Recorded 2026-12-10 for v3. Included example/scenario data are synthetic. Additional local validation reused existing UCI snapshots in the separate task's research cache without modifying that task; those runs are **local, non-official validation**, not platform cases, whiteboards, prepared answers, or scores.
+Recorded 2026-12-10 for v4. Included example/scenario data are synthetic. Additional local validation reused existing converted UCI validation inputs under this task's `work/`; those runs are not official cases, whiteboards, answers, or scores.
 
-## Environment
+## Baseline and environment
+
+v4 was copied only from the v2 champion (`outputs/v2/submission/`). It does not contain v3's `scripts/interpretation.py`, interpretation-card tests, or interpretation-card QA. The archived v3 score was 69.6667 versus v2's 70.0; Harbor supplied no itemized feedback, so no specific score cause is inferred.
 
 A local virtual environment outside `outputs/` was used. Actual versions:
 
@@ -13,95 +15,73 @@ A local virtual environment outside `outputs/` was used. Actual versions:
 - statsmodels 0.15.0
 - Matplotlib 3.11.2
 - pytest 9.2.0
-- xlrd 2.0.2 (work-only conversion of the existing Concrete `.xls`; not a Skill dependency)
 
 The code declares broader minimum versions in `requirements.txt`; only the versions above were executed locally. Official runtime versions are recorded anew by `result.json`.
 
 ## Commands and inherited regression results
 
-From the task directory, with `PYTHONDONTWRITEBYTECODE=1` and `python -B`:
+From the task directory:
 
 ```bash
-work/.venv/bin/python -B -m pytest -q outputs/v3/submission/tests/test_pipeline.py
-work/.venv/bin/python -B -m pytest -q outputs/v3/submission/tests/test_preflight.py
-work/.venv/bin/python -B -m pytest -q outputs/v3/submission/tests/test_interpretation.py
-work/.venv/bin/python -B outputs/v3/submission/tests/run_scenarios.py \
-  --root work/v3-final-scenarios
+export PYTHONDONTWRITEBYTECODE=1
+work/.venv/bin/python -B -m pytest -q outputs/v4/submission/tests/test_pipeline.py
+work/.venv/bin/python -B -m pytest -q outputs/v4/submission/tests/test_preflight.py
+work/.venv/bin/python -B -m pytest -q outputs/v4/submission/tests/test_paired_long_qa.py
+work/.venv/bin/python -B outputs/v4/submission/tests/run_scenarios.py --root work/v4-final-scenarios
 ```
 
-Final results:
+Actual results:
 
-- v2 statistical unit tests, unchanged: **9 passed**.
-- v2 preflight positive/negative tests, unchanged: **5 passed**.
-- New interpretation-card positive/negative tests: **7 passed**.
+- v2 statistical unit tests: **9 passed**.
+- v2 preflight positive/negative tests: **5 passed**.
+- New paired-long positive/real-tampering tests: **5 passed**.
 - End-to-end scenarios: **7/7 reached the expected status and passed preflight and QA**.
 
-| Scenario | Method | Overall / analysis status | Exit codes discover/preflight/analyze/verify | QA |
-|---|---|---|---|---:|
-| independent | Welch t | completed / completed | 0/0/0/0 | 41/41 |
-| multi | classic ANOVA + Tukey | completed / completed | 0/0/0/0 | 37/37 |
-| paired | paired t, wide | completed / completed | 0/0/0/0 | 38/38 |
-| paired_long | paired t, long | completed / completed | 0/0/0/0 | 35/35 |
-| categorical | Fisher exact | completed / completed | 0/0/0/0 | 35/35 |
-| small_zero_variance | Welch not estimable | partial / limited | 0/0/2/0 | 35/35 |
-| sqlite | explicitly requested Student t | completed / completed | 0/0/0/0 | 37/37 |
+| Scenario | Method/status | v2 QA | v4 QA |
+|---|---|---:|---:|
+| independent | Welch t / completed | 16 | 16 |
+| multi | classic ANOVA + Tukey / completed | 12 | 12 |
+| paired wide | paired t / completed | 13 | 13 |
+| paired long | paired t / completed | 10 | **19** |
+| categorical | Fisher exact / completed | 10 | 10 |
+| small zero variance | Welch / limited, overall partial | 10 | 10 |
+| SQLite | explicit Student t / completed | 12 | 12 |
 
-The small-zero-variance scenario intentionally returns analysis exit code 2 with null statistic/p/effect size and an unconfirmed-unit warning. Its limited card says that non-estimability is not evidence of no effect; QA still passes.
+Only paired-long gained nine checks: n pairs, statistic, df, p, mean, CI low/high, Cohen dz, and direction. The zero-variance scenario intentionally returned analysis exit code 2 with null statistic/p/effect size and still passed QA. SQLite and explicit-method precedence did not regress.
 
-## New-variable positive and negative evidence
+The minimal synthetic example also ran discover → compile-only → gated preflight → analyze → verify for both versions on the same input. Both returned `completed`, `contract_gaps=[]`, and **18 QA checks, 0 failures**.
 
-`tests/test_interpretation.py` actually demonstrates:
+## Paired-long independent numerical evidence and tamper detection
 
-1. Descriptive and inferential analyses both receive cards; card estimate/effect payloads equal their parent analysis, A−B and mm/dimensionless meanings are explicit, and report/index agree.
-2. Card generation leaves a deep-copied Welch result unchanged; limited output retains null statistic/p and a non-estimable explanation.
-3. Paired direction is after minus before; an actually failed analysis receives a failed card, report entry, and passing structural QA rather than disappearing.
-4. Deleting a card makes `verify.py` exit 1 at `compare.interpretation.exists`.
-5. Changing only the card p-value makes verification exit 1 at `compare.interpretation.p_value`.
-6. Reversing the card direction to B−A makes verification exit 1 at `compare.interpretation.direction`.
-7. Changing only the index estimate makes verification exit 1 at `interpretation_index_matches_result`.
+The six synthetic after−before differences are `[1,1,0,1,2,2]` seconds. Independent reconstruction from the cleaned long table and SciPy recomputation gave:
 
-## Minimal example and independent numerical recomputation
+- n = 6; mean difference = 1.1666666666666667 s; SD = 0.752772652709081 s;
+- paired t = 3.796283011826483; df = 5; two-sided p = 0.01267660247801449;
+- 95% CI = [0.3766802161747147, 1.9566531171586188];
+- Cohen dz = 1.5498260496951668; direction = `post minus pre`.
 
-The actual v3 sequence was discover → compile-only preflight → gated preflight → analyze → verify using `outputs/v3/submission/examples/minimal/`. Compile-only preserved one exact task line and five required contract fields; the gate passed. Analysis returned `completed` with no contract gaps; verification returned **66 checks, 0 failures**.
+The positive test independently checked all nine new QA rows. Four negative tests then modified the actual generated `result.json`, not a mock return value: adding 0.5 to the statistic, replacing p with 0.123456789, adding 0.25 to the CI lower bound, and reversing the direction to `pre minus post`. Each made `verify.py` return 1 and produced the expected failed QA row (`paired_long.statistic`, `.p_value`, `.ci_low`, `.direction`, respectively).
 
-A separate work-only script, not importing `stats_methods.py`, recomputed from `cleaned/main.csv` after the explicitly authorized removal of one exact duplicate and exclusion of one missing measurement. **14 checks, 0 failures**:
+## Exact v2/v4 scientific-output consistency
 
-- A=[1,2,3,4], B=[3,4,5,6]; n=4 per group;
-- A−B = −2 mm;
-- Welch t = −2.1908902300206647;
-- df = 6;
-- two-sided p = 0.07098765432098761;
-- 95% CI = [−4.233714695164714, 0.23371469516471377];
-- Hedges g = −1.3471246421591014.
+`work/v4-numeric-consistency.py` compared both versions after running them on the exact same input directories for all seven scenarios, the minimal example, and three local UCI validation datasets. It compared every v2 analysis top-level field and all nested values, whole analysis objects, saved per-analysis JSON, source hashes/row counts/query, quality/changes/status/planning, and exact report/interpretation bytes. No new analysis fields were allowed.
 
-The card estimate equals the parent estimate and states A minus B. No “significant”, equivalence, practical-importance, or causal claim is made.
+Actual result: **508 comparisons across 15 analyses, 0 failures**. Input SHA-256 manifests are retained in `work/v4-numeric-consistency.json`. Thus the new variable changed QA only; it did not change statistical results or interpretation text.
 
-## Exact v2/v3 numerical consistency
+## Local real-UCI independent validation (not official cases)
 
-`work/v3-numeric-consistency.py` compared both versions on the same scientific inputs: seven scenario pairs, the minimal pair, and three local UCI pairs. For scenarios and UCI, v2 was rerun on the exact v3 input directories; minimal data/case/task/plan hashes were compared. The script checks exact JSON equality for **every v2 analysis field**, source hashes/row counts, quality, changes, overall status and contract gaps; allows only `interpretation_record` as a new analysis key; and separately checks card-to-parent statistic/df/p/estimate/effect/additional-effect bindings.
+The existing local UCI validation inputs were copied exactly within this task's work directory (16 input/provenance files with identical hashes). Their original snapshot evidence remains:
 
-Actual result: **passed; 482 comparisons across 15 analyses; 0 failures**. Thus the local evidence shows no change to any existing v2 analysis field, including methods, diagnostics, descriptives, estimates, CIs, effect sizes, p-values, multiplicity-adjusted pairwise results, and limited degradation. Evidence: `work/v3-numeric-consistency.json` and `work/v3-final-numeric-consistency.log`.
+- Concrete: 1030×9, source SHA-256 `710076c66b9ca3f8050e7942f3dcbdbe04013534daeb0077ffd3079a52d8e0c4`;
+- Iris: 150×5, source SHA-256 `6f608b71a7317216319b4d27b4d9bc84e6abd734eda7872b71a458569e2656c0`;
+- Wine: 178×14, source SHA-256 `6be6b1203f3d51df0b553a70e57b8a723cd405683958204f96d23d7cd6aea659`.
 
-## Local real-UCI plan/execution validation (not official cases)
+Both v2 and v4 ran on the same inputs. Concrete and Iris completed; Wine remained `partial` because the source dictionary supplies no measurement unit. All preflight checks passed, `contract_gaps=[]`, and v4 built-in QA passed (12/14/12 checks respectively).
 
-The work-only harness reused only the existing UCI snapshots named in the task instruction. Concrete `.xls` was converted with xlrd 2.0.2; Iris and Wine raw text files were parsed with the documented column names. Source snapshots were not modified or copied into this submission. Source SHA-256 values remained:
+A separate script that does not import `stats_methods.py` recomputed Pearson r/p/Fisher-z CI, ANOVA F/p, three Tukey adjusted p-values, Kruskal H/p, and three pairwise Mann–Whitney raw/Holm p-values, plus row counts, contract/preflight/QA and Wine's unit degradation: **36 checks, 0 failures**. Evidence is in `work/v4-uci/v4-runs/independent-summary.json`. These are local validation results only and are not included as prepared answers in the submission.
 
-- Concrete `Concrete_Data.xls`: `710076c66b9ca3f8050e7942f3dcbdbe04013534daeb0077ffd3079a52d8e0c4`, 1030×9;
-- Iris `iris.data`: `6f608b71a7317216319b4d27b4d9bc84e6abd734eda7872b71a458569e2656c0`, 150×5;
-- Wine `wine.data`: `6be6b1203f3d51df0b553a70e57b8a723cd405683958204f96d23d7cd6aea659`, 178×14.
+## Package audit and known limits
 
-Both v2 and v3 ran against the same `work/v3-uci/inputs/` tasks and plans. Methods were explicitly specified by those local tasks; none were inferred from dataset names.
+The final strict audit is recorded in `work/v4-package-audit.json` and `work/v4-final-package-audit.log`: **27 files, 188937 bytes total**, largest file `scripts/analyze.py` at 40261 bytes; all are within 50 files, 500KB/file, and 2MB total. All files passed strict UTF-8 text, Python AST/JSON and Ruby/Psych YAML checks. There were zero symlinks, binaries/NUL, caches, credential matches, personal absolute paths, prepared runtime/official-answer artifacts, or v3 interpretation-card files. The only added file was `tests/test_paired_long_qa.py`; the only changed executable was `scripts/verify.py`; the other seven changes were documentation/URL. The required v4 GitHub URL matched exactly.
 
-| Local dataset | Explicit local validation analysis | v3 overall status | v3 contract gaps | v3 QA |
-|---|---|---|---|---:|
-| Concrete | Nine-variable descriptions; AgeDays–strength Pearson r and Fisher-z CI | completed | [] | 60/60 |
-| Iris | Sepal length by species; independent three-species ANOVA + Tukey | completed | [] | 62/62 |
-| Wine | Flavanoids by cultivar; independent three-cultivar Kruskal + Holm; unit null | partial (source unit absent) | [] | 60/60 |
-
-A separate independent script, not importing `stats_methods.py`, recomputed Pearson r/p/CI, ANOVA F/p, three Tukey adjusted p-values, Kruskal H/p, and three pairwise Mann–Whitney raw/Holm p-values, plus row counts, contract/preflight/QA and Wine's honest unit degradation: **36 checks, 0 failures**. Evidence remains under `work/v3-uci/`; `work/v3-uci/v3-runs/independent-summary.json` records the summary. The Concrete conversion emitted a pandas warning that the xlrd engine is deprecated; conversion succeeded and the warning is not hidden.
-
-## Known limits
-
-Tests do not prove official-case performance, causal validity, practical importance, or relative Agent gains. Preflight checks exact visible task lines and structural references, not scientific semantics or unwritten requirements. Interpretation cards prove numerical provenance and consistent arithmetic wording, not correct study design or domain meaning. Paired-long numerical recomputation in the built-in verifier still covers paired-wide only; the exact v2/v3 comparison covers the paired-long output fields. Sparse RxC exact tests, mixed models, survival data, survey weights, and multiple imputation are outside scope. Bootstrap and noncentral-t interval methods are named explicitly and may differ from another package's defaults.
-
-v1=69.3333 and v2=70.0 are recorded platform results; +0.6667 is near evaluation variability and does not establish preflight efficacy or reveal scoring details. v3 has not been submitted. The specified v3 GitHub tag/path has not been published because git operations were prohibited; the URL file is not evidence of anonymous HTTP availability.
+Tests do not prove official-case performance, causal validity, relative Agent gains, or a future score. The new numerical QA covers completed paired-long paired-t only; it cannot validate an incorrectly supplied scientific design or condition mapping. paired-long Wilcoxon and other unsupported model checks were not added, preserving the single-variable scope. Sparse RxC exact tests, mixed models, survival data, survey weights, and multiple imputation remain outside scope. The v4 URL was not published or anonymously checked because git operations and platform submission were prohibited.

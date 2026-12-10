@@ -567,6 +567,21 @@ def required_artifacts(contract: Any) -> List[str]:
     return sorted(artifacts)
 
 
+def required_result_fields(contract: Any) -> List[str]:
+    """Return explicitly declared result-field names without inferring prose requirements."""
+    fields = set()
+    for _, node in walk_items(contract):
+        if not isinstance(node, dict):
+            continue
+        values = node.get("required_result_fields")
+        if not isinstance(values, list):
+            continue
+        for value in values:
+            if isinstance(value, str) and value.strip():
+                fields.add(value.strip())
+    return sorted(fields)
+
+
 def load_patterns(config_path: Optional[str]) -> List[Dict[str, str]]:
     path = Path(config_path).resolve() if config_path else Path(__file__).resolve().parent.parent / "config.json"
     if not path.is_file():
@@ -633,6 +648,12 @@ def command_check(args: argparse.Namespace) -> int:
             "output_contract": context.get("output_contract", {}),
             "output_contract_documentation": context.get("output_contract_documentation", []),
         })
+        missing_result_fields = [
+            field for field in required_result_fields(context.get("output_contract", {}))
+            if field not in result_body
+        ]
+        if missing_result_fields:
+            errors.append("Required result fields are missing: %s." % ", ".join(missing_result_fields))
         evidence = [
             {"paragraph_id": p["id"], "claim_id": claim["id"], **binding}
             for p in clean.get("paragraphs", []) for claim in p["claims"]
@@ -659,7 +680,7 @@ def command_check(args: argparse.Namespace) -> int:
             "status": status,
             "uncertainties": uncertainties + errors,
             "run_record": {
-                "skill_version": "3.0.0",
+                "skill_version": "4.0.0",
                 "stage": "check",
                 "case_path": context.get("case_path", ""),
                 "case_sha256": context.get("case_sha256", ""),

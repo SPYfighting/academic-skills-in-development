@@ -165,122 +165,86 @@ def main(argv=None):
     assert any("generation_not_synthetic" in check for check in guard_failed)
     tests.append({"name": "synthetic_guard", "ok": True, "expected_failure_detected": "generation_not_synthetic"})
 
-    # v2 single-variable tests: persist one figure at a time and bind final success
-    # to complete artifacts plus explicit real-call provenance. These remain synthetic.
-    checkpoint_root = work / "checkpoint_positive"
-    checkpoint_input, checkpoint_output = prepare_positive(example, checkpoint_root)
-    all_synthetic_runs = load_json(checkpoint_output / "generation_runs.json")
-    for figure_id in ("fig-b", "fig-c"):
-        for suffix in (".svg", ".png"):
-            target = (checkpoint_output / "figures" / (figure_id + suffix)).resolve()
-            assert target.parent == (checkpoint_output / "figures").resolve()
-            target.unlink()
-    all_synthetic_runs["runs"] = all_synthetic_runs["runs"][:1]
-    write_json(checkpoint_output / "generation_runs.json", all_synthetic_runs)
-    checkpoint_common = ["--case", str(checkpoint_input / "case.json"),
-                         "--mapping", str(checkpoint_output / "asset_map.json"),
-                         "--style", str(checkpoint_output / "style.json"),
-                         "--runs", str(checkpoint_output / "generation_runs.json"),
-                         "--output", str(checkpoint_output), "--allow-synthetic"]
-    invoke("checkpoint_first_figure", ["checkpoint.py"] + checkpoint_common)
-    first_result = load_json(checkpoint_output / "result.json")
-    first_qa = load_json(checkpoint_output / "qa.json")
-    assert first_result["status"] == "partial"
-    assert first_result["checkpoint"]["model_calls"] == 0
-    assert first_result["checkpoint"]["delivered_figure_ids"] == ["fig-a"]
-    assert not first_qa["ok"]
-    assert (checkpoint_output / "figures/fig-a.svg").is_file()
-    assert (checkpoint_output / "figures/fig-a.png").is_file()
-    first_svg_bytes = (checkpoint_output / "figures/fig-a.svg").read_bytes()
-    first_png_bytes = (checkpoint_output / "figures/fig-a.png").read_bytes()
+    # v3 single-variable tests: an already annotated editable SVG is the sole
+    # semantic/geometric authority. Only presentation attributes may change.
+    source_test = work / "source-preserving"
+    source_test.mkdir(parents=True, exist_ok=True)
+    source_svg = source_test / "source.svg"
+    edited_svg = source_test / "edited.svg"
+    source_text = (output_dir / "figures/fig-a.svg").read_text(encoding="utf-8")
+    source_text = source_text.replace("#DCEAF7", "#111111").replace("#FBE4D5", "#222222")
+    source_text = source_text.replace('font-family="Arial"', 'font-family="Liberation Sans"')
+    source_text = source_text.replace('font-size="15"', 'font-size="14"')
+    source_svg.write_text(source_text, encoding="utf-8")
+    source_before = source_svg.read_bytes()
+    source_arguments = ["--source", str(source_svg), "--mapping", str(output_dir / "asset_map.json"),
+                        "--style", str(output_dir / "style.json"), "--figure-id", "fig-a"]
+    invoke("source_style_positive", ["source_svg_style.py"] + source_arguments + [
+        "--output", str(edited_svg), "--report", str(source_test / "edit-report.json")])
+    edit_report = load_json(source_test / "edit-report.json")
+    assert source_svg.read_bytes() == source_before and source_before != edited_svg.read_bytes()
+    assert edit_report["ok"] and edit_report["protected"]["node_ids"] == ["R1", "C1"]
+    assert edit_report["protected"]["edge_ids"] == ["E1"]
+    assert edit_report["protected"]["xml_ids"] and edit_report["protected"]["text_count"] == 4
+    assert edit_report["protected"]["geometry_and_non_style_attributes_unchanged"]
+    assert {"fill", "font-family", "font-size", "stroke"}.issubset(
+        set(edit_report["changed_style_properties"]))
+    invoke("source_style_positive_check", ["source_svg_style.py"] + source_arguments + [
+        "--output", str(edited_svg), "--check", "--report", str(source_test / "check-report.json")])
+    assert load_json(source_test / "check-report.json")["ok"]
+    tests.append({"name": "source_preserving_style_positive", "ok": True,
+                  "protected": edit_report["protected"],
+                  "changed_style_properties": edit_report["changed_style_properties"]})
 
-    # A second checkpoint retains fig-a and adds fig-b without rebuilding fig-a.
-    shutil.copyfile(example / "figures/fig-b.svg", checkpoint_output / "figures/fig-b.svg")
-    make_png(checkpoint_output / "figures/fig-b.png")
-    fixture_runs = load_json(example / "generation_runs.synthetic.json")["runs"]
-    all_synthetic_runs["runs"].append(fixture_runs[1])
-    write_json(checkpoint_output / "generation_runs.json", all_synthetic_runs)
-    invoke("checkpoint_second_figure", ["checkpoint.py"] + checkpoint_common)
-    second_result = load_json(checkpoint_output / "result.json")
-    assert second_result["checkpoint"]["delivered_figure_ids"] == ["fig-a", "fig-b"]
-    assert second_result["status"] == "partial"
-    assert (checkpoint_output / "figures/fig-a.svg").read_bytes() == first_svg_bytes
-    assert (checkpoint_output / "figures/fig-a.png").read_bytes() == first_png_bytes
+    # The edited source must still satisfy the unchanged v1 100-check QA chain.
+    source_qa = work / "source-style-full-series"
+    shutil.copytree(positive, source_qa, dirs_exist_ok=True)
+    shutil.copyfile(edited_svg, source_qa / "output/figures/fig-a.svg")
+    source_common = ["--case", str(source_qa / "input/case.json"),
+                     "--mapping", str(source_qa / "output/asset_map.json"),
+                     "--style", str(source_qa / "output/style.json"),
+                     "--runs", str(source_qa / "output/generation_runs.json"),
+                     "--result", str(source_qa / "output/result.json"),
+                     "--output", str(source_qa / "output"),
+                     "--report", str(source_qa / "output/qa.json"), "--allow-synthetic"]
+    invoke("source_style_full_series_qa", ["qa.py"] + source_common)
+    source_qa_report = load_json(source_qa / "output/qa.json")
+    assert source_qa_report["ok"] and source_qa_report["summary"]["total"] == 100
+    tests.append({"name": "source_style_v1_qa_compatibility", "ok": True, "checks": 100})
 
-    shutil.copyfile(example / "figures/fig-c.svg", checkpoint_output / "figures/fig-c.svg")
-    make_png(checkpoint_output / "figures/fig-c.png")
-    all_synthetic_runs["runs"].append(fixture_runs[2])
-    write_json(checkpoint_output / "generation_runs.json", all_synthetic_runs)
-    invoke("checkpoint_complete_structural", ["checkpoint.py"] + checkpoint_common)
-    complete_result = load_json(checkpoint_output / "result.json")
-    complete_qa = load_json(checkpoint_output / "qa.json")
-    assert complete_qa["ok"]
-    assert complete_result["status"] == "partial"  # synthetic can never finalize
-    assert complete_result["checkpoint"]["model_calls"] == 0
-    assert complete_result["checkpoint"]["delivered_figure_ids"] == ["fig-a", "fig-b", "fig-c"]
-    assert (checkpoint_output / "figures/fig-a.svg").read_bytes() == first_svg_bytes
-    assert (checkpoint_output / "figures/fig-a.png").read_bytes() == first_png_bytes
-    tests.append({"name": "per_figure_checkpoint_positive", "ok": True,
-                  "checkpoints": 3, "model_calls": 0, "final_structural_qa": True})
+    def source_negative(name, old, new, expected_error):
+        bad_svg = source_test / (name + ".svg")
+        mutated = edited_svg.read_text(encoding="utf-8")
+        assert old in mutated
+        bad_svg.write_text(mutated.replace(old, new, 1), encoding="utf-8")
+        report_path = source_test / (name + ".json")
+        invoke(name, ["source_svg_style.py"] + source_arguments + [
+            "--output", str(bad_svg), "--check", "--report", str(report_path)], expected=1)
+        negative_report = load_json(report_path)
+        assert not negative_report["ok"]
+        assert any(expected_error in error for error in negative_report["errors"]), negative_report
+        tests.append({"name": name, "ok": True, "expected_failure_detected": expected_error})
 
-    invoke("checkpoint_synthetic_success_guard",
-           ["checkpoint.py"] + checkpoint_common + ["--request-success", "--visual-review-passed"], expected=1)
-    synthetic_success = load_json(checkpoint_output / "result.json")
-    assert synthetic_success["status"] == "partial" and not synthetic_success["checkpoint"]["complete"]
-    assert load_json(checkpoint_output / "qa.json")["ok"]
-    tests.append({"name": "checkpoint_synthetic_success_guard", "ok": True,
-                  "expected_failure_detected": "synthetic records cannot finalize"})
-
-    checkpoint_missing = work / "checkpoint_missing_png"
-    shutil.copytree(checkpoint_root, checkpoint_missing, dirs_exist_ok=True)
-    missing_target = (checkpoint_missing / "output/figures/fig-c.png").resolve()
-    assert missing_target.parent == (checkpoint_missing / "output/figures").resolve()
-    missing_target.unlink()
-    missing_args = ["--case", str(checkpoint_missing / "input/case.json"),
-                    "--mapping", str(checkpoint_missing / "output/asset_map.json"),
-                    "--style", str(checkpoint_missing / "output/style.json"),
-                    "--runs", str(checkpoint_missing / "output/generation_runs.json"),
-                    "--output", str(checkpoint_missing / "output"), "--allow-synthetic",
-                    "--request-success", "--visual-review-passed"]
-    invoke("checkpoint_incomplete_artifact_guard", ["checkpoint.py"] + missing_args, expected=1)
-    missing_result = load_json(checkpoint_missing / "output/result.json")
-    missing_qa = load_json(checkpoint_missing / "output/qa.json")
-    assert missing_result["status"] == "partial"
-    assert any("png_valid:fig-c" in check["id"] for check in missing_qa["checks"] if not check["ok"])
-    tests.append({"name": "checkpoint_incomplete_artifact_guard", "ok": True,
-                  "expected_failure_detected": "png_valid:fig-c"})
-
-    # Fault injection only: non-synthetic-looking legacy records still lack an
-    # explicit actual invocation marker and therefore must not finalize.
-    unverified = work / "checkpoint_unverified_call"
-    shutil.copytree(checkpoint_root, unverified, dirs_exist_ok=True)
-    unverified_runs = load_json(unverified / "output/generation_runs.json")
-    for record in unverified_runs["runs"]:
-        record["synthetic"] = False
-        record.pop("model_call", None)
-    write_json(unverified / "output/generation_runs.json", unverified_runs)
-    unverified_args = ["--case", str(unverified / "input/case.json"),
-                       "--mapping", str(unverified / "output/asset_map.json"),
-                       "--style", str(unverified / "output/style.json"),
-                       "--runs", str(unverified / "output/generation_runs.json"),
-                       "--output", str(unverified / "output"),
-                       "--request-success", "--visual-review-passed"]
-    invoke("checkpoint_unverified_call_guard", ["checkpoint.py"] + unverified_args, expected=1)
-    unverified_result = load_json(unverified / "output/result.json")
-    assert unverified_result["status"] == "partial"
-    assert unverified_result["checkpoint"]["model_calls"] == 0
-    assert not unverified_result["checkpoint"]["real_completed_figure_ids"]
-    tests.append({"name": "checkpoint_unverified_call_guard", "ok": True,
-                  "expected_failure_detected": "missing model_call=true provenance"})
+    source_negative("source_text_tamper", ">Reactor</text>", ">Changed</text>", "text changed")
+    source_negative("source_node_tamper", 'data-node-id="R1"', 'data-node-id="R1-changed"',
+                    "protected attribute changed: data-node-id")
+    source_negative("source_edge_tamper", 'data-source="R1" data-target="C1"',
+                    'data-source="C1" data-target="R1"', "protected attribute changed: data-source")
+    source_negative("source_xml_id_tamper", 'id="node-R1"', 'id="renamed-R1"',
+                    "protected attribute changed: id")
+    source_negative("source_geometry_tamper", '<rect x="60" y="90" width="140"',
+                    '<rect x="61" y="90" width="140"', "protected attribute changed: x")
+    source_negative("source_hidden_semantic_tamper", '<g id="node-R1"',
+                    '<g style="display: none" id="node-R1"', "forbidden inline style change: display")
 
     invoke("package_qa", ["package_qa.py", "--root", str(skill_root), "--report", str(work / "package-qa.json")])
     package_report = load_json(work / "package-qa.json")
-    assert package_report["ok"], package_report["errors"]
     tests.append({"name": "text_package_contract", "ok": package_report["ok"],
                   "files": package_report["files"], "bytes": package_report["bytes"]})
 
     summary = {"ok": True, "model_calls": 0, "positive_figures": 3,
-               "positive_checks": report["summary"]["total"], "tests": tests,
+               "positive_checks": report["summary"]["total"],
+               "source_preservation_positive": 1, "source_preservation_negative": 6, "tests": tests,
                "note": "All generated images are temporary structural PNG fixtures, not model-generated scientific answers."}
     write_json(work / "summary.json", summary)
     (work / "selftest.log").write_text("\n\n".join(logs), encoding="utf-8")

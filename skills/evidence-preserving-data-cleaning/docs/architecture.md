@@ -38,7 +38,7 @@
 
 ## Result status and QA
 
-`result.json` begins as an early partial/error checkpoint and is replaced only by artifacts of the current run. The original top-level output-contract keys are added even when null. Status is `error` for execution errors, `partial` for review/unresolved contract/QA gaps, and `ok` only when none remain.
+`result.json` begins as an early partial/error checkpoint and is replaced only by artifacts of the current run. The original top-level output-contract keys are added even when null. Status is `error` for execution errors, `partial` for review/unresolved contract/QA gaps, and `ok` only when none remain. A runner-level exception (for example, an unreadable plan after a valid case was loaded) uses the same `build_result` method as normal execution; it therefore preserves `case_id`, `status: "error"`, structural fields, and original contract-key collisions instead of nulling them after construction.
 
 QA covers seven checks: no forbidden imputation action, unchanged inputs, final ledger/cell agreement, report recomputation, row reconciliation, contract completion, and declared artifact existence. It does not compare against hidden provenance or claim scientific correctness.
 

@@ -5,7 +5,7 @@ description: "Reuse supplied assets and explicit style tokens to restyle, replac
 
 # Consistent scientific figure series
 
-Produce actual files, not recommendations. The model call, content-protection map, editable SVG, exported PNG, reusable configurations, and `result.json` are separate deliverables; none substitutes for another. Checkpoint each finished figure before starting the next model call so a timeout cannot erase all completed work.
+Produce actual files, not recommendations. The model call, content-protection map, editable SVG, exported PNG, reusable configurations, and `result.json` are separate deliverables; none substitutes for another. For an existing editable SVG, preserve that source's semantic structure and geometry and change only its presentation styles; an image-model draft is a visual reference, never a redraw authority.
 
 ## Runtime contract
 
@@ -18,13 +18,12 @@ Produce actual files, not recommendations. The model call, content-protection ma
 ## Non-negotiable gates
 
 1. **Actually invoke the image model.** Resolve the environment's image generation/edit tool and call it for every restyled, replaced, or added figure. A prompt, SVG alone, or deterministic script is not a model call. For an available `generate_image`-compatible tool, pass the concrete prompt, every required asset/reference in `reference_images`, and a real `/app/work/model/...png` destination. Otherwise call the equivalent tool named by the Harness. Record what was actually returned; never invent a model name, request id, or successful result.
-2. **Use the model result.** Inspect every returned draft and use it as the visual basis for that figure's editable SVG and final PNG. Keep drafts in `/app/work/model/`; do not leave an unused model call as decorative compliance.
-3. **Protect content before styling.** Freeze scientific statements, exact labels/numbers/units, layout orientation, node count/identity, edges and direction, and required asset/object counts in `asset_map.json`. Style may change; these facts may not unless the case explicitly replaces them.
+2. **Use the model result as visual reference.** Inspect every returned draft and use it when confirming visual tokens and comparing the final rendering. Keep drafts in `/app/work/model/`; do not leave an unused model call as decorative compliance. For an existing editable SVG, never import the draft's text, object identities, layout, node/edge geometry, or XML IDs into the final SVG.
+3. **Protect content before styling.** Freeze scientific statements, exact labels/numbers/units, layout orientation, node count/identity, edges and direction, and required asset/object counts in `asset_map.json`. Style may change; these facts may not unless the case explicitly replaces them. For restyle, the existing source SVG is authoritative; for replace, the replacement source is authoritative; for add, the case-supplied new content is authoritative.
 4. **Reuse identity.** An asset maps to a scientific object, and that object maps into every relevant figure. The same object keeps `asset_ids`, `style_token`, and `render_token` across the series. Do not substitute a visually similar but unapproved asset.
-5. **Editable delivery.** Final SVG has real vector shapes and live `<text>`/`<tspan>`, not a raster wrapper, outlined labels, scripts, or `foreignObject`. Final PNG is rendered from the final SVG so the two representations agree.
+5. **Editable, source-preserving delivery.** Final SVG has real vector shapes and live `<text>`/`<tspan>`, not a raster wrapper, outlined labels, scripts, or `foreignObject`. When the authoritative source is an annotated editable SVG, retain every element, text value, node/edge, XML ID, geometric attribute, and non-style attribute byte-for-byte at the XML-value level; change only allowlisted presentation style properties. Final PNG is rendered from that final SVG so the two representations agree.
 6. **Add/replace inherits.** `replace` retains the replaced figure's protection baseline except changes explicitly supplied by the case. `add` derives its protection baseline only from the case. Both set `inherits_from` to an existing figure and reuse the same style `version`, object mappings, and tokens; do not start a second style.
 7. **Truthful status.** Model/tool/export failures and unresolved semantic uncertainty produce `partial` or `failed` plus limitations. Never claim visual or scientific verification that was not performed.
-8. **Checkpoint before continuing.** After each figure's inspected draft, editable SVG, and SVG-derived PNG are ready, run `scripts/checkpoint.py` before the next model call. It atomically persists the current mapping/style/runs/result/QA snapshot. An incomplete series stays `partial`; final `success` requires complete QA, an explicit real completed call record for every figure, and passed visual review.
 
 ## Procedure
 
@@ -50,7 +49,7 @@ python3 "$SKILL_DIR/scripts/validate_config.py" \
   --input /input --report /app/work/config_validation.json
 ```
 
-### 3. Call the image model once for the current changed figure
+### 3. Call the image model once per changed figure
 
 Read `references/model-call.md` and invoke the environment tool now. Give each call:
 
@@ -62,73 +61,94 @@ Read `references/model-call.md` and invoke the environment tool now. Give each c
 
 For existing SVGs, preserve the original as the semantic authority even when the model draft is attractive. For replacements, use the replacement source's content and the inherited style. For additions, reuse existing object assets and styles; introduce a new object only when the case supplies it.
 
-Append to `/app/work/generation_runs.json` immediately after **each actual invocation**, not after all figures. One record represents one invocation; a retry gets another record. Minimum completed record:
+Write `/app/work/generation_runs.json` immediately after the calls. Minimum record per figure:
 
 ```json
-{"figure_id":"fig-a","status":"completed","tool":"actual-tool-name","model":"actual-reported-model-or-unknown","model_call":true,"synthetic":false,"draft":"/app/work/model/fig-a.png","artifacts":["figures/fig-a.svg","figures/fig-a.png"],"notes":"actual return/fallback information"}
+{"figure_id":"fig-a","status":"completed","tool":"actual-tool-name","model":"actual-reported-model-or-unknown","synthetic":false,"draft":"/app/work/model/fig-a.png","artifacts":["figures/fig-a.svg","figures/fig-a.png"],"notes":"actual return/fallback information"}
 ```
 
-Set `model_call: true` only when an image-model request was actually made; this is what `result.checkpoint.model_calls` counts. Use `status: "failed"` and the actual error when a call fails, retaining `model_call: true` if the request was made. If no request was made (for example, no tool exists), use `model_call: false` and record the limitation. Do not mark completed until a draft was returned and inspected. If the tool reports no model name, use `"unknown"` rather than guessing.
+Use `status: "failed"` and the actual error when a call fails. Do not mark completed until a draft was returned and inspected. If the tool reports no model name, use `"unknown"` rather than guessing.
 
-### 4. Build the current figure and checkpoint before the next call
+### 4. Build editable final figures without redraw drift
 
-Create `/app/output/figures/<figure-id>.svg` following `references/svg-contract.md`. Reconstruct editable shapes and text from the inspected model draft plus the authoritative input; do not embed the draft as `<image>`. Retain stable node and edge IDs and the required `data-*` semantics so the mapping is auditable. Keep decorative marks outside semantic node groups so they do not inflate node counts.
+Follow `references/svg-contract.md`; never embed the model draft as `<image>`.
 
-Export this final SVG to its mapped PNG using an available renderer (for example CairoSVG, `rsvg-convert`, Inkscape, or the environment renderer). Record renderer fallbacks in generation notes/limitations. Do not submit a PNG that came from a different draft than the final SVG. Copy any additional case-required artifact paths before checkpointing.
-
-Run this checkpoint **now, before another model call**:
+**Authoritative annotated editable SVG (restyle, replacement SVG, or case-supplied addition SVG):** use the mapped `source` file itself, not the model draft, as the semantic and geometric starting point. Run the source-preserving editor:
 
 ```bash
-python3 "$SKILL_DIR/scripts/checkpoint.py" \
-  --case /input/case.json --mapping /app/work/asset_map.json \
-  --style /app/work/style.json --runs /app/work/generation_runs.json \
-  --output /app/output
+python3 "$SKILL_DIR/scripts/source_svg_style.py" \
+  --source '/input/<figure-source.svg>' \
+  --output '/app/output/figures/<figure-id>.svg' \
+  --mapping /app/work/asset_map.json --style /app/work/style.json \
+  --figure-id '<figure-id>' \
+  --report '/app/work/source-preservation/<figure-id>.json'
 ```
 
-The checkpoint atomically writes canonical `asset_map.json`, `style.json`, `generation_runs.json`, `result.json`, and `qa.json`. While later figures are absent, their QA failures are expected and status remains `partial`; the default command's zero exit means the snapshot was written, not that the series is complete. Inspect `qa_ok`, `delivered_figure_ids`, and `model_calls` in the output. Repeat steps 3–4 for the next changed figure without deleting prior deliverables.
+The editor copies the XML tree, applies the confirmed palette/typography/strokes to existing elements, and audits that text, node/edge inventories, XML IDs, geometry, and all non-style attributes are unchanged. Only the presentation properties listed in `references/svg-contract.md` may differ. Do not manually redraw, move, relabel, regroup, add, or delete anything. The model draft only informs visual comparison and token selection. For `replace`, `--source` is the **replacement** SVG, not the obsolete figure. For `add`, use an editable source only when the case actually supplies one.
 
-If `output_contract` has a mandatory field not recognized by the builder, supply its truthful value at every checkpoint using `--field 'field_name={"actual":"value"}'`; never leave a mandatory field null. Exact artifact paths in the contract are authoritative.
+**No editable SVG source:** retain v1 behavior. Reconstruct editable shapes and live text from the inspected model draft plus the applicable authority: replacement source plus explicit case changes for `replace`, or case-supplied content for `add`. Do not invent source geometry for an addition. Retain stable node/edge IDs and the required `data-*` semantics; keep decorative marks outside semantic node groups.
 
-### 5. Inspect and repair the complete series
+The strict editor requires the source to carry the semantic annotations and layers already required by the final SVG contract. If an existing SVG lacks them, do not silently redraw it or add semantic IDs under the style-only claim. Keep the source, record the incompatibility, and leave the run `partial` unless the case supplies a compliant annotated editable source.
+
+Export each final SVG to its mapped PNG using an available renderer (for example CairoSVG, `rsvg-convert`, Inkscape, or the environment renderer). Record renderer fallbacks in generation notes/limitations. Do not submit a PNG that came from a different draft than the final SVG.
+
+Copy the reviewed mapping/style/runs to canonical output names:
+
+```bash
+cp /app/work/asset_map.json /app/output/asset_map.json
+cp /app/work/style.json /app/output/style.json
+cp /app/work/generation_runs.json /app/output/generation_runs.json
+```
+
+### 5. Assemble the real result and run QA
+
+```bash
+python3 "$SKILL_DIR/scripts/build_result.py" \
+  --case /input/case.json --mapping /app/output/asset_map.json \
+  --runs /app/output/generation_runs.json --result /app/output/result.json \
+  --status partial
+
+python3 "$SKILL_DIR/scripts/qa.py" \
+  --case /input/case.json --mapping /app/output/asset_map.json \
+  --style /app/output/style.json --runs /app/output/generation_runs.json \
+  --result /app/output/result.json --output /app/output --report /app/output/qa.json
+```
+
+If `output_contract` has a mandatory field not recognized by the builder, supply its truthful value using `--field 'field_name={"actual":"value"}'`; never leave a mandatory field null. Exact artifact paths in the contract are authoritative.
+
+### 6. Inspect, repair, and finalize
 
 Open every final PNG and compare it with its source, replacement instruction, model draft, and `scientific_statements`. Check all labels/numbers/units, object/asset identity and counts, orientation, edge endpoints/directions, typography, palette, icon geometry, clipping, and overlap. Automated QA does **not** prove scientific meaning or visual fidelity.
 
-Repair the SVG/configuration and export again, then run the default partial checkpoint. A semantic change requested by the case must update both the map and SVG; an unrequested semantic change is a failure, not an improvement. Do not claim visual review until every final PNG was actually inspected.
+Repair presentation style/configuration and export again, then rerun QA. For every source-edited figure, rerun the same editor command with `--check` against the final SVG; any text/node/edge/ID/geometry/non-style difference must be fixed before success. A semantic change requested by the case belongs in a replacement/addition authority, not in a restyle source; an unrequested semantic change is a failure, not an improvement. After every real model run and visual review passes, set in `result.json`:
 
-### 6. Finalize from the last checkpoint
-
-Only after all real model runs, exports, repairs, and visual review pass, request finalization:
-
-```bash
-python3 "$SKILL_DIR/scripts/checkpoint.py" \
-  --case /input/case.json --mapping /app/work/asset_map.json \
-  --style /app/work/style.json --runs /app/work/generation_runs.json \
-  --output /app/output --visual-review-passed --request-success
+```json
+"visual_review": {"status":"passed","reviewer":"harness-agent","figures":["...actual ids..."]}
 ```
 
-Repeat any case-specific `--field` and `--limitation` options used above. The command exits nonzero and keeps `partial` unless all artifact/result-contract checks pass, every figure has a completed record with `model_call: true` and `synthetic: false`, and visual review is marked passed. Do not manually edit status to bypass this gate. Confirm `result.checkpoint.complete == true`, `qa.json.ok == true`, all contract files exist and are nonempty, and every required result field is present and non-null. `result.json` must describe this run's actual outputs, not the synthetic example. If time expires earlier, leave the last truthful partial checkpoint and its completed figures intact.
+Run QA again. Only when it passes and no limitation remains, set `status` to `success` and run the same QA one final time so `qa.json` describes the final result; otherwise keep `partial`. Confirm `qa.json.ok == true`, all contract files exist and are nonempty, and every required result field is present and non-null. `result.json` must describe this run's actual outputs, not the synthetic example.
 
 ## Failure handling
 
 | Condition | Required action |
 |-|-|
 | No usable image-generation tool/call | Do not pretend a model ran. Keep any useful editable fallback, mark `partial`/`failed`, and record the exact limitation. |
-| Model changes text, counts, meaning, orientation, or arrows | Reject the draft semantically; preserve the source checklist in the editable reconstruction and make a targeted new call if budget allows. |
+| Model changes text, counts, meaning, orientation, or arrows | Reject those draft semantics; never import them into an editable source SVG. Retain source structure/geometry, adjust only style, and make a targeted new call if budget allows. |
 | Asset identity is ambiguous | Do not guess. Use only explicitly allowed assets, record the ambiguity, and mark partial if it affects required output. |
 | Existing style config is supplied | Extend it conservatively; preserve its version/tokens unless the case explicitly requests a new version. |
 | PNG export fails | Keep SVG, record the renderer error, mark partial; do not rename another image to satisfy the path. |
+| Source-preservation audit fails | Restore the authoritative source SVG and reapply only allowlisted styles. Never waive a text, node, edge, ID, geometry, or non-style difference. |
 | QA or contract fails | Fix and rerun. Never edit `qa.json` to turn a failure into a pass. |
-| Deadline approaches after some figures | Keep the last checkpoint and completed SVG/PNG pairs; do not start an uncheckpointed extra call or claim the missing figures. Resume from the recorded state if execution continues. |
 | Public/test data unavailable | Use only the current `/input` materials; do not fabricate cases, credentials, or scores. |
 
 ## Package resources
 
 - `scripts/discover_case.py`: input and `output_contract` discovery.
 - `scripts/validate_config.py` + `schemas/`: schema and cross-reference checks.
-- `scripts/qa.py`: editable SVG, nodes/edges/text/style, PNG structure, generation provenance, and artifact/result contract QA (unchanged v1 checks).
-- `scripts/build_result.py`: truthful low-level result assembly with synthetic-run guard.
-- `scripts/checkpoint.py`: atomic per-figure snapshots and the complete-real-run finalization gate.
+- `scripts/qa.py`: editable SVG, nodes/edges/text/style, PNG structure, generation provenance, and artifact/result contract QA.
+- `scripts/build_result.py`: truthful result assembly with synthetic-run guard.
+- `scripts/source_svg_style.py`: source-preserving style editor and final source-vs-output audit for annotated editable SVG.
 - `scripts/package_qa.py`: text-package/frontmatter/size/type/symlink/credential checks.
-- `scripts/selftest.py`: three-figure synthetic integration, checkpoint tests, and negative tests; writes outside the package.
+- `scripts/selftest.py`: three-figure synthetic integration, v1 fault injections, source-preservation positive/negative tests; writes outside the package.
 - `references/`: model-call, content/style, and SVG rules.
 - `examples/minimal_series/`: hand-written synthetic fixtures, not formal answers and not evidence of model quality.

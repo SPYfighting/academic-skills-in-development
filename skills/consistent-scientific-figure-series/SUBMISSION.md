@@ -8,29 +8,30 @@
 
 ## 好作品
 
-`SKILL.md` 是执行入口，按“发现案例 → 冻结映射/保护/样式 → 当前图实际调用生图模型并检查草稿 → 可编辑 SVG 重建与 PNG 导出 → 逐图检查点 → 下一图 → 全系列视觉复核与最终完成门”执行。模型结果必须实际用于画稿；只写提示词或只运行确定性脚本不算完成。v2 唯一变量是每图完成后、下一模型调用前原子落盘当前产物与部分结果，并把 `success` 绑定到全图产物/契约 QA、每图真实调用记录和视觉复核；样式系统、映射 schema 和 v1 契约检查未改。
+`SKILL.md` 按“发现案例 → 冻结映射/保护/样式 → 每图实际调用生图模型并检查草稿 → 源保留式样式编辑或适用的 v1 重建 → SVG 导出 PNG → result/QA/视觉复核”执行。每个变更图仍必须实际调用模型；只写提示词或只运行确定性脚本不算完成。v3 唯一变量是：对已有可编辑 SVG，最终 SVG 以源 SVG 为语义与几何权威，模型草稿仅作视觉参考，不再作为重绘依据。`restyle` 使用原源图，`replace` 使用替换源图，`add` 只使用案例提供的新内容/源图；没有可编辑 SVG 的 add/replace 保持 v1 各自权威来源与重建方式。
 
 - `scripts/discover_case.py`：发现输入、原始 `output_contract`、必需产物和结果字段。
 - `scripts/validate_config.py`、`schema_check.py`、`schemas/`：校验映射/样式 schema、对象/资产/节点/边引用、节点数、保护文本和新增替换继承关系。
-- `scripts/qa.py`：检查可编辑矢量结构、实时文本、语义图层、节点身份和数量、对象/样式/渲染令牌、调色板、字体声明、边端点/方向/箭头、保护文本、PNG chunk/CRC、生成记录以及文件和结果字段契约。
+- `scripts/source_svg_style.py`：v3 唯一新执行机制。复制源 XML 树，仅修改既有元素的允许样式属性，并审计元素/文字/节点/边/XML ID/几何/非样式属性完全保持；`--check` 对最终 SVG 独立复查。`display:none` 等隐藏语义的非允许样式也会失败。
+- `scripts/qa.py`：保持 v1 的 100 项检查实现，检查可编辑矢量结构、实时文本、语义图层、节点身份和数量、对象/样式/渲染令牌、调色板、字体、边端点/方向/箭头、保护文本、PNG chunk/CRC、生成记录以及文件和结果字段契约。
 - `scripts/build_result.py`：从本次映射和生成记录组装实际结果；合成记录强制 `partial`，未知必需字段必须显式补值。
-- `scripts/checkpoint.py`：v2 新增的唯一执行机制；每图原子写入配置、调用记录、`result.json` 与 `qa.json`，`result.checkpoint.model_calls` 只计明确 `model_call: true` 且非合成的调用记录，缺图、缺真实记录或未视觉复核时拒绝最终成功。
-- `scripts/package_qa.py`：检查 frontmatter、三段提交说明、文本类型、UTF-8、数量/大小、符号链接、二进制、凭证样式串和 GitHub 链接。
-- `references/`：模型调用协议、内容与样式规则、SVG 语义标注及 QA 边界。
+- `scripts/package_qa.py`：检查 frontmatter、三段提交说明、文本类型、UTF-8、数量/大小、符号链接、二进制、凭证样式串和 v3 GitHub 链接。
+- `references/`：真实模型调用、操作各自权威来源、源保留式样式白名单及 QA 边界。
 - `examples/minimal_series/`：三张手写合成 SVG 及输入/配置，仅用于测试，不是正式答案。
 
-配置复用的关键是把“资产文件”“科学对象”“图中节点实例”分开：同一对象可出现在多张图或多次出现，仍共享资产 id、样式令牌和渲染令牌。`restyle` 保留原科学内容；`replace` 以替换源和案例明示变化为准；`add` 的科学内容仅来自案例，两者均继承已确认的视觉系统。
+配置复用的关键是把“资产文件”“科学对象”“图中节点实例”分开：同一对象可出现在多张图或多次出现，仍共享资产 id、样式令牌和渲染令牌。严格源编辑器要求源 SVG 已有最终契约所需语义标注/图层，不支持 DTD/实体依赖；它不会靠重绘补齐缺失标注。不兼容输入必须保留限制并诚实标为部分完成。
 
 ## 好效果
 
-v1 attempt `152500` 的平台事实为 **64.75/100**、`scored / partial`、`trace_factor=1`，配额 1/5；摘要仅为通用文本 `Received and graded in full. Solid — refine for a more complete and rigorous solution.`，没有分项。因此 v2 不把任何提升归因于未知评分权重，也不声称已经获得 v2 分数。
+平台事实：v1 attempt `152500` 为 **64.75/100**，仍是当前冠军；v2 attempt `153161` 为 **64.0/100**，回退 **0.75**。Harbor 摘要无分项，不能定位失分维度。v2 的逐图检查点/真实性完成门假设未转化为增益，因此 v2 归档；v3 从 v1 包复制，不含 `checkpoint.py`、`result.checkpoint` 或 v2 完成门，也不据此预测 v3 分数。
 
-2026-12-10 在本地使用 Python 3 复跑 v1 与 v2 结构测试。v1 复跑仍为 `ok: true`、3 图、100 项正向检查、`model_calls: 0`。v2 实际命令为：
+2026-12-10 在本地使用 Python 3 执行：
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 outputs/v2/submission/scripts/selftest.py --work "$PWD/work/v2-test-results/final"
+PYTHONDONTWRITEBYTECODE=1 python3 outputs/v3/submission/scripts/selftest.py \
+  --work "$PWD/work/v3-test-results/final"
 ```
 
-v2 结果为 `ok: true`、`model_calls: 0`、`positive_figures: 3`，原 100 项正向检查继续全过。原故障注入均被检出：保护文本改变、节点丢失、边反向、PNG 缺失、样式令牌错误、映射节点数不一致、`result.json` 必需字段删除，以及合成运行未获本地许可时冒充真实。新增正向测试实际依次写入 fig-a、fig-b、fig-c 三个检查点，前两次保持 `partial` 且已落盘图片不丢，第三次结构 QA 全过但仍因合成属性保持 `partial`。新增负向测试分别拒绝合成全图请求成功、缺 PNG 请求成功、以及把没有 `model_call: true` 的伪造非合成记录用于成功收尾。结果保存在 `work/v2-test-results/final/summary.json`、各命令日志与包审计 JSON。
+实测 `ok: true`、`model_calls: 0`、3 图、原 v1 **100/100** 正向结构检查通过，原八类故障注入/保护全部按预期检出：保护文本改变、节点丢失、边反向、PNG 缺失、样式令牌错误、映射节点数不一致、result 必需字段删除，以及合成记录未获本地许可时冒充真实。新增源 SVG 正向测试实际改变填充、描边和字体，同时保持文字、节点、边、7 个 XML ID、几何及非样式属性不变，并再次通过原 100 项 QA。新增六个负例分别检出文字篡改、节点身份改变、边端点反向、XML ID 改变、几何坐标改变和 `display:none` 隐藏。证据保存在 `work/v3-test-results/final/`。
 
-本会话没有官方固定案例包（此前下载受 Vouch 凭据限制），没有调用生图模型，真实执行路径和真实图片质量仍为**未验证**；v2 平台效果亦未验证。本地 PNG 只是测试解析器用的临时合成图，不是模型生成科学答案，未放入提交包。当前自动检查不能判断科学陈述是否真正正确、素材是否语义恰当、图像是否美观，也不能完整计算 CSS、检测所有重叠或验证字体渲染；这些由 Harness Agent 对最终 PNG 逐图复核。内部 schema 校验器只实现随包 schema 所需子集，复杂案例的特殊 `output_contract` 字段可能仍需 Agent 显式映射。
+本会话没有官方固定案例包（此前下载受 Vouch 凭据限制），没有调用生图模型，真实模型路径、真实图片质量、科学语义与 900 秒内效果均为**未验证**。本地 PNG 只是测试解析器用的临时合成图，不是模型生成科学答案，未放入提交包。源保留审计证明 XML 值级结构/几何未变，不证明视觉美观、字体可用或科学陈述正确；完整 CSS、所有重叠和真图语义仍需 Harness Agent 对最终 PNG 逐图复核。

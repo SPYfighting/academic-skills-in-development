@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ALLOWED = {".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".csv", ".tex", ".py", ".sh", ".js", ".html", ".css", ".svg"}
-EXPECTED_GITHUB = "https://github.com/SPYfighting/academic-skills-in-development/tree/figure-series-v2.0.0/skills/consistent-scientific-figure-series"
+EXPECTED_GITHUB = "https://github.com/SPYfighting/academic-skills-in-development/tree/figure-series-v3.0.0/skills/consistent-scientific-figure-series"
 
 
 def main(argv=None):

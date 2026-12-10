@@ -30,9 +30,9 @@
 - 状态：scored，Harbor reward **0.726667**（72.6667/100），相对 v1 **+5.6667**，为当前冠军；配额 2/5，剩 3 次。
 - 评分摘要仍为 `Received and graded in full. Solid — refine for a more complete and rigorous solution.`，无分项或逐案反馈；不据此臆测失分点。
 
-## v3 本地候选（非 attempt）
+## v3 / attempt 153155
 
-- 日期：2026-12-10；目录 `outputs/v3/submission/`，版本 `discussion-drafting-v3.0.0`；未提交平台。
+- 日期：2026-12-10；目录 `outputs/v3/submission/`，版本 `discussion-drafting-v3.0.0`。
 - 唯一变量：`result.artifacts` 由 v2 的固定两项改为最终实际存在的完整契约必需产物集合；附加必需产物缺失仍退出 2/`failed`，且不伪列为已交付。
 - 保留 v2 公共契约状态修复及全部科学写作、证据、字数与防御性表达规则。
 - 功能回归合计 81 条辅助脚本命令、28 组断言通过；严格包审计 17 个 UTF-8 文本文件、0 error。详见 `work/v3-优化方案与假设卡.md`、`work/v3-验证记录.md` 和 `work/v3-tests/`。
@@ -41,3 +41,13 @@
 - 正式提交：attempt `153155`，job `123398`；bundle `work/playground-arm-v3-formal.zip`，214,643 bytes，47 entries；SHA-256 `c6f7e291e1e6aef1020cd814a2830fbd73d62f71c8f7e574ba805907cebf3fc9`。
 - 结果：**74.0/100**，Harbor reward 0.74，`trace_factor=1`，`scoreIsFinal=true`；较 v2 的 72.6667 **+1.3333**，成为新冠军；配额 3/5，剩 2 次。
 - 评分摘要仍为 `Received and graded in full. Solid — refine for a more complete and rigorous solution.`，无分项；本轮不继续提交第四版。
+
+## v4 本地候选（非 attempt）
+
+- 日期：2026-12-10；目录 `outputs/v4/submission/`，候选 tag `discussion-drafting-v4.0.0`；仅本地制备与验证，未提交平台、未执行 dry-run 或 git。
+- 当前冠军：v3 attempt `153155` = **74.0/100**，较 v2 **+1.3333**；Harbor 摘要仍只有通用文本，无分项，不据此猜测评分细则。
+- 唯一变量：对真实 `output_contract.required_result_fields` 显式声明的 result 字段执行最终存在性检查。v3 缺字段可错误 `success`；v4 缺字段按名报错、退出 2/`failed`，通过 `result_extra` 提供字段时正常成功。
+- 保留 v2 的公共契约状态归属与 v3 的 `result.artifacts` 完整登记，不修改无关正文、证据、数值、字数、防御性表达或产物发现规则。
+- 实测：继承代表性套件、公共契约套件、产物清单 A/B 与新增字段正负 A/B 合计 **133 条辅助脚本命令、45 组断言**通过；严格包审计与语法检查另计。详见 `work/v4-优化方案与假设卡.md`、`work/v4-验证记录.md` 和 `work/v4-tests/`。
+- 配额仍为 **3/5**；本地候选不占次数。若后续获授权作为第 4 次提交，提交后保留最后 **1** 次用于看到反馈后的收尾。
+- 回滚：任一继承行为回归、新字段正向/负向不符合预期、无关正文/evidence/数值/清单出现非预期差异或严格包审计失败，均不提交并回到 v3；若正式结果显示 v4 回退，下一版回到 v3 发布提交 `b7719dffd52a547c599db043f69abea86207659f`。

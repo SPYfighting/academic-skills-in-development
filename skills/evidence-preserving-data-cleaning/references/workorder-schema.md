@@ -124,3 +124,5 @@ The plan is JSON with `schema_version: "evidence-preserving-cleaning-plan/v1"`. 
 The original contract may be an object whose keys are required fields or a list of strings/objects with `name`, `key`, or `field`. Discovery preserves the raw contract and extracts those top-level names. The result always contains `case_id` and each extracted name.
 
 The cleaner structurally maps common cleaned-data, quality, ledger, lineage, review, source, uncertainty, QA, report, and status names. Explicit non-null `contract_values[name]` and `artifacts[name]` take precedence. Other names remain null and appear in `unresolved_output_contract_fields`; this is an honest partial result, not a prompt to fabricate content.
+
+Runner-level failures use the same contract mapping and result builder. Known case identity and `status: "error"` survive even if those names occur in the original contract; unknown scientific fields remain null/unresolved. Expected artifact references may be present, but `delivery_audit.json` separately records files that were never created. The audit remains record-only and the process still exits nonzero.

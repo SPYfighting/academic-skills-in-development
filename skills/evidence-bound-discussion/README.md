@@ -49,6 +49,10 @@ Version 2.0.0 keeps the v1 scientific-writing workflow unchanged and fixes one d
 
 Version 3.0.0 preserves the v2 contract-source fix and changes only the `result.artifacts` manifest. The v2 helper checked additional files named by `required_artifacts`/`required_files` but hard-coded the manifest to `discussion.md` and `result.json`. Version 3.0.0 records every contract-required artifact actually present at the final check, including additional files. If an additional required artifact is absent, `check` still exits 2 with `status=failed`, and the missing file is not falsely listed as delivered. Scientific prose, evidence bindings, word counting, source triage and defensive-expression rules are unchanged.
 
+### Required result-field completeness
+
+Version 4.0.0 preserves both earlier contract fixes and changes only validation of explicitly declared `output_contract.required_result_fields`. The v3 helper accepted additional fields through `registry.result_extra` but never checked this contract list, so a run could be `success` with a declared field absent. Version 4.0.0 checks the assembled `result` after combining standard fields and `result_extra`: every declared field must be present, otherwise `check` reports the missing names, exits 2 and sets `status=failed`. A supplied field leaves prose, evidence, word counts and the artifact manifest unchanged. This is a presence check, not a semantic validation of the field's value.
+
 ## Local synthetic example
 
 `examples/minimal_case/` contains input only, not a formal answer. To inspect discovery without creating a submission answer:

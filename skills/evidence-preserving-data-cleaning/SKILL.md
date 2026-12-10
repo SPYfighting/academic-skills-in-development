@@ -63,7 +63,7 @@ The process returns success for a fully executed but scientifically partial run.
 
 ## 4. Complete the original output contract honestly
 
-`result.json` always retains `case_id` and adds every top-level field discovered in the original `output_contract`. Common artifact names (cleaned table, quality report, ledger, lineage, review, QA) map to actual run artifacts. This mapping is structural, not a scientific answer.
+`result.json` always retains `case_id` and adds every top-level field discovered in the original `output_contract`. Common artifact names (cleaned table, quality report, ledger, lineage, review, QA) map to actual run artifacts. This mapping is structural, not a scientific answer. Runner-level exceptions use this same result builder, so a contract field named `status` or `case_id` cannot overwrite the honest error status or case identity with null.
 
 For any other required field, inspect the original contract descriptor and task. If its value can be derived from the actual cleaned table/report or is explicitly requested by the workorder, write that value into `contract_values` and rerun the same command. Otherwise leave it `null`, explain the limitation in `uncertainties`, and keep `status: "partial"`. Do not delete unresolved fields and do not manufacture a value to make QA green.
 
@@ -77,4 +77,4 @@ For any other required field, inspect the original contract descriptor and task.
 
 ## Failure handling
 
-Continue other sources when one source fails; preserve its error. Empty tables, absent headers, duplicate mapped headers, malformed rows, unsupported encodings, missing columns, and unknown operations must become visible errors or review items. Use a fresh output directory when changing the plan so obsolete artifacts cannot be mistaken for current results. This baseline directly executes CSV/TSV; extract PDF/Office tables with actual available tools and inspect the extraction before cleaning.
+Continue other sources when one source fails; preserve its error. Empty tables, absent headers, duplicate mapped headers, malformed rows, unsupported encodings, missing columns, and unknown operations must become visible errors or review items. If the runner fails before execution, inspect `result.json`: known `case_id`, `status: "error"`, errors, structural fields, and every discoverable original contract field must remain present; unknown scientific values stay null and unresolved. `delivery_audit.json` observes missing artifacts without blocking or repairing them. Use a fresh output directory when changing the plan so obsolete artifacts cannot be mistaken for current results. This baseline directly executes CSV/TSV; extract PDF/Office tables with actual available tools and inspect the extraction before cleaning.

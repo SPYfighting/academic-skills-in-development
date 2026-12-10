@@ -825,13 +825,11 @@ def main():
         output.mkdir(parents=True, exist_ok=True)
         known_case = case if "case" in locals() and isinstance(case, dict) else {}
         known_contract = contract if "contract" in locals() else None
-        failure = {"case_id": str(known_case.get("case_id") or known_case.get("caseId") or
-                                  known_case.get("id") or "unknown_case"),
-                   "status": "error", "errors": [type(exc).__name__ + ": " + str(exc)],
-                   "sources": [], "pending_human": [], "uncertainties": ["Runner failed before completion."]}
-        for name in contract_fields(known_contract):
-            failure[name] = None
-        failure["unresolved_output_contract_fields"] = contract_fields(known_contract)
+        failure = Cleaner(input_root, work, output,
+                          {"uncertainties": ["Runner failed before completion."]},
+                          known_case, known_contract).build_result(
+                              [type(exc).__name__ + ": " + str(exc)], [],
+                              [] if contract_fields(known_contract) else ["__no_output_contract_discovered__"])
         write_json(output / "result.json", failure)
         write_delivery_audit(output, failure, known_contract)
         print(json.dumps(failure, ensure_ascii=False))

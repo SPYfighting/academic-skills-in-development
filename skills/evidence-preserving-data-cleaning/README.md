@@ -10,6 +10,7 @@ A deterministic Python Skill for **published aggregate-table transcriptions with
 - Source snapshots, row lineage, human-review queue, and a quality report recomputed from final outputs.
 - Contract-preserving `result.json` plus QA for no-imputation policy, unchanged inputs, final cell/ledger agreement, row reconciliation, report recomputation, and artifact presence.
 - Additive `delivery_audit.json`: post-run contract-resolution and artifact existence/hash inventory. It is record-only, never changes result status or exit status, and never repairs a value.
+- Contract-preserving runner-level failures: the early exception path uses the same result builder as normal execution, preserving `case_id`, `status: "error"`, structural fields, and original contract keys instead of overwriting colliding keys with null. Unknown scientific values remain null and unresolved.
 
 ## Requirements
 
@@ -66,10 +67,11 @@ The evaluator normally installs this directory at `/skills/weekly-skill`. Follow
 ```bash
 python3 -B tests/test_pipeline.py
 python3 -B tests/test_delivery_audit.py
+python3 -B tests/test_early_failure_contract.py
 python3 -B scripts/validate_submission.py
 ```
 
-Tests cover discovery, contract preservation, sentinel/zero/QC behavior, exact Decimal conversion, unknown units, invalid numbers, exact duplicates, conflicting duplicates, output-derived reports, review queues, and byte-identical repeated runs. The audit tests additionally compare every v1 output hash on the same input, verify the sole additive audit file, and prove a missing artifact is recorded with exit 0 without changing `result.json`, QA, or cleaned data.
+Tests cover discovery, contract preservation, sentinel/zero/QC behavior, exact Decimal conversion, unknown units, invalid numbers, exact duplicates, conflicting duplicates, output-derived reports, review queues, and byte-identical repeated runs. The audit tests compare every v1 output hash on the same input, verify the sole additive audit file, and prove a missing artifact is recorded with exit 0 without changing `result.json`, QA, or cleaned data. The v4 tests additionally reproduce the v3 early-failure status-null defect, verify error-result/audit agreement and non-fabrication, repeat the failure deterministically, and compare every legal v3/v4 output hash.
 
 ## Scope and known limits
 
@@ -80,6 +82,7 @@ Tests cover discovery, contract preservation, sentinel/zero/QC behavior, exact D
 - Use a fresh output directory after changing source selection to avoid stale files from an earlier plan. Very wide/large tables create correspondingly large cell ledgers; no streaming or database backend is included.
 - QA consistency does not prove that a dictionary, unit factor, QC bound, or human semantic choice is scientifically correct.
 - The delivery audit observes only contract presence/resolution and referenced artifact existence/hashes. It does not repair missing outputs, validate arbitrary unreferenced files, or certify scientific correctness; its best-effort write failure is not a cleaning failure.
+- If `case.json` itself is absent or unreadable, its contract and case identity cannot be recovered; the early result honestly uses `unknown_case` and records the no-contract condition. The v4 fix preserves only information actually discovered before a runner-level failure and does not create missing core artifacts.
 
 ## License and provenance
 
