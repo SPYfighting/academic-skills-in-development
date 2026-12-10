@@ -21,7 +21,7 @@
 - v4 bundle: 3,966,325 bytes; SHA-256 `4263838e13cd364761c89636057f1c2ad5863564f4fad77170946a22d5ea03fd`; quota **4/5 used**.
 - v5.0.0 is a local final candidate copied from v3, not from v4. Its only functional change is the documented single-panel visual-QA export chain and required presence check; no chart selection, statistics, cleaning, or planning changes are included.
 - Local evidence: 13/13 isolated regressions behaved as expected; single-panel PDF rendering and PNG-copy fallback both passed 25/25; key renders were inspected. This is not a Harbor score.
-- v5.0.0 has been formally submitted as attempt `152667`, job `122909`, using tag `research-data-visualization-v5.0.0`; current state is submitted / queued and quota is 5/5. Bundle SHA-256: `008d46c3e0ff26ffa7cf2efe2311c73dee4028adc7152438264f04fbe972f87a`. This is the final attempt; no further version will be submitted.
+- v5.0.0 formally submitted as attempt `152667`, job `122909`, using tag `research-data-visualization-v5.0.0`; final Harbor score **70.0/100**, 1.0 below the v3 champion (71.0). Quota is 5/5. Bundle SHA-256: `008d46c3e0ff26ffa7cf2efe2311c73dee4028adc7152438264f04fbe972f87a`. This was the final attempt; v3 remains the champion and no further version will be submitted.
 
 ## Baseline hypothesis
 
@@ -77,4 +77,4 @@ These are local checks, not Harbor results. The v1–v4 scores and v5 local-only
 - Baseline: v3 champion, not v4.
 - Single change: single-panel rendered visual-QA JSON/page export, result/artifacts wiring, and required presence QA; PDF-first with a truthfully labelled PNG-copy fallback.
 - Validation: all 13 isolated cases met expectations; targeted normal/fallback cases passed 25/25; key renders visually inspected; v3/v5 plan and plotted data identical and single-panel SVG/PNG hashes identical.
-- Status: formally submitted as attempt `152667` (job `122909`), submitted / queued, quota 5/5. No further submission after the score regardless of outcome.
+- Status: scored, **70.0/100**; quota 5/5. The v3 champion remains 71.0; no further submission.

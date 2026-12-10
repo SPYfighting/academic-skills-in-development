@@ -630,7 +630,6 @@ def command_check(args: argparse.Namespace) -> int:
             "triage": clean.get("triage", []),
             "omitted": clean.get("omitted", []),
             "review_notes": clean.get("review_notes", []),
-            "artifacts": ["discussion.md", "result.json"],
             "output_contract": context.get("output_contract", {}),
             "output_contract_documentation": context.get("output_contract_documentation", []),
         })
@@ -640,13 +639,18 @@ def command_check(args: argparse.Namespace) -> int:
             for binding in claim["evidence"]
         ]
         uncertainties = list(context.get("discovery_warnings") or []) + list(clean.get("uncertainties") or [])
-        for artifact in required_artifacts(context.get("output_contract", {})):
+        contract_artifacts = required_artifacts(context.get("output_contract", {}))
+        for artifact in contract_artifacts:
             if artifact == "result.json":
                 continue
             if artifact == "discussion.md":
                 (out / artifact).write_text(body + "\n", encoding="utf-8")
             if not (out / artifact).is_file():
                 errors.append("Required output artifact is missing: %s." % artifact)
+        result_body["artifacts"] = [
+            artifact for artifact in contract_artifacts
+            if artifact == "result.json" or (out / artifact).is_file()
+        ]
         status = "failed" if errors else ("partial" if uncertainties else "success")
         result = {
             "case_id": context.get("case_id", "unknown"),
@@ -655,7 +659,7 @@ def command_check(args: argparse.Namespace) -> int:
             "status": status,
             "uncertainties": uncertainties + errors,
             "run_record": {
-                "skill_version": "2.0.0",
+                "skill_version": "3.0.0",
                 "stage": "check",
                 "case_path": context.get("case_path", ""),
                 "case_sha256": context.get("case_sha256", ""),

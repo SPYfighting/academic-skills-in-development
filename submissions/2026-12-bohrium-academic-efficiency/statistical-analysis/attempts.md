@@ -3,7 +3,7 @@
 | 时间（UTC） | attempt id | 分数 | 状态 | 版本 |
 |-|-|-|-|-|
 | 2026-12-09T13:25:27Z | 152499 | **69.3333** | scored / partial；job 122749；配额 1/5 | v1 / `statistical-inference-v1.0.0` |
-| 2026-12-09T15:11:21Z | 152665 | 待评分 | submitted / queued；job 122907；配额 2/5 | v2 / `statistical-inference-v2.0.0` |
+| 2026-12-09T15:11:21Z | 152665 | **70.0** | scored；job 122907；配额 2/5 | v2 / `statistical-inference-v2.0.0` |
 
 ## attempt 152499
 
@@ -25,4 +25,12 @@
 - 发布提交：`5132a41b9d18f02c0b99c7505a50c8c23deaf2a6`；固定 tag 匿名链接验证通过；本轮轨迹 18/18 可用。
 - dry-run：通过；bundle SHA-256 `8f21d2b9611503383609e723ecc0edcecf09435d476eafc36c9fd5b596e7c597`，397,388 bytes。
 - 正式提交：attempt `152665`，job `122907`；bundle `work/playground-arm-v2-formal.zip`，397,388 bytes，65 entries；SHA-256 `e36591671a115ba881eca5864a003169636f6e76a4547a24f10f72fc4347f452`。
-- 状态：submitted / queued，配额 2/5；出分前不提交第三版。
+- 状态：**scored，70.0/100**，配额 2/5；相对 v1 **+0.6667**，为当前冠军。该幅度接近评估波动，不能据此声称预检门控已证实有效。
+- Harbor 摘要仍为通用文本，无分项；不得据此推断评分细则。保留剩余 3 次，第三版仅先在本地制备候选。
+
+## v3 本地第三次提交候选（未提交）
+
+- 目录：`outputs/v3/submission/`；指定 tag：`statistical-inference-v3.0.0`。
+- 唯一变量：逐分析、数值绑定的结构化解释卡及 QA；统计公式、检验选择、预检门控、设计/单位/配对判定原则不变。
+- 本地验证：v2 的 9 项统计单测、5 项预检测试与 7 类场景通过；新增 7 项解释卡正负测试通过；15 个分析、482 项 v2/v3 精确字段比较 0 失败；本地非官方 UCI 36 项独立回算通过。详见 `work/v3-验证记录.md`。
+- 未调用平台提交、未执行 git 操作、未产生 v3 attempt、bundle 或分数；指定远端 tag/目录尚未发布。

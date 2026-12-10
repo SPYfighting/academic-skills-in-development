@@ -3,7 +3,7 @@
 | 时间（UTC） | attempt id | 分数 | 状态 | 版本 |
 |-|-|-|-|-|
 | 2026-12-09T13:23:47Z | 152495 | **67.0** | scored / partial；job 122745；配额 1/5 | v1 / `discussion-drafting-v1.0.0` |
-| 2026-12-09T15:11:02Z | 152662 | 待评分 | submitted / evaluating；job 122904；配额 2/5 | v2 / `discussion-drafting-v2.0.0` |
+| 2026-12-09T15:11:02Z | 152662 | **72.6667** | scored；job 122904；配额 2/5 | v2 / `discussion-drafting-v2.0.0` |
 
 ## attempt 152495
 
@@ -26,4 +26,13 @@
 - 发布提交：`5132a41b9d18f02c0b99c7505a50c8c23deaf2a6`；固定 tag 的目录、SKILL 和示例 SVG 匿名 HTTP 200；本轮轨迹 18/18 可用。
 - dry-run：通过；bundle `7f11203e1bed5ee4f612451d4e5ac7d9f47f1da006161b5f312397f3b66cc74e`，204,163 bytes。
 - 正式提交：attempt `152662`，job `122904`；bundle `work/playground-arm-v2-formal.zip`，204,163 bytes，47 entries；SHA-256 `012382d6a85f19ff67628f9183373c2ae54d607223b486fd0266b944582406bc`。
-- 状态：submitted / evaluating，配额 2/5；出分前不提交第三版。
+- 状态：scored，Harbor reward **0.726667**（72.6667/100），相对 v1 **+5.6667**，为当前冠军；配额 2/5，剩 3 次。
+- 评分摘要仍为 `Received and graded in full. Solid — refine for a more complete and rigorous solution.`，无分项或逐案反馈；不据此臆测失分点。
+
+## v3 本地候选（非 attempt）
+
+- 日期：2026-12-10；目录 `outputs/v3/submission/`，版本 `discussion-drafting-v3.0.0`；未提交平台。
+- 唯一变量：`result.artifacts` 由 v2 的固定两项改为最终实际存在的完整契约必需产物集合；附加必需产物缺失仍退出 2/`failed`，且不伪列为已交付。
+- 保留 v2 公共契约状态修复及全部科学写作、证据、字数与防御性表达规则。
+- 功能回归合计 81 条辅助脚本命令、28 组断言通过；严格包审计 17 个 UTF-8 文本文件、0 error。详见 `work/v3-优化方案与假设卡.md`、`work/v3-验证记录.md` 和 `work/v3-tests/`。
+- 未执行 git、发布、平台 dry-run 或正式提交；v3 没有 attempt id、bundle 或分数。

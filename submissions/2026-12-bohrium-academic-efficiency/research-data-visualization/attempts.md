@@ -111,4 +111,4 @@
 - 发布提交：`5132a41b9d18f02c0b99c7505a50c8c23deaf2a6`；固定 tag 的目录、SKILL 和示例 SVG 匿名 HTTP 200；本轮轨迹 18/18 可用。
 - dry-run：通过；bundle SHA-256 `d7ef3946d1d7f2a116d0af175900c97be8b769da288aeeb30bfada7e03466bff`，393,812 bytes。
 - 正式提交：attempt `152667`，job `122909`；bundle `work/playground-arm-v5-formal.zip`，393,812 bytes，77 entries；SHA-256 `008d46c3e0ff26ffa7cf2efe2311c73dee4028adc7152438264f04fbe972f87a`。
-- 状态：submitted / queued，配额 **5/5**。这是最后一次提交；无论结果如何均不再创建本题新 attempt。
+- 结果：**70.0/100**，相对 v3 冠军 71.0 回退 1.0；配额 **5/5**。这是最后一次提交；v3 保持冠军记录，不再创建本题新 attempt。

@@ -1,1 +1,1 @@
-https://github.com/SPYfighting/academic-skills-in-development/tree/figure-series-v1.0.0/skills/consistent-scientific-figure-series
+https://github.com/SPYfighting/academic-skills-in-development/tree/figure-series-v2.0.0/skills/consistent-scientific-figure-series

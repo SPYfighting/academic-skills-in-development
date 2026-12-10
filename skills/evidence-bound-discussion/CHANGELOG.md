@@ -1,8 +1,19 @@
 # Changelog
 
+## 3.0.0 — 2026-12-10
+
+Third submission candidate; prepared and tested locally, not submitted to the platform.
+
+- Scoped variable: completeness and truthfulness of `result.artifacts` when the contract names additional required artifacts.
+- Reproduced the v2 gap with a synthetic `delivery_note.txt`: the file existed and the run was `success`, but v2 still hard-coded the manifest to only `discussion.md` and `result.json`.
+- v3 now lists every contract-required artifact actually present at the final check. A missing additional artifact still causes exit 2 and `status=failed`, and is not listed as delivered.
+- Preserved v2's common-output-contract fix, source triage, scientific drafting, evidence validation, word counting, defensive-expression scanning and required-artifact checks.
+- Validation: the unchanged v1 representative suite passed against v1, v2 and v3 (13 commands and 6 assertion groups each). The common-contract suite passed against v2 and v3 (15 commands and 3 assertion groups each). The new artifact-manifest A/B passed 12 commands and 4 assertion groups: 81 functional helper commands and 28 assertion groups in total, excluding separate syntax and package audits.
+- v2 attempt `152662` scored 72.6667/100, +5.6667 over v1; its generic Harbor summary has no rubric-level details. No official fixed-case run, platform submission or v3 score is claimed.
+
 ## 2.0.0 — 2026-12-09
 
-Second submission candidate; prepared and tested locally, not submitted to the platform.
+Second platform submission, attempt `152662`; scored **72.6667/100** (+5.6667 over v1).
 
 - Scoped variable: accurate handling of the real output-contract source and resulting delivery status.
 - Fixed the v1 behavior that classified the absence of an inline `output_contract` as an unresolved uncertainty even when `common/output-requirements.md` had been discovered and read into `task_files`.
@@ -10,7 +21,7 @@ Second submission candidate; prepared and tested locally, not submitted to the p
 - Preserved the failure behavior when neither a structured contract nor the common document exists: explicit warning and `status=partial`.
 - Kept source triage, model-authored scientific drafting, claim/evidence validation, word counting, defensive-expression scanning and required artifacts unchanged.
 - Validation: the unchanged v1 suite passed against both v1 and v2 (13 commands and 6 assertion groups per run). Common-contract English/Chinese A/B plus the missing-contract fault path passed (15 commands, 3 assertion groups). v1 reproduced `partial`; v2 produced `success` with identical prose and evidence when the common document existed.
-- No official C01—C03 run, official DeepSeek Harness run or v2 score is claimed.
+- No official C01—C03 local run or official DeepSeek Harness local run is claimed; the 72.6667 score is the platform result for attempt `152662`, not a locally reproduced benchmark.
 
 ## 1.0.0 — 2026-12-09
 

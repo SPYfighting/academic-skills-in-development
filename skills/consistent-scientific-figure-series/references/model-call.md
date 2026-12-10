@@ -39,9 +39,11 @@ inside the canvas. Produce a clean draft for editable vector reconstruction.
 
 ## Recording and review
 
-- One completed record per changed figure in `generation_runs.json`; include failures too.
+- Append one record per actual invocation immediately after it returns; include failures and give retries separate records. Every changed figure needs a completed record.
+- Set `model_call: true` only for an actual image-model request, and `synthetic: false` only for a real run. If no request was made, record `model_call: false`; never use these flags to make a manual fallback look generated.
 - Save actual drafts under `/app/work/model/`, never as substitutes for final editable SVG.
 - Inspect draft vs source before reconstruction. Model aesthetics never override the content map.
 - The final PNG must be exported from the final SVG. Do not copy the model draft to the final PNG path.
-- A real run uses `synthetic: false`; `--allow-synthetic` is forbidden outside local fixture tests.
+- After the current SVG/PNG pair is ready, run `scripts/checkpoint.py` before the next model invocation. It reports `model_calls` by counting only records explicitly marked as real calls.
+- `--allow-synthetic` is forbidden outside local fixture tests. Synthetic checkpoints always remain `partial`, even if structural QA passes.
 - If no image tool is available or the call fails, report `partial`/`failed`; a manually drawn fallback is not a completed model run.

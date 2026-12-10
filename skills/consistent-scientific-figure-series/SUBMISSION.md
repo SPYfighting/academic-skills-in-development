@@ -8,12 +8,13 @@
 
 ## 好作品
 
-`SKILL.md` 是执行入口，按“发现案例 → 冻结映射/保护/样式 → 每图实际调用生图模型并检查草稿 → 可编辑 SVG 重建与 PNG 导出 → result 组装 → 自动 QA 与人工视觉复核”执行。模型结果必须实际用于画稿；只写提示词或只运行确定性脚本不算完成。
+`SKILL.md` 是执行入口，按“发现案例 → 冻结映射/保护/样式 → 当前图实际调用生图模型并检查草稿 → 可编辑 SVG 重建与 PNG 导出 → 逐图检查点 → 下一图 → 全系列视觉复核与最终完成门”执行。模型结果必须实际用于画稿；只写提示词或只运行确定性脚本不算完成。v2 唯一变量是每图完成后、下一模型调用前原子落盘当前产物与部分结果，并把 `success` 绑定到全图产物/契约 QA、每图真实调用记录和视觉复核；样式系统、映射 schema 和 v1 契约检查未改。
 
 - `scripts/discover_case.py`：发现输入、原始 `output_contract`、必需产物和结果字段。
 - `scripts/validate_config.py`、`schema_check.py`、`schemas/`：校验映射/样式 schema、对象/资产/节点/边引用、节点数、保护文本和新增替换继承关系。
 - `scripts/qa.py`：检查可编辑矢量结构、实时文本、语义图层、节点身份和数量、对象/样式/渲染令牌、调色板、字体声明、边端点/方向/箭头、保护文本、PNG chunk/CRC、生成记录以及文件和结果字段契约。
 - `scripts/build_result.py`：从本次映射和生成记录组装实际结果；合成记录强制 `partial`，未知必需字段必须显式补值。
+- `scripts/checkpoint.py`：v2 新增的唯一执行机制；每图原子写入配置、调用记录、`result.json` 与 `qa.json`，`result.checkpoint.model_calls` 只计明确 `model_call: true` 且非合成的调用记录，缺图、缺真实记录或未视觉复核时拒绝最终成功。
 - `scripts/package_qa.py`：检查 frontmatter、三段提交说明、文本类型、UTF-8、数量/大小、符号链接、二进制、凭证样式串和 GitHub 链接。
 - `references/`：模型调用协议、内容与样式规则、SVG 语义标注及 QA 边界。
 - `examples/minimal_series/`：三张手写合成 SVG 及输入/配置，仅用于测试，不是正式答案。
@@ -22,12 +23,14 @@
 
 ## 好效果
 
-2026-12-09 在本地使用 Python 3 执行：
+v1 attempt `152500` 的平台事实为 **64.75/100**、`scored / partial`、`trace_factor=1`，配额 1/5；摘要仅为通用文本 `Received and graded in full. Solid — refine for a more complete and rigorous solution.`，没有分项。因此 v2 不把任何提升归因于未知评分权重，也不声称已经获得 v2 分数。
+
+2026-12-10 在本地使用 Python 3 复跑 v1 与 v2 结构测试。v1 复跑仍为 `ok: true`、3 图、100 项正向检查、`model_calls: 0`。v2 实际命令为：
 
 ```bash
-python3 outputs/submission/scripts/selftest.py --work "$PWD/work/test-results"
+PYTHONDONTWRITEBYTECODE=1 python3 outputs/v2/submission/scripts/selftest.py --work "$PWD/work/v2-test-results/final"
 ```
 
-实际结果为 `ok: true`、`model_calls: 0`、`positive_figures: 3`。正向系列含重绘统一、替换、新增三张画稿，100 项结构/配置/契约检查全部通过。故障注入均按预期被检出：保护文本改变、节点丢失、边反向、PNG 缺失、样式令牌错误、映射节点数不一致、`result.json` 必需字段删除；另有未加本地合成许可时拒绝合成生成记录的测试。结果保存在题目目录 `work/test-results/summary.json`、`positive-qa-pass.json` 和各命令日志。
+v2 结果为 `ok: true`、`model_calls: 0`、`positive_figures: 3`，原 100 项正向检查继续全过。原故障注入均被检出：保护文本改变、节点丢失、边反向、PNG 缺失、样式令牌错误、映射节点数不一致、`result.json` 必需字段删除，以及合成运行未获本地许可时冒充真实。新增正向测试实际依次写入 fig-a、fig-b、fig-c 三个检查点，前两次保持 `partial` 且已落盘图片不丢，第三次结构 QA 全过但仍因合成属性保持 `partial`。新增负向测试分别拒绝合成全图请求成功、缺 PNG 请求成功、以及把没有 `model_call: true` 的伪造非合成记录用于成功收尾。结果保存在 `work/v2-test-results/final/summary.json`、各命令日志与包审计 JSON。
 
-未使用公开隐藏案例，未调用生图模型，未进行视觉质量或科学正确性的模型基准评分，也未声称 PNG 与模型输出语义等价。本地 PNG 只是测试解析器用的临时合成图，未放入提交包。当前自动检查不能判断科学陈述是否真正正确、素材是否语义恰当、图像是否美观，也不能完整计算 CSS、检测所有重叠或验证字体渲染；这些由 Harness Agent 对最终 PNG 逐图复核。内部 schema 校验器只实现随包 schema 所需子集，复杂案例的特殊 `output_contract` 字段可能仍需 Agent 显式映射。
+本会话没有官方固定案例包（此前下载受 Vouch 凭据限制），没有调用生图模型，真实执行路径和真实图片质量仍为**未验证**；v2 平台效果亦未验证。本地 PNG 只是测试解析器用的临时合成图，不是模型生成科学答案，未放入提交包。当前自动检查不能判断科学陈述是否真正正确、素材是否语义恰当、图像是否美观，也不能完整计算 CSS、检测所有重叠或验证字体渲染；这些由 Harness Agent 对最终 PNG 逐图复核。内部 schema 校验器只实现随包 schema 所需子集，复杂案例的特殊 `output_contract` 字段可能仍需 Agent 显式映射。

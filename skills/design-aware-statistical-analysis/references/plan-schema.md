@@ -133,6 +133,12 @@ Types:
 
 PNG and editable SVG are written from the same loaded data. Units appear on group axes when known.
 
+## Generated interpretation records
+
+No additional plan field is required. After each planned analysis, `analyze.py` attaches an `interpretation_record` generated solely from that result and writes all records to `analysis/interpretation_index.json`. This applies to descriptive, completed, limited, and failed analyses. The record contains exact copies of the parent statistic/df/p, estimate/CI and effect-size/CI, plus arithmetic direction, units/dimensionless meaning, p-value interpretation, warnings, and a cautious narrative. It does not recompute statistics or infer design, units, pairing, endpoint valence, exclusions, methods, practical importance, or causality.
+
+The report includes each narrative. `verify.py` rejects missing cards, numerical mismatches, incorrect direction/unit bindings, missing report narratives, and stale indexes. Preserve limited/failed cards and their limitations rather than editing them into apparent success.
+
 ## Contract references
 
 Map original `output_contract` fields to current-run objects, never hand-copied numbers:

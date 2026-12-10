@@ -2,6 +2,8 @@
 
 This is a new, self-contained Python/text implementation. No external source code, fonts, images, model weights, credentials, or third-party binaries are bundled. All example science and SVG artwork are synthetic and hand-written for this package.
 
+v2 is derived from the author's own v1 package at release commit `0879f77b362ee41437740626076ac3015f8f3cb2`, tag `figure-series-v1.0.0`, under the same bundled MIT license. The v2 code change is limited to per-figure checkpoint/finalization logic and its synthetic regression tests; mapping, style-token, SVG-content-protection, and case-contract checking semantics are retained. The candidate locator names `figure-series-v2.0.0`, but this notice does not claim that the tag has been deployed or that v2 has been submitted or scored.
+
 The following works were read for workflow/specification ideas; no code or expressive text was copied:
 
 1. **W3C Scalable Vector Graphics (SVG) 2**, Candidate Recommendation Snapshot, 2026-10-06. <https://www.w3.org/TR/2026/CR-SVG2-20261006/> and license <https://www.w3.org/copyright/software-license/> (W3C Software and Document License, 2023). Used concepts: XML vector structure, styleable graphics, live text/tspan, and scalable resolution-independent output.

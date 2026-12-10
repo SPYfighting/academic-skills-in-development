@@ -140,14 +140,14 @@ After any edit, update `registry.json` and rerun `register`. The helper cannot p
 python3 /skills/weekly-skill/scripts/discussion_tool.py check --work /app/work --out /app/output
 ```
 
-Inspect every warning as well as every error. Warnings are lexical review aids and do not invalidate necessary scientific language; unresolved factual uncertainty belongs in `uncertainties`, not in a defensive sentence. If the real contract requires an additional result field, preserve the unified outer fields and supply the additional field through `result_extra`. If it requires an additional artifact, create that artifact honestly before running `check`; never claim an artifact that does not exist.
+Inspect every warning as well as every error. Warnings are lexical review aids and do not invalidate necessary scientific language; unresolved factual uncertainty belongs in `uncertainties`, not in a defensive sentence. If the real contract requires an additional result field, preserve the unified outer fields and supply the additional field through `result_extra`. If it requires an additional artifact, create that artifact honestly before running `check`; never claim an artifact that does not exist. `result.artifacts` lists every contract-required artifact actually present at the final check, including additional files; a missing required file remains an error and is not listed as delivered.
 
 The command writes:
 
 - `/app/output/discussion.md`: the complete editable discussion only;
 - `/app/output/result.json`: `case_id`, `result`, `evidence`, `status`, `uncertainties`, plus a deterministic run record and QA results.
 
-`result` contains the full body, paragraph and claim mappings, triage, omissions, word-count details, the discovered contract and any common contract-document paths. `status=success` means structural checks passed with no unresolved uncertainties, **not** that the helper proved scientific correctness; lexical findings remain review warnings. The model remains responsible for the final semantic review.
+`result` contains the full body, paragraph and claim mappings, triage, omissions, word-count details, the discovered contract, any common contract-document paths and the actual contract-required artifact manifest. `status=success` means structural checks passed with no unresolved uncertainties, **not** that the helper proved scientific correctness; lexical findings remain review warnings. The model remains responsible for the final semantic review.
 
 ## Failure handling and budget
 

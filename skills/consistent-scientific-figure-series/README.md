@@ -8,6 +8,7 @@ A loadable text Skill for a Harness Agent that must **actually call an environme
 - Freezes an asset → object → figure/node mapping plus scientific statements, exact text, orientation, node counts, and directed edges.
 - Stores palette, typography, strokes, layout, object geometry/icon and render variants as explicit reusable tokens.
 - Requires one inspected model draft per changed figure, then editable SVG reconstruction and SVG-derived PNG export.
+- **v2 single change:** atomically checkpoints each completed figure's SVG/PNG, configs, invocation log, result, and QA before the next model call. Final success is bound to complete artifacts, explicit real-call records, visual review, and QA; partial snapshots never masquerade as complete.
 - Validates mapping/style schemas, SVG semantics, protected text, node/edge counts and direction, PNG structure, generation records, required files, and mandatory `result.json` fields.
 - Makes `replace`/`add` inherit an existing figure and style version rather than starting a new visual language.
 
@@ -37,7 +38,7 @@ Run from this directory, with scratch **outside** the package:
 python3 scripts/selftest.py --work /app/work/consistent-series-selftest
 ```
 
-The test uses three hand-written SVG fixtures (`restyle`, `replace`, `add`) and creates temporary structurally valid PNGs. It runs discovery, schema/reference validation, result assembly, 100 positive QA checks, seven negative fault-injection cases, a guard proving synthetic runs fail without the explicit local-only flag, and the text-package contract check. It makes **zero model calls** and is not a visual-quality benchmark. See `SUBMISSION.md` for the actual recorded run.
+The test uses three hand-written SVG fixtures (`restyle`, `replace`, `add`) and creates temporary structurally valid PNGs. It runs discovery, schema/reference validation, result assembly, 100 positive QA checks, the original seven negative fault-injection cases, the original synthetic-run guard, three incremental checkpoint states, and new guards against synthetic finalization, missing-PNG finalization, and records lacking `model_call: true`. The final package check is asserted rather than merely reported. It makes **zero model calls** and is not a visual-quality benchmark. See `SUBMISSION.md` and `CHANGELOG.md` for the actual recorded run.
 
 Package-only check:
 
@@ -50,9 +51,14 @@ Individual commands:
 ```bash
 python3 scripts/discover_case.py --input /input --work /app/work
 python3 scripts/validate_config.py --mapping /app/work/asset_map.json --style /app/work/style.json --input /input
-python3 scripts/build_result.py --case /input/case.json --mapping /app/output/asset_map.json --runs /app/output/generation_runs.json --result /app/output/result.json --status partial
-python3 scripts/qa.py --case /input/case.json --mapping /app/output/asset_map.json --style /app/output/style.json --runs /app/output/generation_runs.json --result /app/output/result.json --output /app/output --report /app/output/qa.json
+python3 scripts/checkpoint.py --case /input/case.json --mapping /app/work/asset_map.json --style /app/work/style.json --runs /app/work/generation_runs.json --output /app/output
+# Only after actual final-PNG review and complete real generation:
+python3 scripts/checkpoint.py --case /input/case.json --mapping /app/work/asset_map.json --style /app/work/style.json --runs /app/work/generation_runs.json --output /app/output --visual-review-passed --request-success
 ```
+
+## v2 candidate scope and baseline
+
+v1 attempt `152500` scored **64.75/100** (`scored / partial`, `trace_factor=1`); its generic summary contained no per-dimension breakdown. The v1 release was commit `0879f77b362ee41437740626076ac3015f8f3cb2`, tag `figure-series-v1.0.0`. v2 therefore changes only checkpoint/finalization scheduling and provenance binding, not the style system, asset mapping, SVG semantics, or contract checker. No v2 platform score or real-model quality result is claimed, and the v2 tag link is a required candidate locator rather than evidence of deployment.
 
 ## Boundaries
 

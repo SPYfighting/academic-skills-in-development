@@ -1,6 +1,6 @@
 ---
 name: design-aware-statistical-analysis
-description: "Compile exact task/output-contract requirements into a traceability-gated analysis plan, then analyze real CSV, TSV, JSON, or SQLite research data with explicit units, missing/duplicate/outlier accounting, independent or paired and multi-group or categorical design checks, SciPy/statsmodels inference, effect sizes, confidence intervals, multiplicity control, cautious interpretation, and independent QA. Use when statistical results must be complete, executable, and auditable rather than p-value-only."
+description: "Compile exact task/output-contract requirements into a traceability-gated analysis plan, then analyze real CSV, TSV, JSON, or SQLite research data with explicit units, missing/duplicate/outlier accounting, independent or paired and multi-group or categorical design checks, SciPy/statsmodels inference, effect sizes, confidence intervals, multiplicity control, per-analysis numerically bound interpretation cards, and independent QA. Use when statistical results must be complete, executable, and auditable rather than p-value-only."
 ---
 
 # Design-aware statistical analysis
@@ -106,6 +106,8 @@ python3 -B /skills/weekly-skill/scripts/analyze.py \
 
 The runner first enforces the current passed preflight, copies `plan_review.md` and `analysis/task_contract.json` into the output, snapshots inputs under work, records source hashes and versions, writes cleaned tables and change ledgers, computes analyses, renders only planned figures, writes `report.md`, and checkpoints `result.json`. Exit code 2 means an honest partial/limited or preflight-blocked result; inspect it rather than hiding the failure.
 
+Every planned analysis receives an `interpretation_record`, including descriptive, limited, and failed analyses. The card is generated from the current result—not hand-copied or recomputed—and binds method/status/statistic/df/p, estimate/CI, effect/CI, arithmetic direction, units, warnings, and cautious narrative. Read `analysis/interpretation_index.json` and the per-analysis report cards. Direction never supplies endpoint valence: do not turn A−B into “better” without actual task evidence. Null statistic/p in limited output means not estimable, not no effect. Do not remove or manually rewrite a card to make QA pass; fix the underlying analysis or preserve the limitation.
+
 ## 4. Independently verify and inspect
 
 ```bash
@@ -113,7 +115,7 @@ python3 -B /skills/weekly-skill/scripts/verify.py \
   --output /app/output --plan /app/work/analysis_plan.json
 ```
 
-Read `/app/output/qa.json`, `result.json`, `plan_review.md`, `analysis/task_contract.json`, `report.md`, analysis tables, cleaning changes, and figures. QA independently recomputes Welch/Student/Mann–Whitney, classic ANOVA, paired-wide t, and chi-square results where applicable, plus preflight coverage, plan evidence, artifacts, contract gaps, and case identity. Passing QA does not validate a wrong scientific design.
+Read `/app/output/qa.json`, `result.json`, `plan_review.md`, `analysis/task_contract.json`, `analysis/interpretation_index.json`, `report.md`, analysis tables, cleaning changes, and figures. QA independently recomputes Welch/Student/Mann–Whitney, classic ANOVA, paired-wide t, and chi-square results where applicable, plus preflight coverage, plan evidence, artifacts, contract gaps, and case identity. It also rejects missing interpretation cards, card/parent numerical mismatches, incorrect arithmetic direction or unit binding, missing report narratives, and stale indexes. Passing QA does not validate a wrong scientific design.
 
 Check that:
 
@@ -124,6 +126,8 @@ Check that:
 - multi-group pairwise results have Tukey HSD or Holm adjustment;
 - assumptions and warnings are visible, including low-power small-sample diagnostics;
 - every original required contract field is populated by a computed reference or remains `null` with a specific pending item;
+- every analysis, including descriptive/limited/failed, has a card whose statistic/df/p, estimate/CI and effect/CI exactly match the parent analysis and whose narrative appears in the report;
+- card direction is arithmetic and units/dimensionless meanings agree with the declared plan; `analysis/interpretation_index.json` matches all cards;
 - interpretation does not call non-significance equivalence, a CI an individual range, or an association causation.
 
 ## Outputs
@@ -133,13 +137,14 @@ Check that:
 | `result.json` | Original `case_id` and contract fields, status, sources, analyses, planning/preflight coverage, quality, changes, uncertainties, pending review, runtime |
 | `plan_review.md`, `analysis/task_contract.json` | Exact task-line sources, requirement dispositions, contract leaves, and preflight findings |
 | `cleaned/*.csv` | Tables after only explicitly authorized duplicate policies |
-| `analysis/*.json`, `*.csv` | Full statistical payload and tabular estimates |
+| `analysis/*.json`, `*.csv` | Full statistical payload, per-analysis `interpretation_record`, and tabular estimates |
+| `analysis/interpretation_index.json` | All current interpretation cards keyed by analysis id |
 | `analysis/*.sql` | Actual read-only SQLite query when applicable |
 | `figures/*.png`, `*.svg` | Planned data-driven preview and editable vector |
 | `report.md` | Answer-first numerical interpretation, methods, quality and limitations |
 | `run.log` | Actual stage records and failures |
-| `qa.json` | Independent numerical and structural checks |
+| `qa.json` | Independent numerical, structural, contract, and interpretation-binding checks |
 
 ## Boundaries
 
-No experimental design, sample-size planning, automated causal claims, silent imputation, arbitrary outlier deletion, or guarantee of practical importance. The compiler/preflight does not understand scientific semantics or prove completeness beyond exact task lines and the supplied contract. Fisher exact is supported for 2×2 tables; larger sparse tables receive a chi-square warning rather than a false exact result. Unknown units permit limited numerical output but block domain-complete status. If a source or query fails, preserve successful stages and identify the exact failed source/stage.
+No experimental design, sample-size planning, automated causal claims, silent imputation, arbitrary outlier deletion, or guarantee of practical importance. The compiler/preflight does not understand scientific semantics or prove completeness beyond exact task lines and the supplied contract. Interpretation cards prove numerical provenance and consistent arithmetic wording, not study-design validity or domain importance. Fisher exact is supported for 2×2 tables; larger sparse tables receive a chi-square warning rather than a false exact result. Unknown units permit limited numerical output but block domain-complete status. If a source or query fails, preserve successful stages and identify the exact failed source/stage.

@@ -2,6 +2,15 @@
 
 本仓库记录 Bohrium Playground 比赛技能与提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## 第三轮单变量优化候选 — 2026-12-10
+
+- 已出分：讨论 v2 `152662`=**72.6667**，较 v1 +5.6667，成为冠军；科研数据清洗 v2 `152664`=**69.6667**，较 v1 71.0 回退 1.3333；统计 v2 `152665`=**70.0**，较 v1 +0.6667；系列图 v1 `152500`=**64.75**；可视化 v5 `152667`=**70.0**，配额 5/5，停止迭代。
+- `evidence-bound-discussion` v3：从 v2 冠军分支，唯一变量为 `result.artifacts` 登记最终实际存在的完整契约必需产物；缺文件仍 failed 且不伪列。主流程复跑 40 条命令、13 组断言通过。
+- `evidence-preserving-data-cleaning` v3：v2 严格适配/预检假设未转化为增益，回到 v1 冠军；唯一变量为事后、非阻断 `delivery_audit.json`。v1 既有 10 个输出文件与 v3 同名同 SHA-256，科学结果、状态与 QA 不变。
+- `design-aware-statistical-analysis` v3：从 v2 冠军分支，唯一变量为逐分析、数值绑定的结构化解释卡与 QA；21 项单测、7 类场景、15 个分析共 482 项 v2/v3 数值一致性比较及 UCI 36 项独立回算通过。
+- `consistent-scientific-figure-series` v2：唯一变量为逐图原子检查点与完整真实运行完成门；样式、映射、内容保护与既有 QA 算法不变。本地 100 项结构检查、原故障注入和新增门控测试通过；`model_calls=0`，真实图像模型路径仍未验证。
+- 文献清洗 `152496` 仍为 JudgeUnavailable / pending_review，没有成绩，不纳入本轮“已出分题目”的提交范围。所有 Harbor 摘要仍为通用文本，不据此推断具体评分细则。
+
 ## 四题反馈驱动优化 — 2026-12-09
 
 - `evidence-bound-discussion` v2：唯一变量为公共 `common/output-requirements.md` 的契约状态归属；v1 可复现误标 partial，v2 在正文和证据逐字一致时修正为 success；缺契约仍 partial。主流程复跑 28 条命令、9 组断言通过。

@@ -38,12 +38,12 @@ submissions/<period>/<challenge>/    每道题的提交记录：challenge id、a
 |-|-|-|
 | [source-bound-schematic](skills/source-bound-schematic/) | 从材料抽取实体/关系/数据，生成或编辑可追溯的科研示意图（SVG/PDF/PNG），带证据表与导出检查 | v3 最佳 69/100；v5 为最新功能版 |
 | [replayable-scientific-analysis](skills/replayable-scientific-analysis/) | 将 CSV/TSV/JSON/SQLite 推进为可复算的清洗、连接、统计、分类、作图、报告与嵌套契约回填结果 | v1 72/100；v2 69.3333/100；v3 72.6667/100；v4 77/100；v5 待评分；best 为 v4 |
-| [evidence-bound-discussion](skills/evidence-bound-discussion/) | 仅依据研究记录起草完整讨论，分离事实、未验证问题与未来建议，逐主张绑定证据并预防冗余防御表达 | v1 67.0；v2 修正公共契约来源状态，tag `discussion-drafting-v2.0.0` |
+| [evidence-bound-discussion](skills/evidence-bound-discussion/) | 仅依据研究记录起草完整讨论，分离事实、未验证问题与未来建议，逐主张绑定证据并预防冗余防御表达 | v2 attempt `152662`：72.6667（冠军）；v3 补契约产物清单，tag `discussion-drafting-v3.0.0` |
 | [traceable-literature-cleaning](skills/traceable-literature-cleaning/) | 文献抽取表的字段/单位标准化、行级来源溯源、上下文去重与冲突复核 | v1 attempt `152496`：JudgeUnavailable，未评分；tag `literature-cleaning-v1.0.0` |
-| [evidence-preserving-data-cleaning](skills/evidence-preserving-data-cleaning/) | 按审核工单处理汇聚表转录故障，保留原值、行谱系和回算质量报告，不填补缺失或无效源值 | v1 71.0；v2 显式工单适配与预检，tag `research-cleaning-v2.0.0` |
-| [design-aware-statistical-analysis](skills/design-aware-statistical-analysis/) | 按研究设计选择统计方法，交付效应量、区间、诊断、多重比较和独立数值 QA | v1 69.3333；v2 任务/契约预检门控，tag `statistical-inference-v2.0.0` |
-| [research-data-visualization](skills/research-data-visualization/) | 按数据结构与分析目的生成可复算科研图，交付 SVG/PDF/PNG、数据回算与渲染后视觉 QA | v3 冠军 71.0；v4 67.6667 回退；v5 单图视觉 QA 收尾，tag `research-data-visualization-v5.0.0` |
-| [consistent-scientific-figure-series](skills/consistent-scientific-figure-series/) | 通过素材映射、样式令牌和内容保护完成系列图统一、新增与替换，交付 SVG/PNG 和复用配置 | v1 attempt `152500`：evaluating；tag `figure-series-v1.0.0` |
+| [evidence-preserving-data-cleaning](skills/evidence-preserving-data-cleaning/) | 按审核工单处理汇聚表转录故障，保留原值、行谱系和回算质量报告，不填补缺失或无效源值 | v1 71.0（冠军）；v2 69.6667 回退；v3 非阻断交付审计，tag `research-cleaning-v3.0.0` |
+| [design-aware-statistical-analysis](skills/design-aware-statistical-analysis/) | 按研究设计选择统计方法，交付效应量、区间、诊断、多重比较和独立数值 QA | v2 attempt `152665`：70.0（冠军）；v3 数值绑定解释卡，tag `statistical-inference-v3.0.0` |
+| [research-data-visualization](skills/research-data-visualization/) | 按数据结构与分析目的生成可复算科研图，交付 SVG/PDF/PNG、数据回算与渲染后视觉 QA | v3 冠军 71.0；v5 attempt `152667`：70.0；配额 5/5，停止迭代 |
+| [consistent-scientific-figure-series](skills/consistent-scientific-figure-series/) | 通过素材映射、样式令牌和内容保护完成系列图统一、新增与替换，交付 SVG/PNG 和复用配置 | v1 attempt `152500`：64.75；v2 逐图原子检查点与真实性完成门，tag `figure-series-v2.0.0` |
 
 ## 技能来源
 

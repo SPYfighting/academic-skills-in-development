@@ -70,7 +70,7 @@ For predominantly Latin text, `word_count` counts alphanumeric tokens, retaining
 - `status`;
 - `uncertainties`.
 
-It also writes `run_record` with input hashes, semantic-review disclaimer, errors and lexical warnings. `discussion.md` contains only the body. Additional files named by machine-readable `required_artifacts` or `required_files` are checked; create them separately when required.
+It also writes `run_record` with input hashes, semantic-review disclaimer, errors and lexical warnings. `discussion.md` contains only the body. Additional files named by machine-readable `required_artifacts` or `required_files` are checked; create them separately when required. `result.artifacts` lists the complete contract-required set actually present at the final check, including additional files. A missing required artifact produces an error and is omitted from that delivered-artifact list rather than being falsely claimed.
 
 - `success`: no structural errors and no declared/discovery uncertainties; semantic correctness still requires model review.
 - `partial`: no structural errors but unresolved uncertainties remain.

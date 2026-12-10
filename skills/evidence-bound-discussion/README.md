@@ -37,13 +37,17 @@ For another installation root, replace `/skills/weekly-skill` with the actual Sk
 ## Outputs
 
 - `discussion.md`: only the full discussion body, ready to edit;
-- `result.json`: `case_id`, `result`, `evidence`, `status`, `uncertainties`, claim/source mappings, word counts and run QA.
+- `result.json`: `case_id`, `result`, `evidence`, `status`, `uncertainties`, claim/source mappings, word counts, the actual contract-required artifact manifest and run QA.
 
 The prose does not contain evidence tables, paragraph IDs or self-assessment. Those remain in the run record. If the supplied contract names additional result fields or artifacts, follow that contract before the final check.
 
 ### Contract-source handling
 
 Version 2.0.0 keeps the v1 scientific-writing workflow unchanged and fixes one delivery-status issue. When no inline/JSON `output_contract` exists but discovery finds `common/output-requirements.md`, the model must read that full document in `context.task_files`. The helper records its path in `output_contract_documentation` and treats it as a real contract source, not an unresolved uncertainty. A complete conforming run can therefore be `success` rather than being forced to `partial` solely because the contract lives in `common/`. If neither contract form is present, the explicit discovery warning and `partial` status remain.
+
+### Artifact-manifest completeness
+
+Version 3.0.0 preserves the v2 contract-source fix and changes only the `result.artifacts` manifest. The v2 helper checked additional files named by `required_artifacts`/`required_files` but hard-coded the manifest to `discussion.md` and `result.json`. Version 3.0.0 records every contract-required artifact actually present at the final check, including additional files. If an additional required artifact is absent, `check` still exits 2 with `status=failed`, and the missing file is not falsely listed as delivered. Scientific prose, evidence bindings, word counting, source triage and defensive-expression rules are unchanged.
 
 ## Local synthetic example
 

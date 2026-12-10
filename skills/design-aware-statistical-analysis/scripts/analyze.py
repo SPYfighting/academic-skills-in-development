@@ -22,6 +22,7 @@ import pandas as pd
 import scipy
 import statsmodels
 
+from interpretation import build_interpretation_record
 from stats_methods import categorical, correlation, describe, independent_groups, paired, number
 
 
@@ -237,6 +238,7 @@ class AnalysisRun:
                                      "report": "report.md" if (self.output / "report.md").is_file() else None,
                                      "plan_review": "plan_review.md" if self.preflight else None,
                                      "task_contract": "analysis/task_contract.json" if self.preflight else None,
+                                     "interpretation_index": "analysis/interpretation_index.json" if (self.output / "analysis" / "interpretation_index.json").is_file() else None,
                                      "figures": self.figures,
                                      "analysis_tables": [a.get("table") for a in self.analyses.values() if a.get("table")]},
                        "errors": self.errors, "warnings": self.warnings,
@@ -488,15 +490,24 @@ class AnalysisRun:
                 relative_csv = "analysis/" + analysis_id + ".csv"
                 table.to_csv(self.output / relative_csv, index=False, encoding="utf-8")
                 result["table"] = relative_csv
+                result["interpretation_record"] = build_interpretation_record(analysis_id, result)
                 write_json(self.output / relative_json, result)
                 self.analyses[analysis_id] = result
                 self.log("analysis", "completed", id=analysis_id, status=result.get("status"), method=result.get("method"))
             except Exception as exc:
                 message = type(exc).__name__ + ": " + str(exc)
                 self.errors.append({"stage": "analysis", "id": analysis_id, "error": message})
-                self.analyses[analysis_id] = {"type": spec.get("type"), "status": "failed", "error": message}
+                failed = {"type": spec.get("type"), "status": "failed", "error": message}
+                failed["interpretation_record"] = build_interpretation_record(analysis_id, failed)
+                write_json(self.output / "analysis" / (analysis_id + ".json"), failed)
+                self.analyses[analysis_id] = failed
                 self.log("analysis", "failed", id=analysis_id, error=message, traceback=traceback.format_exc())
             self.checkpoint("running")
+
+    def write_interpretation_index(self):
+        records = {analysis_id: result.get("interpretation_record")
+                   for analysis_id, result in self.analyses.items()}
+        write_json(self.output / "analysis" / "interpretation_index.json", records)
 
     def render_figures(self):
         specs = self.plan.get("figures") or []
@@ -639,14 +650,19 @@ class AnalysisRun:
                   "## Statistical results", ""]
         for analysis_id, result in self.analyses.items():
             lines += ["### " + analysis_id, ""]
+            record = result.get("interpretation_record")
+            if record:
+                lines += ["#### Interpretation card", "", record["narrative"], "",
+                          "Arithmetic directions: `" + json.dumps(record["direction"], ensure_ascii=False) + "`.",
+                          "Units: `" + json.dumps(record["units"], ensure_ascii=False) + "`.", ""]
+            else:
+                lines += ["Interpretation card missing; QA must reject this output.", ""]
             if result.get("status") == "failed":
                 lines += ["Failed: " + result.get("error", "unknown error"), ""]
                 continue
             lines.append(f"Status: `{result.get('status')}`. Design: `{result.get('design', result.get('type'))}`. Method: `{result.get('method', 'descriptive')}`.")
             if result.get("selection_reason"):
                 lines.append("Selection: " + result["selection_reason"])
-            if result.get("interpretation"):
-                lines += ["", result["interpretation"]]
             if result.get("p_value") is not None:
                 lines.append(f"Test statistic={result.get('statistic')}; df={result.get('df')}; p={result['p_value']:.7g}.")
             lines += ["", "Missing handling: `" + json.dumps(jsonable(result.get("missing_handling")), ensure_ascii=False) + "`", ""]
@@ -679,6 +695,7 @@ class AnalysisRun:
             self.load()
             self.checkpoint("running")
             self.run_analyses()
+            self.write_interpretation_index()
             self.render_figures()
             self.write_report()
             _, gaps = self.materialize_contract()

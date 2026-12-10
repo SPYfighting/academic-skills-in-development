@@ -19,8 +19,8 @@ from collections import Counter, defaultdict
 from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN
 from pathlib import Path
 
+from delivery_audit import write_delivery_audit
 from discover import contract_fields, decode, find_contract, read_json, sha256
-from prepare_plan import preflight_plan
 
 LEDGER_COLUMNS = [
     "event_id", "source", "row_number", "column", "original_value", "action",
@@ -811,12 +811,9 @@ def main():
         found = find_contract(case)
         contract = found[0] if found else None
         plan = read_json(Path(args.plan))
-        preflight = preflight_plan(plan, input_root, case, contract)
-        write_json(work / "execution_preflight.json", preflight)
-        if preflight["status"] != "ok":
-            raise ValueError("execution preflight failed: " + " | ".join(preflight["errors"]))
         cleaner = Cleaner(input_root, work, output, plan, case, contract)
         result = cleaner.execute()
+        write_delivery_audit(output, result, contract)
         print(json.dumps({"status": result["status"], "case_id": result["case_id"],
                           "sources": len(result["sources"]),
                           "manual_review_groups": len(result["pending_human"]),
@@ -833,9 +830,10 @@ def main():
                    "status": "error", "errors": [type(exc).__name__ + ": " + str(exc)],
                    "sources": [], "pending_human": [], "uncertainties": ["Runner failed before completion."]}
         for name in contract_fields(known_contract):
-            failure[name] = "error" if normalized_token(name) == "status" else None
+            failure[name] = None
         failure["unresolved_output_contract_fields"] = contract_fields(known_contract)
         write_json(output / "result.json", failure)
+        write_delivery_audit(output, failure, known_contract)
         print(json.dumps(failure, ensure_ascii=False))
         return 1
 
