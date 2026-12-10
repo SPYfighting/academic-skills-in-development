@@ -538,6 +538,358 @@ class Cleaner:
         return list(grouped.values())
 
     def compute_quality(self):
+        """Recompute quality evidence from the cleaned tables and the final ledger.
+
+        Additive sections (the existing schema and keys are unchanged):
+
+        * ``issue_summary`` - one block per output column with the four required
+          categories ``missing`` / ``anomaly`` / ``format_conversion`` /
+          ``duplicate_key_participation`` plus ``uncategorized``. Every key is
+          always present and zero-filled (``event_count`` 0, ``cell_count`` 0,
+          ``affected_rows``/``event_ids``/``actions``/``reasons``/``rules``/
+          ``review_codes`` empty), so coverage is explicit.
+        * ``duplicate_groups`` - per source duplicate key groups reconstructed
+          from ``__row__`` ledger events (``key_fields``, ``key``, ``rows``,
+          ``kept``, ``dropped``, ``conflict``, ``event_ids``).
+        * ``consistency`` - non-blocking self-check. ``blocking`` is always
+          ``false``; problems only append warnings and never raise or touch
+          ``self.errors``.
+
+        Counting rules: an ``action`` such as
+        ``"encoding_normalized+unit_converted"`` is split on ``+`` before it is
+        classified, so one ledger event may carry several actions.
+        ``event_count`` is the number of ledger events (after that split a
+        composite event still counts once) and always equals
+        ``len(event_ids)``. ``cell_count`` is the number of distinct
+        ``(row_number, column)`` cells, so two actions on one cell, or a
+        unit-column mirror of a value-column conversion, count once.
+        ``unit_cleared_with_value`` and unit-column ``unit_converted`` /
+        ``unit_encoding_normalized`` mirrors of a recorded value conversion are
+        kept as ``consequence`` evidence and excluded from the primary counts,
+        so four missing cells stay four primary events (plus four consequences)
+        instead of eight, and one conversion is not reported three times.
+
+        ``blank_fraction`` keeps its original meaning: ``output_blank /
+        output_rows``, the share of blank cells in the cleaned output. It is not
+        a missingness rate; raw reasons (``not_detected``, ``not_reported``, QC,
+        unit and numeric reasons) remain in ``issue_summary.missing.reasons``,
+        and ``blank_fraction_is_missingness_rate`` is ``false``.
+        """
+        categories = ("missing", "anomaly", "format_conversion",
+                      "duplicate_key_participation")
+        missing_actions = {"source_blank", "sentinel_to_missing", "invalid_numeric_to_missing",
+                           "unknown_unit_to_missing", "qc_invalid_to_missing",
+                           "unit_cleared_with_value"}
+        anomaly_actions = {"qc_flagged", "semantic_invalid", "duplicate_key_missing",
+                           "drop_malformed_row", "pad_short_row"}
+        format_actions = {"trim", "casefold", "unicode_nfkc", "encoding_normalized",
+                          "value_mapped", "numeric_canonicalized", "explicitly_rounded",
+                          "unit_converted", "unit_encoding_normalized", "header_mapped"}
+        duplicate_actions = {"duplicate_candidate", "duplicate_conflict", "drop_duplicate"}
+        known_actions = missing_actions | anomaly_actions | format_actions | duplicate_actions
+
+        def split_actions(action):
+            return [part.strip() for part in str(action).split("+") if part.strip()]
+
+        def category_for(action):
+            if action in missing_actions:
+                return "missing"
+            if action in anomaly_actions:
+                return "anomaly"
+            if action in format_actions:
+                return "format_conversion"
+            if action in duplicate_actions:
+                return "duplicate_key_participation"
+            return None
+
+        specs = {}
+        for spec in self.plan.get("sources") or []:
+            if isinstance(spec, dict) and spec.get("id") is not None:
+                specs[str(spec["id"])] = spec
+        controllers = {}
+        for source_id, spec in specs.items():
+            mapping = {}
+            for name, field in (spec.get("fields") or {}).items():
+                unit = field.get("unit") or {}
+                if unit.get("output_column"):
+                    mapping[str(unit["output_column"])] = str(name)
+            controllers[source_id] = mapping
+        value_conversion_cells = set()
+        for event in self.ledger:
+            if "unit_converted" in split_actions(event["action"]):
+                value_conversion_cells.add((str(event["source"]), event["row_number"],
+                                            str(event["column"])))
+        columns_by_source = {str(item["id"]): [str(column) for column in item["columns"]]
+                             for item in self.source_results}
+
+        def key_fields_for(source_id, rule_text):
+            match = re.fullmatch(r"duplicates\[(\d+)\]", str(rule_text or ""))
+            rules = (specs.get(source_id) or {}).get("duplicates") or []
+            if not match:
+                return []
+            index = int(match.group(1))
+            if index >= len(rules):
+                return []
+            return [str(key) for key in rules[index].get("keys") or []]
+
+        def attributed(event):
+            """Return (target columns, category, consequence flag) for one event."""
+            actions = split_actions(event["action"])
+            if any(action not in known_actions for action in actions):
+                category = "uncategorized"
+            else:
+                found = {category_for(action) for action in actions}
+                category = found.pop() if len(found) == 1 and None not in found else "uncategorized"
+            source_id = str(event["source"])
+            column = str(event["column"])
+            columns = columns_by_source.get(source_id, [])
+            if column in columns:
+                targets = [column]
+            elif (column == "__header__" and event["action"] == "header_mapped"
+                  and str(event["result_value"]) in columns):
+                targets = [str(event["result_value"])]
+            elif column == "__row__":
+                targets = [key for key in key_fields_for(source_id, event["rule"])
+                           if key in columns]
+            else:
+                targets = []
+            consequence = False
+            if category != "uncategorized":
+                if "unit_cleared_with_value" in actions:
+                    consequence = True
+                elif (column in controllers.get(source_id, {})
+                      and any(item in {"unit_converted", "unit_encoding_normalized"}
+                              for item in actions)):
+                    controller = controllers[source_id][column]
+                    if (event["source"], event["row_number"], controller) in value_conversion_cells:
+                        consequence = True
+            return targets, category, consequence
+
+        def summarize(events):
+            event_ids = sorted({event["event_id"] for event in events})
+            return {
+                "event_count": len(event_ids),
+                "cell_count": len({(event["row_number"], str(event["column"]))
+                                   for event in events}),
+                "affected_rows": sorted({event["row_number"] for event in events}),
+                "event_ids": event_ids,
+                "actions": sorted({action for event in events
+                                   for action in split_actions(event["action"])}),
+                "reasons": sorted({str(event["reason"]) for event in events
+                                   if event["reason"] not in (None, "")}),
+                "rules": sorted({str(event["rule"]) for event in events
+                                 if event["rule"] not in (None, "")}),
+                "review_codes": sorted({str(event["review_code"]) for event in events
+                                        if event["review_code"]}),
+            }
+
+        def build_groups(source_id):
+            grouped = {}
+            for event in self.ledger:
+                if str(event["source"]) != source_id or str(event["column"]) != "__row__":
+                    continue
+                if not event["duplicate_key"]:
+                    continue
+                grouped.setdefault((str(event["rule"]), str(event["duplicate_key"])),
+                                   []).append(event)
+            table_rows = []
+            metadata = next((item for item in self.source_results
+                             if str(item["id"]) == source_id), None)
+            if metadata:
+                try:
+                    with (self.output / metadata["cleaned_path"]).open(
+                            "r", encoding="utf-8", newline="") as handle:
+                        table = list(csv.DictReader(handle))
+                    lineage = [item for item in self.lineage
+                               if str(item["source"]) == source_id]
+                    table_rows = [(lineage[index]["source_row"], row)
+                                  for index, row in enumerate(table) if index < len(lineage)]
+                except Exception:
+                    table_rows = []
+            ordered = sorted(grouped.items(),
+                             key=lambda item: (min(event["row_number"] for event in item[1]),
+                                               item[0][0], item[0][1]))
+            groups = []
+            for (rule, key_text), events in ordered:
+                key_fields = key_fields_for(source_id, rule)
+                match = re.fullmatch(r"duplicates\[(\d+)\]", rule)
+                rules = (specs.get(source_id) or {}).get("duplicates") or []
+                transforms = []
+                if match and int(match.group(1)) < len(rules):
+                    transforms = rules[int(match.group(1))].get("normalize", []) or []
+                rows = {event["row_number"] for event in events}
+                for source_row, row in table_rows:
+                    if source_row is None or not key_fields:
+                        continue
+                    values = [normalized_key_text(row.get(field, ""), transforms)
+                              for field in key_fields]
+                    if json.dumps(values, ensure_ascii=False) == key_text:
+                        rows.add(source_row)
+                rows = sorted(rows)
+                dropped = sorted({event["row_number"] for event in events
+                                  if event["action"] == "drop_duplicate"})
+                try:
+                    key = json.loads(key_text)
+                except (TypeError, ValueError):
+                    key = key_text
+                groups.append({
+                    "rule": rule,
+                    "key_fields": key_fields,
+                    "key": key,
+                    "rows": rows,
+                    "kept": [row for row in rows if row not in dropped],
+                    "dropped": dropped,
+                    "conflict": any(event["action"] == "duplicate_conflict" for event in events),
+                    "event_ids": sorted({event["event_id"] for event in events}),
+                })
+            return {"group_count": len(groups), "groups": groups}
+
+        def build_consistency(report):
+            warnings = []
+            checks = []
+
+            def check(name, passed, detail):
+                checks.append({"name": name, "passed": bool(passed), "detail": detail})
+                if not passed:
+                    warnings.append(name + ": " + detail)
+
+            ledger_by_id = {event["event_id"]: event for event in self.ledger}
+            expected = {}
+            for event in self.ledger:
+                targets, category, consequence = attributed(event)
+                for column in targets:
+                    slot = expected.setdefault((str(event["source"]), column, category),
+                                               {"primary": [], "consequence": []})
+                    slot["consequence" if consequence else "primary"].append(event["event_id"])
+            for slot in expected.values():
+                slot["primary"].sort()
+                slot["consequence"].sort()
+
+            id_problems = []
+            count_problems = []
+            set_problems = []
+            row_problems = []
+            for source_report in report.get("sources", []):
+                source_id = str(source_report["id"])
+                for column, field_report in source_report["fields"].items():
+                    summary = field_report["issue_summary"]
+                    for category in categories + ("uncategorized",):
+                        item = summary[category]
+                        ids = item["event_ids"]
+                        if item["event_count"] != len(ids) or len(ids) != len(set(ids)):
+                            count_problems.append(source_id + "/" + column + "/" + category)
+                        if item["consequence_event_count"] != len(item["consequence_event_ids"]):
+                            count_problems.append(source_id + "/" + column + "/" + category + "/consequence")
+                        rows = []
+                        for event_id in ids:
+                            event = ledger_by_id.get(event_id)
+                            if event is None:
+                                id_problems.append(event_id + ":absent")
+                                continue
+                            rows.append(event["row_number"])
+                            event_targets, event_category, unused = attributed(event)
+                            if str(event["source"]) != source_id:
+                                id_problems.append(event_id + ":source")
+                            elif column not in event_targets:
+                                id_problems.append(event_id + ":column")
+                            elif event_category != category:
+                                id_problems.append(event_id + ":category")
+                        if sorted(set(rows)) != item["affected_rows"]:
+                            row_problems.append(source_id + "/" + column + "/" + category)
+                        slot = expected.get((source_id, column, category),
+                                            {"primary": [], "consequence": []})
+                        if slot["primary"] != ids or slot["consequence"] != item["consequence_event_ids"]:
+                            set_problems.append(source_id + "/" + column + "/" + category)
+            check("issue_event_ids_resolve", not id_problems,
+                  "problems=" + ",".join(id_problems[:20]))
+            check("issue_event_count_matches_event_ids", not count_problems,
+                  "problems=" + ",".join(count_problems[:20]))
+            check("issue_events_match_ledger_attribution", not set_problems,
+                  "problems=" + ",".join(set_problems[:20]))
+            check("issue_affected_rows_match_ledger", not row_problems,
+                  "problems=" + ",".join(row_problems[:20]))
+
+            blank_problems = []
+            for source_report in report.get("sources", []):
+                try:
+                    with (self.output / source_report["cleaned_path"]).open(
+                            "r", encoding="utf-8", newline="") as handle:
+                        rows = list(csv.DictReader(handle))
+                except Exception as exc:
+                    blank_problems.append(str(source_report["id"]) + ":"
+                                          + type(exc).__name__)
+                    continue
+                if len(rows) != source_report["output_rows_recomputed"]:
+                    blank_problems.append(str(source_report["id"]) + ":row_count")
+                for column, field_report in source_report["fields"].items():
+                    blank = sum(1 for row in rows if row.get(column, "") == "")
+                    if blank != field_report["output_blank"]:
+                        blank_problems.append(str(source_report["id"]) + ":" + column
+                                              + ":output_blank")
+                    if len(rows) - blank != field_report["output_nonblank"]:
+                        blank_problems.append(str(source_report["id"]) + ":" + column
+                                              + ":output_nonblank")
+            check("output_blank_matches_cleaned_table", not blank_problems,
+                  "problems=" + ",".join(blank_problems[:20]))
+
+            group_problems = []
+            for source_report in report.get("sources", []):
+                source_id = str(source_report["id"])
+                grouped = {}
+                for event in self.ledger:
+                    if (str(event["source"]) == source_id and str(event["column"]) == "__row__"
+                            and event["duplicate_key"]):
+                        grouped.setdefault((str(event["rule"]), str(event["duplicate_key"])),
+                                           []).append(event)
+                groups_report = source_report["duplicate_groups"]
+                if groups_report["group_count"] != len(groups_report["groups"]):
+                    group_problems.append(source_id + ":group_count")
+                if groups_report["group_count"] != len(grouped):
+                    group_problems.append(source_id + ":groups_vs_ledger")
+                if len({key for unused, key in grouped}) != source_report["duplicate_groups_in_ledger"]:
+                    group_problems.append(source_id + ":distinct_keys_vs_ledger")
+                for group in groups_report["groups"]:
+                    events = [ledger_by_id[event_id] for event_id in group["event_ids"]
+                              if event_id in ledger_by_id]
+                    if not {event["row_number"] for event in events}.issubset(set(group["rows"])):
+                        group_problems.append(source_id + ":rows")
+                    if sorted({event["row_number"] for event in events
+                               if event["action"] == "drop_duplicate"}) != group["dropped"]:
+                        group_problems.append(source_id + ":dropped")
+                    if [row for row in group["rows"] if row not in group["dropped"]] != group["kept"]:
+                        group_problems.append(source_id + ":kept")
+                    if any(event["action"] == "duplicate_conflict" for event in events) != group["conflict"]:
+                        group_problems.append(source_id + ":conflict")
+            check("duplicate_groups_match_ledger", not group_problems,
+                  "problems=" + ",".join(sorted(set(group_problems))[:20]))
+
+            expected_totals = {
+                "input_rows": sum(item["input_rows"] for item in report.get("sources", [])),
+                "output_rows": sum(item["output_rows_recomputed"]
+                                   for item in report.get("sources", [])),
+                "ledger_events": len(self.ledger),
+                "manual_review_events": len(self.pending_events),
+            }
+            totals = report.get("totals") or {}
+            total_problems = [name for name, value in expected_totals.items()
+                              if totals.get(name) != value]
+            expected_actions = dict(sorted(Counter(event["action"]
+                                                   for event in self.ledger).items()))
+            if report.get("actions") != expected_actions:
+                total_problems.append("actions")
+            check("totals_match_sources", not total_problems,
+                  "problems=" + ",".join(total_problems))
+
+            unknown = sorted({action for event in self.ledger
+                              for action in split_actions(event["action"])
+                              if action not in known_actions})
+            check("actions_recognized", not unknown,
+                  "uncategorized=" + ",".join(unknown[:20]))
+            return {"status": "ok" if not warnings else "warning",
+                    "blocking": False,
+                    "warnings": warnings[:100],
+                    "checks": checks}
+
         sources = []
         for metadata in self.source_results:
             source_id = metadata["id"]
@@ -571,8 +923,58 @@ class Cleaner:
                 "duplicate_groups_in_ledger": len(duplicate_keys),
                 "fields": fields,
             })
+        issue_error = None
+        try:
+            buckets = {}
+            for event in self.ledger:
+                targets, category, consequence = attributed(event)
+                for column in targets:
+                    slot = buckets.setdefault((str(event["source"]), column), {
+                        name: {"primary": [], "consequence": []}
+                        for name in categories + ("uncategorized",)})
+                    slot[category]["consequence" if consequence else "primary"].append(event)
+            for source_report in sources:
+                source_id = str(source_report["id"])
+                for column, field_report in source_report["fields"].items():
+                    slot = buckets.get((source_id, column))
+                    summary = {}
+                    counts = {}
+                    for category in categories + ("uncategorized",):
+                        primary = summarize((slot or {}).get(category, {}).get("primary", []))
+                        consequence = summarize((slot or {}).get(category, {}).get("consequence", []))
+                        primary["consequence_event_count"] = consequence["event_count"]
+                        primary["consequence_event_ids"] = consequence["event_ids"]
+                        primary["consequence_actions"] = consequence["actions"]
+                        summary[category] = primary
+                        counts[category] = {"events": primary["event_count"],
+                                            "cells": primary["cell_count"],
+                                            "rows": len(primary["affected_rows"]),
+                                            "consequence_events": consequence["event_count"]}
+                    field_report["issue_summary"] = summary
+                    field_report["issue_counts"] = counts
+                    field_report["blank_fraction_is_missingness_rate"] = False
+                source_report["duplicate_groups"] = build_groups(source_id)
+        except Exception as exc:
+            issue_error = type(exc).__name__ + ": " + str(exc)[:300]
+            empty = summarize([])
+            empty.update({"consequence_event_count": 0, "consequence_event_ids": [],
+                          "consequence_actions": []})
+            for source_report in sources:
+                for column, field_report in source_report["fields"].items():
+                    if "issue_summary" not in field_report:
+                        field_report["issue_summary"] = {
+                            category: json.loads(json.dumps(empty))
+                            for category in categories + ("uncategorized",)}
+                        field_report["issue_counts"] = {
+                            category: {"events": 0, "cells": 0, "rows": 0,
+                                       "consequence_events": 0}
+                            for category in categories + ("uncategorized",)}
+                        field_report["blank_fraction_is_missingness_rate"] = False
+                if "duplicate_groups" not in source_report:
+                    source_report["duplicate_groups"] = {"group_count": 0, "groups": []}
+
         action_counts = Counter(event["action"] for event in self.ledger)
-        return {
+        report = {
             "schema_version": "evidence-preserving-quality-report/v1",
             "case_id": self.case_id,
             "derivation": "Counts are recomputed by reading cleaned CSV outputs and the final change ledger; no running narrative counters are used.",
@@ -583,7 +985,33 @@ class Cleaner:
                        "manual_review_events": len(self.pending_events)},
             "actions": dict(sorted(action_counts.items())),
             "policy": {"population_statistics_inferred": False, "missing_or_invalid_values_imputed": False},
+            "issue_derivation": {
+                "event_count": "ledger events after splitting composite actions on '+' (one event stays one event)",
+                "cell_count": "distinct (row_number, column) cells",
+                "consequence_evidence": "unit_cleared_with_value and unit-column mirrors of a recorded value conversion; listed but excluded from primary counts",
+                "blank_fraction": "output_blank / output_rows; output emptiness, not a missingness rate",
+            },
         }
+        if issue_error:
+            report["consistency"] = {
+                "status": "warning", "blocking": False,
+                "warnings": ["issue_summary_build_failed: " + issue_error],
+                "checks": [{"name": "issue_summary_build", "passed": False,
+                            "detail": issue_error}],
+            }
+            return report
+        if getattr(self, "quality_consistency_verifier", None) is None:
+            self.quality_consistency_verifier = build_consistency
+        try:
+            report["consistency"] = self.quality_consistency_verifier(report)
+        except Exception as exc:
+            detail = type(exc).__name__ + ": " + str(exc)[:300]
+            report["consistency"] = {
+                "status": "warning", "blocking": False,
+                "warnings": ["consistency_check_failed: " + detail],
+                "checks": [{"name": "consistency_check", "passed": False, "detail": detail}],
+            }
+        return report
 
     def contract_value(self, name, base):
         explicit = (self.plan.get("contract_values") or {})

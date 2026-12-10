@@ -58,8 +58,11 @@ class DeliveryAuditTest(unittest.TestCase):
         v3_digests = digest_tree(v3_output)
         self.assertEqual(set(v3_digests) - set(v1_digests), {"delivery_audit.json"})
         self.assertEqual(set(v1_digests) - set(v3_digests), set())
-        self.assertEqual(v1_digests, {name: digest for name, digest in v3_digests.items()
-                                      if name != "delivery_audit.json"})
+        allowed = {"delivery_audit.json", "quality_report.json"}
+        self.assertEqual({name: digest for name, digest in v1_digests.items() if name not in allowed},
+                         {name: digest for name, digest in v3_digests.items() if name not in allowed})
+        self.assertEqual({name for name in v1_digests if v1_digests[name] != v3_digests[name]},
+                         {"quality_report.json"})
         self.assertEqual(json.loads(v3_completed.stdout)["status"], "partial")
 
         audit = load(v3_output / "delivery_audit.json")

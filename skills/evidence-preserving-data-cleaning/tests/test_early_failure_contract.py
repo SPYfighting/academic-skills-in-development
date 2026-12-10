@@ -117,7 +117,13 @@ class EarlyFailureContractTest(unittest.TestCase):
         self.assertEqual(v3_completed.returncode, 0, v3_completed.stdout + v3_completed.stderr)
         self.assertEqual(v4_completed.returncode, 0, v4_completed.stdout + v4_completed.stderr)
         self.assertEqual(v3_completed.stdout, v4_completed.stdout)
-        self.assertEqual(digest_tree(v3_output), digest_tree(v4_output))
+        v3_digests = digest_tree(v3_output)
+        v4_digests = digest_tree(v4_output)
+        allowed = {"quality_report.json", "delivery_audit.json"}
+        self.assertEqual({name for name in v3_digests if v3_digests[name] != v4_digests[name]},
+                         allowed)
+        self.assertEqual({name: digest for name, digest in v3_digests.items() if name not in allowed},
+                         {name: digest for name, digest in v4_digests.items() if name not in allowed})
 
 
 if __name__ == "__main__":
