@@ -17,4 +17,4 @@
 - 真实 trace 发布前复核：34/34 usable，valid=true。
 - dry-run：`status=dry_run`，bundle SHA-256 `91b1827ddfde545d346d0ef40960969860976f9f116c6c77ea955ac72ab9cf28`，152,666 bytes。
 - 正式提交：attempt `156177`，job `126403`，bundle SHA-256 `278771ce280b5fb2efee44401ea75000d57ed6c6e536144fd5a476cf6d6ed6e2`，152,666 bytes，31 entries；native trace SHA-256 `ba711e7b7faccfddf1277ebba71611060979ef66d999ef8ca9b8558b71853dfd`。
-- 回执：`submitted / queued`，`displayScore=null`，`scoreIsFinal=false`，竞赛上传配额 1/5。未等待出分，不准备下一版。
+- 回执：提交时 `submitted / queued`；2026-12-12 05:19 刷新为 `submitted / evaluating`、`workerStatus=evaluating`。`displayScore=null`、`scoreIsFinal=false`，竞赛上传配额 1/5。未等待出分，不准备下一版。
