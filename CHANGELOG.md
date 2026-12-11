@@ -2,6 +2,13 @@
 
 本仓库记录 Bohrium Playground 比赛技能与提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## 去除冗余防御性表达 v1.0.1 — 2026-12-12
+
+- `redundant-defensive-editor` v1.0.1：证据绑定的语义最小编辑；保留科学符号、数值、单位、比较符、必要限定与保护项，异常可恢复时导出完整稿并如实标记 partial。
+- reviewer-a `t100` 与 reviewer-b `t108` 最终复核均 pass；无未关闭 blocker/high。发布前 selftest 23/23、独立套件 12/12、包审计 9 文件/52,520 bytes/0 error。
+- 真实 agent trace `work/traces/v1-agent.jsonl` 34/34 usable、valid=true；合成自检日志 `work/traces/v1.jsonl` 不作为正式提交 trace。
+- 不可变 tag：`redundant-defensive-editor-v1.0.1`。匿名 HTTP 200、dry-run 与正式提交结果在完成后追加；当前尚未提交，不准备下一版。
+
 ## 第四轮定向优化候选 — 2026-12-10
 
 - 新成绩：讨论 v3 `153155`=**74.0**（+1.3333，冠军）；科研数据清洗 v3 `153158`=**71.3333**（较 v1 +0.3333，冠军）；统计 v3 `153159`=**69.6667**（较 v2 70.0 回退 0.3333）；系列图 v2 `153161`=**64.0**（较 v1 64.75 回退 0.75）。四题提交后分别保留最后 1、1、1、2 次机会。
