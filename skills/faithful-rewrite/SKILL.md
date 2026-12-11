@@ -68,13 +68,15 @@ For every target, read the full paragraph, its highlight, its commission, and th
 | Mechanical parallelism or signposting | Replace with the actual relation: order, condition, contrast, dependency or exception. |
 | Abstract evaluation | Replace with the concrete proposition already present in the paragraph; if none exists, delete the evaluation. |
 | Vague limitation or risk | Name the affected object or condition using only source terms; keep unmeasured consequences unmeasured. |
-| Inflated evidence wording | Calibrate the verb to the evidence: association, comparison, self-report, proposal or observation. |
+| Inflated evidence wording | Preserve the source proposition and claim strength; improve only syntax or information order. Unless scientific correction is explicitly commissioned, record the concern separately instead of deleting, weakening or strengthening the claim. |
 | Over-generalisation | Restore the actual sample, setting or study boundary. |
 | Already clear passage | Keep it verbatim when allowed, or make a light equivalent edit with a real improvement. |
 
 Do not replace one stock phrase with another. Do not keep an inflated claim merely by negating it.
 
 ### 2. Draft all replacements in `/app/work/edits.json`
+
+Draft from source propositions, not from an AI-word list. Reorder, merge or split those propositions when this improves clarity; delete only wording that carries no distinct proposition. The `replacement` value must contain only publishable paragraph prose—no target label, heading, advice, diagnosis, explanation or checklist. Put diagnosis in `issue`, editing moves in `change`, source-to-revision evidence in `fidelity`, and concerns in `review_note`/`review_flag`. This contract overrides any conflicting reference example or pattern wording.
 
 Use one object per target. For eight targets, draft E01–E04 first, save `/app/work/edits.json`, then draft E05–E08 and save again. This keeps each response within budget and preserves partial work.
 
