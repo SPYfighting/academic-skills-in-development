@@ -2,7 +2,7 @@
 
 ## 本作品
 
-Traceable Literature Cleaning v1.0.0 的 Python 代码、规则、文档与合成示例为本题独立实现，采用本目录 MIT `LICENSE`。未复制下列项目的源代码、单位数据库或测试答案。
+Traceable Literature Cleaning v2.0.0 的 Python 代码、规则、文档与合成输入示例为本题独立实现，采用本目录 MIT `LICENSE`。未复制下列项目的源代码、单位数据库或测试答案；运行输出不随包提供。
 
 ## 实际检索与阅读的开源参考
 

@@ -1,4 +1,4 @@
-# Traceable Literature Cleaning v1.0.0
+# Traceable Literature Cleaning v2.0.0
 
 一个可加载、真正可运行的文献抽取表清洗 Skill。重点不是“把数值改掉”，而是让每处改动都能沿 **输入行 → 原值/精度 → 规则编号/公式 → 原始文献定位** 复核，并把不敢确认的内容留给人工。
 
@@ -22,12 +22,10 @@
 python3 scripts/clean.py \
   --case-dir examples/synthetic_case \
   --rules examples/synthetic_case/case_rules.json \
-  --output examples/synthetic_output
+  --output /tmp/literature-cleaning-output
 ```
 
-该命令会重新生成 `examples/synthetic_output/`。示例含 11 个合成行，覆盖复合单位 `mg/mL`、`ug/mL`、`kg/m^3`，`1.2×10^3`，区间 `2.10–2.30`，同一来源记录的重复抽取，不同 `experiment_id` 的独立重复实验，未知单位 `flurble`，缺值及同来源冲突。DOI 和所有数据均为合成示意，**不是正式测试答案**。
-
-预期摘要：9 行实际换算；1 个重复副本从分析表排除；E5/E6 两个独立实验均保留；1 行未知单位、2 行冲突、1 行缺值进入复核；6 行分析就绪；整体状态为 `partial`，基础契约检查通过。
+示例仅包含 `examples/synthetic_case/` 中的 11 行合成输入、任务和规则。命令运行时才在 `/tmp/literature-cleaning-output/` 生成六个输出，包内不提供任何预制结果；DOI 和所有数据均为合成示意，**不是正式测试答案**。
 
 运行测试：
 

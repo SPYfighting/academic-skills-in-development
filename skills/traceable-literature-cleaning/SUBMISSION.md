@@ -4,7 +4,7 @@
 
 # 好作品
 
-本提交是 `traceable-literature-cleaning` v1.0.0，包含合法 frontmatter 的 `SKILL.md`、仅标准库的确定性 Python 清洗器、版本化默认规则、案例规则覆盖接口、字段/单位/去重说明、测试和最小合成示例。
+本提交是 `traceable-literature-cleaning` v2.0.0，包含合法 frontmatter 的 `SKILL.md`、仅标准库的确定性 Python 清洗器、版本化默认规则、案例规则覆盖接口、字段/单位/去重说明、测试和最小合成输入示例。所有输出均由运行时生成，不随包提供。
 
 使用方式：Agent 先读取实际 case、task、schema 和原论文材料，再把任务明确给出的目标单位及审核过的字段/同义映射写成案例规则；执行 `python3 scripts/clean.py --case-dir /input --rules /app/work/case_rules.json --output /app/output`。自动发现不足时可显式传 `--records`。最终生成 `cleaned.csv`、`analysis_ready.csv`、`changes.csv`、`review.csv`、`unmapped_fields.csv` 与含原 `case_id`、原契约字段、来源和不确定性的 `result.json`。
 

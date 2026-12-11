@@ -20,7 +20,7 @@ from decimal import Decimal, InvalidOperation, getcontext, localcontext
 from pathlib import Path
 from typing import Any, Iterable
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 getcontext().prec = 60
 MISSING = object()
 DEC = r"[+-]?(?:(?:\d+(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"

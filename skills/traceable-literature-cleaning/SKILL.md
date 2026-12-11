@@ -5,7 +5,7 @@ description: Clean and standardize tabular data extracted from scientific papers
 
 # Traceable literature cleaning
 
-Use the deterministic cleaner for every literature-extraction table in the actual case. The installed examples are synthetic interface illustrations only: **never copy their values or rules into an official case**.
+Use the deterministic cleaner for every literature-extraction table in the actual case. The installed examples contain only synthetic inputs and rules for interface illustration: **never copy their values or rules into an official case**. Outputs are generated at run time and are not bundled with this Skill.
 
 ## Non-negotiable evidence rules
 

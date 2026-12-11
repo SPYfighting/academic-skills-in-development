@@ -1,1 +1,1 @@
-https://github.com/SPYfighting/academic-skills-in-development/tree/literature-cleaning-v1.0.0/skills/traceable-literature-cleaning
+https://github.com/SPYfighting/academic-skills-in-development/tree/literature-cleaning-v2.0.0/skills/traceable-literature-cleaning
