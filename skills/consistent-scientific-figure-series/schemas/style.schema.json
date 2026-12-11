@@ -35,11 +35,11 @@
     },
     "layout": {
       "type": "object", "additionalProperties": false,
-      "required": ["margin", "gap", "background"],
+      "required": ["gap"],
       "properties": {
-        "margin": {"type": "number", "minimum": 0},
+        "margin": {"type": "number", "minimum": 0, "description": "Optional minimum gap between every measured top-level unit and the canvas edge. When absent, the margin binding is skipped and recorded as an exemption."},
         "gap": {"type": "number", "minimum": 0},
-        "background": {"type": "string", "minLength": 1}
+        "background": {"type": "string", "minLength": 1, "description": "Optional canvas background: a palette key, a #RRGGBB hex value, or a basic CSS colour name such as white. Free strings stay valid for backward compatibility; an unresolvable value is skipped and recorded as an exemption."}
       }
     },
     "object_styles": {

@@ -7,14 +7,18 @@ import binascii
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
 import sys
 import zlib
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 from contract import load_json, write_json
+
+TEXT_TAG_RE = re.compile(r"<text\b[^>]*>(.*?)</text>", re.S)
 
 
 def png_chunk(kind, payload):
@@ -177,6 +181,19 @@ def main(argv=None):
     def sha(path):
         return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
+    def text_contents(path):
+        raw = Path(path).read_text(encoding="utf-8")
+        return [" ".join(match.split()) for match in TEXT_TAG_RE.findall(raw)]
+
+    def figure_geometry(path, group_id="layer-nodes"):
+        root = ET.fromstring(Path(path).read_text(encoding="utf-8"))
+        for element in root.iter():
+            if element.get("id") == group_id:
+                return [(child.tag.split("}")[-1],
+                         {key: value for key, value in child.attrib.items() if key != "transform"})
+                        for child in element.iter() if child is not element]
+        raise AssertionError("group %s not found in %s" % (group_id, path))
+
     def replace_once(path, old, new):
         path = Path(path)
         data = path.read_bytes()
@@ -190,11 +207,16 @@ def main(argv=None):
     clean_report = json.loads(clean.stdout)
     assert bind_checks and all(check["ok"] for check in bind_checks), bind_checks
     assert clean_report["summary"]["blockers"] == 0
-    assert clean_report["summary"]["targets"] == len(bind_checks) == 18
+    assert clean_report["summary"]["targets"] == len(bind_checks) == 30
+    bindings = clean_report["summary"]["bindings"]
+    assert bindings == {"label": 7, "shape": 7, "edge": 4, "title": 3, "annotation": 3,
+                        "background": 3, "margin": 3}, bindings
     assert clean_report["advisories"] == [] and clean_report["exemptions"] == []
     assert report["style_bind"]["blockers"] == 0 and report["style_bind"]["advisories"] == []
     tests.append({"name": "style_bind_zero_false_positive", "ok": True,
-                  "targets": len(bind_checks), "examples": 3})
+                  "targets": len(bind_checks), "examples": 3,
+                  "new_targets": bindings["title"] + bindings["annotation"]
+                  + bindings["background"] + bindings["margin"]})
 
     deviation = work / "style_bind_deviation"
     shutil.copytree(positive, deviation, dirs_exist_ok=True)
@@ -253,7 +275,9 @@ def main(argv=None):
 
     advisory = work / "style_bind_advisory"
     shutil.copytree(positive, advisory, dirs_exist_ok=True)
-    replace_once(advisory / "output/figures/fig-a.svg", 'font-size="20"', 'font-size="17"')
+    replace_once(advisory / "output/figures/fig-a.svg", '  <g id="layer-edges">',
+                 '  <text x="430" y="200" font-size="17" fill="#172B4D">Draft</text>\n'
+                 '  <g id="layer-edges">')
     advisory_check = invoke("style_bind_advisory_check", bind_arguments(advisory, "--check"))
     advisory_report = json.loads(advisory_check.stdout)
     assert advisory_report["summary"]["blockers"] == 0
@@ -308,6 +332,129 @@ def main(argv=None):
     invoke("style_bind_optional_color_check", bind_arguments(optional, "--check"))
     tests.append({"name": "style_bind_optional_color_compatible", "ok": True, "required_unchanged": True})
 
+    # --- extension: title/annotation sizes, background colour, layout margin ---
+    role = work / "style_bind_role_targets"
+    shutil.copytree(positive, role, dirs_exist_ok=True)
+    role_out = role / "output"
+    role_svg = role_out / "figures/fig-a.svg"
+    role_original = role_svg.read_bytes()
+    role_texts = {path.name: text_contents(path) for path in sorted((role_out / "figures").glob("*.svg"))}
+    for old, new in (('font-size="20" fill="#172B4D">Series A', 'font-size="17" fill="#172B4D">Series A'),
+                     ('font-size="12" fill="#172B4D">Schematic', 'font-size="9" fill="#172B4D">Schematic'),
+                     ('fill="#FFFFFF" data-role="background"', 'fill="#000000" data-role="background"')):
+        replace_once(role_svg, old, new)
+    role_check = invoke("style_bind_role_check", bind_arguments(role, "--check"), expected=1)
+    role_report = json.loads(role_check.stdout)
+    assert role_report["summary"]["blockers"] == 3, role_report["blockers"]
+    role_blockers = sorted(blocker["id"] for blocker in role_report["blockers"])
+    assert role_blockers == ["style_bind:fig-a:annotation", "style_bind:fig-a:background",
+                             "style_bind:fig-a:title"], role_blockers
+    invoke("style_bind_role_qa", qa_arguments(role), expected=1)
+    role_qa = load_json(role_out / "qa.json")
+    role_failed = sorted(check["id"] for check in role_qa["checks"] if not check["ok"])
+    assert role_failed == role_blockers, role_failed
+    role_apply = invoke("style_bind_role_apply", bind_arguments(role, "--apply"))
+    role_apply_report = json.loads(role_apply.stdout)
+    assert len(role_apply_report["changes"]) == 3, role_apply_report["changes"]
+    role_applied = sorted((change["binding"], change["attributes"][0]["name"],
+                           change["attributes"][0]["after"]) for change in role_apply_report["changes"])
+    assert role_applied == [("annotation", "font-size", "12"), ("background", "fill", "#FFFFFF"),
+                            ("title", "font-size", "20")], role_applied
+    assert role_svg.read_bytes() == role_original, "role repairs must restore the exact source bytes"
+    role_recheck = invoke("style_bind_role_recheck", bind_arguments(role, "--check"))
+    assert json.loads(role_recheck.stdout)["summary"]["blockers"] == 0
+    assert {path.name: text_contents(path)
+            for path in sorted((role_out / "figures").glob("*.svg"))} == role_texts
+    tests.append({"name": "style_bind_title_annotation_background_repaired", "ok": True,
+                  "blockers": 3, "changes": 3, "qa_failed_checks": 3})
+
+    layout = work / "style_bind_margin"
+    shutil.copytree(positive, layout, dirs_exist_ok=True)
+    layout_out = layout / "output"
+    layout_svg = layout_out / "figures/fig-b.svg"
+    layout_texts = {path.name: text_contents(path)
+                    for path in sorted((layout_out / "figures").glob("*.svg"))}
+    for old, new in (('<rect x="60" y="90"', '<rect x="0" y="90"'),
+                     ('<text x="130" y="136"', '<text x="70" y="136"'),
+                     ('<circle cx="480" cy="130"', '<circle cx="420" cy="130"'),
+                     ('<text x="480" y="136"', '<text x="420" y="136"')):
+        replace_once(layout_svg, old, new)
+    layout_geometry = figure_geometry(layout_svg)
+    layout_check = invoke("style_bind_margin_check", bind_arguments(layout, "--check"), expected=1)
+    layout_report = json.loads(layout_check.stdout)
+    assert layout_report["summary"]["blockers"] == 1, layout_report["blockers"]
+    assert [blocker["id"] for blocker in layout_report["blockers"]] == ["style_bind:fig-b:margin"]
+    invoke("style_bind_margin_qa", qa_arguments(layout), expected=1)
+    layout_qa = load_json(layout_out / "qa.json")
+    assert [check["id"] for check in layout_qa["checks"] if not check["ok"]] == ["style_bind:fig-b:margin"]
+    layout_apply = invoke("style_bind_margin_apply", bind_arguments(layout, "--apply"))
+    layout_apply_report = json.loads(layout_apply.stdout)
+    assert len(layout_apply_report["changes"]) == 1, layout_apply_report["changes"]
+    layout_change = layout_apply_report["changes"][0]
+    assert layout_change["binding"] == "margin" and layout_change["element"] == "layer-nodes"
+    assert layout_change["attributes"][0]["name"] == "transform"
+    assert layout_change["attributes"][0]["before"] is None
+    assert layout_change["attributes"][0]["after"] == "translate(32, 0)", layout_change["attributes"]
+    assert layout_change["margin"]["before"]["left"] == 0
+    assert layout_change["margin"]["after"]["left"] == 32
+    assert min(layout_change["margin"]["after"].values()) >= 32
+    assert figure_geometry(layout_svg) == layout_geometry, "whole-group translation must keep relative coordinates"
+    layout_recheck = invoke("style_bind_margin_recheck", bind_arguments(layout, "--check"))
+    assert json.loads(layout_recheck.stdout)["summary"]["blockers"] == 0
+    layout_hashes = {path.name: sha(path) for path in sorted((layout_out / "figures").glob("*.svg"))}
+    layout_second = invoke("style_bind_margin_idempotent", bind_arguments(layout, "--apply"))
+    assert json.loads(layout_second.stdout)["changes"] == []
+    assert {path.name: sha(path) for path in sorted((layout_out / "figures").glob("*.svg"))} == layout_hashes
+    assert {path.name: text_contents(path)
+            for path in sorted((layout_out / "figures").glob("*.svg"))} == layout_texts
+    tests.append({"name": "style_bind_margin_translation", "ok": True, "blockers": 1, "changes": 1,
+                  "translate": "32,0", "relative_geometry_stable": True,
+                  "second_run_changes": 0, "sha256_stable": True})
+
+    def layout_exemption(name, mutate):
+        destination = work / name
+        shutil.copytree(positive, destination, dirs_exist_ok=True)
+        style_path = destination / "output/style.json"
+        style_data = load_json(style_path)
+        mutate(style_data["layout"])
+        write_json(style_path, style_data)
+        invoke(name + "_validate", [
+            "validate_config.py", "--mapping", str(destination / "output/asset_map.json"),
+            "--style", str(style_path), "--input", str(destination / "input")])
+        checked = invoke(name + "_check", bind_arguments(destination, "--check"))
+        checked_report = json.loads(checked.stdout)
+        assert checked_report["ok"] is True and checked_report["summary"]["blockers"] == 0, checked_report
+        invoke(name + "_qa", qa_arguments(destination))
+        qa_report = load_json(destination / "output/qa.json")
+        assert qa_report["ok"] is True, qa_report.get("error")
+        assert qa_report["style_bind"]["exemptions"], qa_report["style_bind"]
+        return checked_report
+
+    def drop_margin(layout_tokens):
+        del layout_tokens["margin"]
+
+    def drop_background(layout_tokens):
+        del layout_tokens["background"]
+
+    def unparsable_background(layout_tokens):
+        layout_tokens["background"] = "mood-indigo"
+
+    margin_exempt = layout_exemption("style_bind_missing_margin", drop_margin)
+    assert margin_exempt["summary"]["exemptions"] == 3, margin_exempt["exemptions"]
+    assert [item["attribute"] for item in margin_exempt["exemptions"]] == ["layout.margin"] * 3
+    background_exempt = layout_exemption("style_bind_missing_background", drop_background)
+    assert background_exempt["summary"]["exemptions"] == 3, background_exempt["exemptions"]
+    assert [item["attribute"] for item in background_exempt["exemptions"]] == ["layout.background"] * 3
+    unparsable_exempt = layout_exemption("style_bind_unparsable_background", unparsable_background)
+    assert unparsable_exempt["summary"]["exemptions"] == 3, unparsable_exempt["exemptions"]
+    assert all("cannot be resolved" in item["reason"] for item in unparsable_exempt["exemptions"])
+    tests.append({"name": "style_bind_layout_token_exemption", "ok": True, "cases": 3,
+                  "exemptions": 3, "qa_ok": True})
+
+    tests.append({"name": "style_bind_text_content_preserved", "ok": True, "figures": 3,
+                  "apply_runs": 2,
+                  "texts_compared": sum(len(items) for items in role_texts.values())})
+
     invoke("synthetic_guard", ["qa.py"] + common, expected=1)
     guard_report = load_json(output_dir / "qa.json")
     guard_failed = [check["id"] for check in guard_report["checks"] if not check["ok"]]
@@ -323,6 +470,12 @@ def main(argv=None):
     summary = {"ok": True, "model_calls": 0, "positive_figures": 3,
                "positive_checks": report["summary"]["total"], "tests": tests,
                "style_bind": {"targets": len(bind_checks),
+                              "new_targets": bindings["title"] + bindings["annotation"]
+                              + bindings["background"] + bindings["margin"],
+                              "title_targets": bindings["title"],
+                              "annotation_targets": bindings["annotation"],
+                              "background_targets": bindings["background"],
+                              "margin_targets": bindings["margin"],
                               "blockers": len(dev_blockers),
                               "repaired_changes": len(dev_apply_report["changes"]),
                               "second_apply_changes": len(second["changes"]),

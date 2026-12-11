@@ -1,5 +1,18 @@
 # Changelog
 
+## v5.0.0 candidate — 2026-12-11
+
+- Status: local fifth-submission candidate only; no platform submission, dry-run, git operation, deployed-tag claim, or v5 score.
+- Baseline: copied in full from the v4 champion `outputs/v4/submission` (platform **70.5/100**, the only significant gain over v1's 64.75). v5 keeps every v4 mechanism and changes one variable.
+- Single variable: extend the existing binding/self-healing scope of `scripts/style_bind.py`; no new completion gate, no new required field, no new required artifact.
+  - Title text `font-size` binds to `typography.title_size` and annotation text `font-size` to `typography.annotation_size`. The role comes from the labelled semantic marker (`data-text-role="title"`/`"annotation"`, or `id="title"`/`"annotation"`), never from guessing a font size; untagged outside text stays advisory.
+  - Every measured top-level unit (root `<g>`, root shape, role-tagged root text; background excluded) must keep at least `layout.margin` to the canvas edge. The box is computed from element geometry plus an estimated text box (0.8 em ascent, 0.2 em descent, 0.6 em per character, `text-anchor` aware); paths use a conservative control-point box. `--apply` repairs by translating the whole unit with `transform="translate(dx, dy)"`, recording before/after gaps; relative positions inside the unit are unchanged.
+  - The root background rect's `fill` binds to the colour resolved from `layout.background`: palette key first, then `#RRGGBB`, then a small CSS-name map (`white` → `#FFFFFF`). `schemas/style.schema.json` keeps `layout.background` a free string and relaxes `layout.margin`/`layout.background` from required to optional, so existing 1.0 case style files stay valid.
+- Safety boundary unchanged: only whitelisted presentation attributes (`fill`, `stroke`, `stroke-width`, `font-size`, `font-family`, `font-weight`, `stroke-dasharray`, plus the layout-repair `transform`) are written; `--apply` adds/removes no element and changes no id, `data-*`, text content, font family, or shape geometry. A missing or unresolvable `layout.margin` / `layout.background`, an unmeasurable unit, or a non-translate transform is skipped and recorded as an exemption — no error, no failure, no guessed default.
+- Examples: fixtures gained an explicit `data-role="background"`, a role-tagged title/annotation, and stayed margin-compliant (title baseline moved, fig-c content shifted up 2 px). Text content is unchanged.
+- Verification: `selftest.py` now runs 22 tests and 130 positive checks (30 binding targets, 12 new: 3 title, 3 annotation, 3 background, 3 margin). Added: 3-injection title/annotation/background repair (3 blockers → 3 changes → exact byte restore), margin violation detection and whole-unit translation (1 blocker → `translate(32, 0)` → gap 32, relative coordinates stable), second-apply idempotency with identical SHA-256, three layout-token exemption cases with `qa.ok` true, and a `<text>` content invariance assertion across two apply passes. All previous checks and fault injections remain.
+- Not changed: no DPI or physical-resolution concept, no new required property, no model call, no aesthetic claim.
+
 ## v4.0.0 candidate — 2026-12-10
 
 - Status: local fourth-submission candidate only; no platform submission, dry-run, git operation, deployed-tag claim, or v4 score.

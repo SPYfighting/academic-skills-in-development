@@ -1,28 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" font-family="Arial" data-style-version="series-v1" data-layout-orientation="left-to-right">
   <title>Synthetic editable fixture C</title>
   <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2F6B9A"/></marker></defs>
-  <rect width="640" height="240" fill="#FFFFFF"/>
-  <text id="title" x="32" y="38" font-size="20" fill="#172B4D">Series C</text>
+  <rect width="640" height="240" fill="#FFFFFF" data-role="background"/>
+  <text id="title" data-text-role="title" x="32" y="52" font-size="20" fill="#172B4D">Series C</text>
+  <text id="annotation" data-text-role="annotation" x="32" y="204" font-size="12" fill="#172B4D">Schematic; not to scale</text>
   <g id="layer-edges">
     <g id="edge-E1" data-edge-id="E1" data-source="R1" data-target="C1" data-edge-kind="feeds" data-directed="true">
-      <line x1="180" y1="105" x2="420" y2="125" stroke="#2F6B9A" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <line x1="180" y1="103" x2="420" y2="123" stroke="#2F6B9A" stroke-width="2.5" marker-end="url(#arrow)"/>
     </g>
     <g id="edge-E2" data-edge-id="E2" data-source="R2" data-target="C1" data-edge-kind="feeds" data-directed="true">
-      <line x1="180" y1="175" x2="420" y2="140" stroke="#2F6B9A" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <line x1="180" y1="173" x2="420" y2="138" stroke="#2F6B9A" stroke-width="2.5" marker-end="url(#arrow)"/>
     </g>
   </g>
   <g id="layer-nodes">
     <g id="node-R1" data-node-id="R1" data-object-id="obj-reactor" data-style-token="vessel" data-render-token="rounded-vessel-v1">
-      <rect x="40" y="70" width="140" height="65" rx="16" fill="#DCEAF7" stroke="#172B4D" stroke-width="2"/>
-      <text x="110" y="109" text-anchor="middle" font-size="15" fill="#172B4D">Reactor</text>
+      <rect x="40" y="68" width="140" height="65" rx="16" fill="#DCEAF7" stroke="#172B4D" stroke-width="2"/>
+      <text x="110" y="107" text-anchor="middle" font-size="15" fill="#172B4D">Reactor</text>
     </g>
     <g id="node-R2" data-node-id="R2" data-object-id="obj-reactor" data-style-token="vessel" data-render-token="rounded-vessel-v1">
-      <rect x="40" y="145" width="140" height="65" rx="16" fill="#DCEAF7" stroke="#172B4D" stroke-width="2"/>
-      <text x="110" y="184" text-anchor="middle" font-size="15" fill="#172B4D">Reactor B</text>
+      <rect x="40" y="143" width="140" height="65" rx="16" fill="#DCEAF7" stroke="#172B4D" stroke-width="2"/>
+      <text x="110" y="182" text-anchor="middle" font-size="15" fill="#172B4D">Reactor B</text>
     </g>
     <g id="node-C1" data-node-id="C1" data-object-id="obj-catalyst" data-style-token="catalyst" data-render-token="ring-catalyst-v1">
-      <circle cx="480" cy="135" r="52" fill="#FBE4D5" stroke="#172B4D" stroke-width="2"/>
-      <text x="480" y="141" text-anchor="middle" font-size="15" fill="#172B4D">Catalyst</text>
+      <circle cx="480" cy="133" r="52" fill="#FBE4D5" stroke="#172B4D" stroke-width="2"/>
+      <text x="480" y="139" text-anchor="middle" font-size="15" fill="#172B4D">Catalyst</text>
     </g>
   </g>
 </svg>

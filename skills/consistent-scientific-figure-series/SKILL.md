@@ -39,7 +39,7 @@ Read `/app/work/case_profile.json`, the complete `/input/task.md`, and source fi
 
 Write `/app/work/asset_map.json` and `/app/work/style.json` from `schemas/asset-map.schema.json` and `schemas/style.schema.json`. Include every protected node label in `protected_text`; record scientific meaning and statements in prose for the agent's visual review. Set `node_count` explicitly. Record edge `source`, `target`, `kind`, and `directed` even when an edge has no visible text.
 
-Derive tokens from the supplied reference rather than a generic “top-journal” look. Palette values are hex colors; object rules name geometry, icon, fill/stroke/text palette tokens, and line style. Typography and strokes are explicit. Read `references/content-and-style-rules.md`.
+Derive tokens from the supplied reference rather than a generic “top-journal” look. Palette values are hex colors; object rules name geometry, icon, fill/stroke/text palette tokens, and line style. Typography and strokes are explicit. `layout.margin` and `layout.background` are optional per case: when supplied they are enforced (`margin` as the minimum content-to-canvas gap, `background` as a palette key, hex value, or basic CSS colour name such as `white`); when absent the binding records an exemption instead of guessing. Read `references/content-and-style-rules.md`.
 
 Validate before spending model calls:
 
@@ -82,7 +82,14 @@ python3 "$SKILL_DIR/scripts/style_bind.py" --check \
   --style /app/output/style.json --mapping /app/output/asset_map.json --output /app/output
 ```
 
-`--apply` is idempotent and rewrites only `fill`, `stroke`, `stroke-width`, `font-size`, `font-family`, `font-weight`, and `stroke-dasharray` on the annotated semantic subset: each node label's `font-size` and text `fill`, the first (main) graphic inside each node group (`stroke`, `stroke-width`), and each edge's stroke, width, and arrowhead `fill`. It never adds or removes elements and never changes ids, `data-*`, text content, or geometry; it refuses inline `display`/`visibility` with exit 2. `--check` exits 1 while a blocking deviation remains. `none`/`url(#...)` paints are exemptions, text outside node groups is advisory only, and icon sub-elements inside a node group are not restyled.
+`--apply` is idempotent and rewrites only `fill`, `stroke`, `stroke-width`, `font-size`, `font-family`, `font-weight`, and `stroke-dasharray` on the annotated semantic subset, plus a `transform="translate(dx, dy)"` when a whole top-level unit must move to satisfy `layout.margin`:
+
+- each node label's `font-size` and text `fill`, the first (main) graphic inside each node group (`stroke`, `stroke-width`), and each edge's stroke, width, and arrowhead `fill`;
+- the title text (`data-text-role="title"` or `id="title"`) uses `typography.title_size`; the annotation text (`data-text-role="annotation"` or `id="annotation"`) uses `typography.annotation_size` — the role label decides, never the current font size;
+- the root background rect (`data-role="background"`) takes the colour resolved from `layout.background` through a palette key, `#RRGGBB`, or a basic CSS name such as `white`;
+- every measured top-level unit keeps at least `layout.margin` to the canvas edge, measured from element geometry with an estimated text box; repair translates the whole unit, keeping relative positions, and records before/after gaps.
+
+It never adds or removes elements and never changes ids, `data-*`, text content, or geometry; it refuses inline `display`/`visibility` with exit 2. `--check` exits 1 while a blocking deviation remains. `none`/`url(#...)` paints are exemptions; untagged text outside node groups is advisory only, and icon sub-elements inside a node group are not restyled. If a case's `layout.margin` or `layout.background` is missing or unresolvable, that binding is skipped and recorded as an exemption — never guessed, never a failure.
 
 Export each final SVG to its mapped PNG using an available renderer (for example CairoSVG, `rsvg-convert`, Inkscape, or the environment renderer). Record renderer fallbacks in generation notes/limitations. Do not submit a PNG that came from a different draft than the final SVG. If `style_bind.py --apply` changed anything, export that SVG again so the PNG matches it.
 
@@ -140,7 +147,7 @@ Run QA again. Only when it passes and no limitation remains, set `status` to `su
 - `scripts/discover_case.py`: input and `output_contract` discovery.
 - `scripts/validate_config.py` + `schemas/`: schema and cross-reference checks.
 - `scripts/qa.py`: editable SVG, nodes/edges/text/style, PNG structure, generation provenance, and artifact/result contract QA; includes the token-binding checks.
-- `scripts/style_bind.py`: standalone `--check`/`--apply` style-token binding with byte-level, idempotent repair.
+- `scripts/style_bind.py`: standalone `--check`/`--apply` style-token binding (node, edge, title/annotation size, background fill, per-unit margin) with byte-level, idempotent repair.
 - `scripts/build_result.py`: truthful result assembly with synthetic-run guard.
 - `scripts/package_qa.py`: text-package/frontmatter/size/type/symlink/credential checks.
 - `scripts/selftest.py`: three-figure synthetic integration, binding, and negative tests; writes outside the package.

@@ -8,7 +8,7 @@ A loadable text Skill for a Harness Agent that must **actually call an environme
 - Freezes an asset → object → figure/node mapping plus scientific statements, exact text, orientation, node counts, and directed edges.
 - Stores palette, typography, strokes, layout, object geometry/icon and render variants as explicit reusable tokens.
 - Requires one inspected model draft per changed figure, then editable SVG reconstruction and SVG-derived PNG export.
-- Binds the declared tokens to the finished SVGs (`scripts/style_bind.py --apply` then `--check`) so node label size/colour, main-shape stroke, and edge/arrow colour and width are enforced rather than merely declared.
+- Binds the declared tokens to the finished SVGs (`scripts/style_bind.py --apply` then `--check`) so node label size/colour, main-shape stroke, edge/arrow colour and width, title/annotation sizes, the root background fill, and the minimum content-to-canvas margin are enforced rather than merely declared.
 - Validates mapping/style schemas, SVG semantics, protected text, node/edge counts and direction, PNG structure, generation records, required files, and mandatory `result.json` fields.
 - Makes `replace`/`add` inherit an existing figure and style version rather than starting a new visual language.
 
@@ -38,7 +38,7 @@ Run from this directory, with scratch **outside** the package:
 python3 scripts/selftest.py --work /app/work/consistent-series-selftest
 ```
 
-The test uses three hand-written SVG fixtures (`restyle`, `replace`, `add`) and creates temporary structurally valid PNGs. It runs discovery, schema/reference validation, result assembly, 118 positive QA checks, the seven original negative fault-injection cases, eight style-binding cases (zero false positives, three-deviation repair, idempotent re-apply, advisory-only outside text, paint exemption, unsafe inline-style refusal, unknown `strokes.color`, optional `strokes.color` compatibility), a guard proving synthetic runs fail without the explicit local-only flag, and the text-package contract check. It makes **zero model calls** and is not a visual-quality benchmark. See `SUBMISSION.md` for the actual recorded run.
+The test uses three hand-written SVG fixtures (`restyle`, `replace`, `add`) and creates temporary structurally valid PNGs. It runs discovery, schema/reference validation, result assembly, 130 positive QA checks (30 of them style-binding targets, 12 of those new in v5), the seven original negative fault-injection cases, twelve style-binding cases (zero false positives, three-deviation repair, idempotent re-apply, advisory-only outside text, paint exemption, unsafe inline-style refusal, unknown `strokes.color`, optional `strokes.color` compatibility, title/annotation/background repair, margin translation with stable relative coordinates, `layout.margin`/`layout.background` exemptions, unchanged `<text>` content), a guard proving synthetic runs fail without the explicit local-only flag, and the text-package contract check. It makes **zero model calls** and is not a visual-quality benchmark. See `SUBMISSION.md` for the actual recorded run.
 
 Package-only check:
 
