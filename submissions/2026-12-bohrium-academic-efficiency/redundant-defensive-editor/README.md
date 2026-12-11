@@ -13,7 +13,7 @@
 - 独立审核最终轮：`t100`（reviewer-a）与 `t108`（reviewer-b）均为 `pass`；无未关闭 blocker/high。
 - 当前提交包与 `t108` 审核记录逐文件一致：9 个 UTF-8 文本文件、52,520 bytes，包汇总 SHA-256 `68d332aa976fc84033d4efb7b3ebe257ae83013323eef7b8138a66e930170d6d`。
 - 发布前新鲜自检 23/23，独立套件 12/12；包审计 0 error。
-- 真实 agent trace 为题目工作区 `work/traces/v1-agent.jsonl`，34/34 usable、`valid=true`。`work/traces/v1.jsonl` 是合成自检日志，不作为正式提交 trace。
+- 真实 agent trace 为题目工作区 `work/traces/v1-agent.jsonl`，34/34 usable、`valid=true`。契约路径 `work/traces/v1.jsonl` 已复制为相同字节，原始 validate/dry-run 均通过；原合成日志保留为 `work/traces/v1-selftest.jsonl`。
 
 ## 状态
 

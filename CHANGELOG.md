@@ -6,7 +6,7 @@
 
 - `redundant-defensive-editor` v1.0.1：证据绑定的语义最小编辑；保留科学符号、数值、单位、比较符、必要限定与保护项，异常可恢复时导出完整稿并如实标记 partial。
 - reviewer-a `t100` 与 reviewer-b `t108` 最终复核均 pass；无未关闭 blocker/high。发布前 selftest 23/23、独立套件 12/12、包审计 9 文件/52,520 bytes/0 error。
-- 真实 agent trace `work/traces/v1-agent.jsonl` 34/34 usable、valid=true；合成自检日志 `work/traces/v1.jsonl` 不作为正式提交 trace。
+- 真实 agent trace `work/traces/v1-agent.jsonl` 34/34 usable、valid=true；契约路径 `work/traces/v1.jsonl` 已复制为相同字节，原始 validate/dry-run 命令均通过，原合成日志保留为 `work/traces/v1-selftest.jsonl`。
 - 不可变 tag：`redundant-defensive-editor-v1.0.1`，发布 commit `dac383de90bf83c82d928c2ae701a6d0589d70d0`。12 个匿名链接均 HTTP 200，9 个 raw 文件与本地哈希一致；真实 trace 34/34 valid，dry-run 通过。
 - 正式提交：attempt `156177`（job `126403`），bundle SHA-256 `278771ce280b5fb2efee44401ea75000d57ed6c6e536144fd5a476cf6d6ed6e2`，提交回执 `submitted / queued`，05:19 刷新为 `submitted / evaluating`，`displayScore=null`、`scoreIsFinal=false`，竞赛上传配额 1/5。等待真实最终分数，不准备下一版。
 
