@@ -1,4 +1,4 @@
-# Graph-first relationship editor
+# Graph-first relationship editor v1.1.0
 
 A text-only Skill package for correcting arrow endpoints/directions and re-laying out an existing scientific relationship diagram while preserving every supplied node, label, and relation.
 
@@ -8,7 +8,11 @@ A text-only Skill package for correcting arrow endpoints/directions and re-layin
 2. Run:
 
    ```bash
-   python3 scripts/graph_skill.py prepare --case /input/case.json --input-dir /input --work-dir /app/work
+   SKILL_DIR=/skills/weekly-skill
+   if [ ! -f "$SKILL_DIR/scripts/graph_skill.py" ]; then
+     SKILL_DIR=/app/submission
+   fi
+   python3 "$SKILL_DIR/scripts/graph_skill.py" prepare --case /input/case.json --input-dir /input --work-dir /app/work
    ```
 
 3. Read `generation_request.json` and call the real Harness image-generation/edit tool. Do not use the local mock in an official run.
@@ -16,13 +20,19 @@ A text-only Skill package for correcting arrow endpoints/directions and re-layin
 5. Run:
 
    ```bash
-   python3 scripts/graph_skill.py validate --case /input/case.json \
+   SKILL_DIR=/skills/weekly-skill
+   if [ ! -f "$SKILL_DIR/scripts/graph_skill.py" ]; then
+     SKILL_DIR=/app/submission
+   fi
+   python3 "$SKILL_DIR/scripts/graph_skill.py" validate --case /input/case.json \
      --manifest /app/output/graph_manifest.json --layout /app/output/layout_plan.json \
      --output-dir /app/output --image /app/output/<actual-image> \
      --visual-review /app/output/visual_review.json
    ```
 
-6. Supply any unrecognised mandatory result fields with `--field`.
+6. Supply any unrecognised mandatory result fields with `--field`. Missing fields are explicitly null and partial; dotted fields are nested and authoritative generated fields cannot be overridden.
+
+`layout_plan.json` assigns canvas-bounded, node-avoiding routes for self-loops, multihop, feedback, same-level, and parallel edges, plus shared label positions/bounding boxes. Bidirectional start markers are reversed. Label-overlap warnings do not block QA but still require visual review.
 
 ## Outputs
 

@@ -1,2 +1,2 @@
-https://github.com/SPYfighting/academic-skills-in-development/tree/relationship-graph-arrow-layout-v1.0.0/skills/relationship-graph-arrow-layout
+https://github.com/SPYfighting/academic-skills-in-development/tree/relationship-graph-arrow-layout-v1.1.0/skills/relationship-graph-arrow-layout
 SKILL.md

@@ -16,6 +16,7 @@ from html import escape
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+from graph_geometry import build_layout as build_spatial_layout, review_layout as review_spatial_layout
 from contract import (ContractError, field_value, get_case_id, get_output_contract,
                       load_json, output_path, required_artifacts,
                       required_result_fields, write_json)
@@ -329,76 +330,12 @@ def _ranks(nodes, edges):
 
 
 def build_layout(manifest, layout_input):
-    orientation = layout_input["orientation"]
-    nodes, edges = manifest["nodes"], manifest["edges"]
-    rank = _ranks(nodes, edges)
-    groups = {}
-    for node in nodes:
-        groups.setdefault(rank[node["id"]], []).append(node)
-    max_group = max(len(group) for group in groups.values())
-    box_w = max(160, min(420, max(14 * len(node["label"]) + 48 for node in nodes)))
-    box_h = 76
-    gap_x, gap_y, margin = 110, 90, 70
-    canvas = layout_input.get("canvas", {})
-    if orientation in {"LR", "RL"}:
-        width = int(canvas.get("width", 2 * margin + len(groups) * box_w + (len(groups) - 1) * gap_x))
-        height = int(canvas.get("height", 2 * margin + max_group * box_h + (max_group - 1) * gap_y))
-    else:
-        width = int(canvas.get("width", 2 * margin + max_group * box_w + (max_group - 1) * gap_x))
-        height = int(canvas.get("height", 2 * margin + len(groups) * box_h + (len(groups) - 1) * gap_y))
-    if width <= 0 or height <= 0 or width > 6000 or height > 6000:
-        raise GraphError(f"invalid or excessive canvas size {width}x{height}")
-
-    positions = {}
-    for level in sorted(groups):
-        group = groups[level]
-        for row, node in enumerate(group):
-            if orientation == "LR":
-                x, y = margin + level * (box_w + gap_x), margin + row * (box_h + gap_y)
-            elif orientation == "RL":
-                x, y = width - margin - box_w - level * (box_w + gap_x), margin + row * (box_h + gap_y)
-            elif orientation == "TB":
-                x, y = margin + row * (box_w + gap_x), margin + level * (box_h + gap_y)
-            else:
-                x, y = margin + row * (box_w + gap_x), height - margin - box_h - level * (box_h + gap_y)
-            positions[node["id"]] = {"x": x, "y": y, "width": box_w, "height": box_h}
-
-    routes = []
-    for edge in edges:
-        source, target = positions[edge["source"]], positions[edge["target"]]
-        if orientation in {"LR", "RL"}:
-            if orientation == "LR":
-                start = [source["x"] + source["width"], source["y"] + source["height"] / 2]
-                end = [target["x"], target["y"] + target["height"] / 2]
-            else:
-                start = [source["x"], source["y"] + source["height"] / 2]
-                end = [target["x"] + target["width"], target["y"] + target["height"] / 2]
-            mid = [(start[0] + end[0]) / 2, start[1], (start[0] + end[0]) / 2, end[1]]
-        else:
-            if orientation == "TB":
-                start = [source["x"] + source["width"] / 2, source["y"] + source["height"]]
-                end = [target["x"] + target["width"] / 2, target["y"]]
-            else:
-                start = [source["x"] + source["width"] / 2, source["y"]]
-                end = [target["x"] + target["width"] / 2, target["y"] + target["height"]]
-            mid = [start[0], (start[1] + end[1]) / 2, end[0], (start[1] + end[1]) / 2]
-        routes.append({**edge, "points": [start, [mid[0], mid[1]], [mid[2], mid[3]], end]})
-
-    return {
-        "case_id": manifest["case_id"], "orientation": orientation,
-        "canvas": {"width": width, "height": height},
-        "box": {"width": box_w, "height": box_h},
-        "nodes": [{"id": node["id"], "label": node["label"], **positions[node["id"]]} for node in nodes],
-        "edges": routes,
-        "output_file": layout_input["output_file"],
-        "source_image": layout_input.get("source_image"),
-        "allowed_changes": layout_input.get("allowed_changes", []),
-    }
+    return build_spatial_layout(manifest, layout_input, _ranks(manifest["nodes"], manifest["edges"]), GraphError)
 
 
 def generation_prompt(manifest, layout):
     payload = json.dumps({"graph": manifest, "layout": layout}, ensure_ascii=False, indent=2)
-    return f"""Edit the supplied relationship diagram according to the authoritative graph and layout contract below.\n\n{payload}\n\nRules:\n- Preserve every node id, exact label, edge id, source, target, arrow_type, and edge label.\n- Correct wrong endpoints and reversed arrows to match graph.edges exactly.\n- Use the target orientation and node positions as the layout plan; do not delete content to make it fit.\n- Keep labels readable and connectors clear of text. Do not invent scientific relationships.\n- Return one complete modified image, not advice or a crop.\n"""
+    return f"""Edit the supplied relationship diagram according to the authoritative graph and layout contract below.\n\n{payload}\n\nRules:\n- Preserve every node id, exact label, edge id, source, target, arrow_type, and edge label.\n- Correct wrong endpoints and reversed arrows to match graph.edges exactly.\n- Use the target orientation and node positions as the layout plan; do not delete content to make it fit.\n- For self-loops, draw the complete visible route with distinct start/end tangents. For multihop, feedback, same-level, and parallel edges, follow the assigned channel and lane; do not shortcut through an intermediate node.\n- A bidirectional edge needs arrowheads pointing outward toward both endpoint nodes; use a reversed start marker, not two same-facing markers.\n- Place each edge label at its explicit label_position and keep it inside label_bbox, clear of nodes, connectors, and other labels. Warnings require visual review, not deletion.\n- Keep every connector, arrowhead/T-bar, and label inside the canvas. Do not invent scientific relationships.\n- Return one complete modified image, not advice or a crop.\n"""
 
 
 def prepare(args):
@@ -409,6 +346,7 @@ def prepare(args):
     if not layout_input.get("source_image"):
         warnings.append(layout_input.get("source_image_error") or "No source image found in the input directory; generation cannot be verified against an original.")
     layout = build_layout(manifest, layout_input)
+    warnings.extend(layout.get("warnings", []))
     work = Path(args.work_dir)
     work.mkdir(parents=True, exist_ok=True)
     write_json(work / "case_profile.json", {
@@ -571,7 +509,7 @@ def mock_render(args):
     width, height = int(layout["canvas"]["width"]), int(layout["canvas"]["height"])
 
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
-           '<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#222"/></marker></defs>',
+           '<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto-start-reverse" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#222"/></marker></defs>',
            '<rect width="100%" height="100%" fill="white"/>']
     for edge in layout["edges"]:
         points = " ".join(f"{p[0]},{p[1]}" for p in edge["points"])
@@ -586,15 +524,15 @@ def mock_render(args):
             else:
                 svg.append(f'<line data-role="inhibition-bar" x1="{tip[0]-10}" y1="{tip[1]}" x2="{tip[0]+10}" y2="{tip[1]}" stroke="#222" stroke-width="3"/>')
             if edge.get("label"):
-                mid = edge["points"][1]
-                svg.append(f'<text data-role="edge-label" x="{mid[0]}" y="{mid[1]-6}" text-anchor="middle" font-family="sans-serif" font-size="14">{escape(edge["label"])}</text>')
+                position = edge.get("label_position") or {"x": edge["points"][1][0], "y": edge["points"][1][1] - 14}
+                svg.append(f'<text data-role="edge-label" x="{position["x"]}" y="{position["y"]}" text-anchor="middle" font-family="sans-serif" font-size="14">{escape(edge["label"])}</text>')
             svg.append('</g>')
         else:
             marker = ' marker-start="url(#arrow)" marker-end="url(#arrow)"' if kind == "bidirectional" else (' marker-end="url(#arrow)"' if kind == "arrow" else '')
             svg.append(f'<g {attrs}><polyline points="{points}" fill="none" stroke="#222" stroke-width="2"{marker}/>')
             if edge.get("label"):
-                mid = edge["points"][1]
-                svg.append(f'<text data-role="edge-label" x="{mid[0]}" y="{mid[1]-6}" text-anchor="middle" font-family="sans-serif" font-size="14">{escape(edge["label"])}</text>')
+                position = edge.get("label_position") or {"x": edge["points"][1][0], "y": edge["points"][1][1] - 14}
+                svg.append(f'<text data-role="edge-label" x="{position["x"]}" y="{position["y"]}" text-anchor="middle" font-family="sans-serif" font-size="14">{escape(edge["label"])}</text>')
             svg.append('</g>')
     fills = ["#e8f1fb", "#fdecea", "#eaf6ec", "#fff4d6", "#f3e8ff"]
     for index, node in enumerate(layout["nodes"]):
@@ -619,7 +557,8 @@ def mock_render(args):
             else:
                 _line(pixels, width, height, tip[0] - 10, tip[1], tip[0] + 10, tip[1], (34, 34, 34), 3)
         if edge.get("label"):
-            _text(pixels, width, height, edge["label"], points[1][0], points[1][1] - 12, 1, (34, 34, 34))
+            position = edge.get("label_position") or {"x": points[1][0], "y": points[1][1] - 14}
+            _text(pixels, width, height, edge["label"], position["x"], position["y"], 1, (34, 34, 34))
     palette = [(232,241,251),(253,236,234),(234,246,236),(255,244,214),(243,232,255)]
     for index, node in enumerate(layout["nodes"]):
         x, y, w, h = int(node["x"]), int(node["y"]), int(node["width"]), int(node["height"])
@@ -701,6 +640,8 @@ def _inspect_svg(path, manifest):
         elif kind == "bidirectional":
             if start_marker is None or start_marker not in markers or end_marker is None or end_marker not in markers:
                 errors.append("SVG bidirectional markers missing for edge " + edge["id"])
+            elif markers[start_marker].attrib.get("orient") != "auto-start-reverse":
+                errors.append("SVG bidirectional start marker is not reversed for edge " + edge["id"])
         elif kind == "inhibition":
             if end_marker is not None or start_marker is not None:
                 errors.append("SVG inhibition edge uses an arrow marker " + edge["id"])
@@ -846,6 +787,30 @@ def _actual_outputs(out, image, contract):
     return outputs
 
 
+AUTHORITATIVE_RESULT_FIELDS = {
+    "case_id", "status", "image_file", "outputs", "graph_manifest", "layout_plan",
+    "modification_notes", "qa_report", "visual_review", "synthetic", "limitations",
+    "uncertainties", "errors", "output_contract",
+}
+
+
+def _set_field_path(data, field, value):
+    parts = field.split(".")
+    if not field or any(not part for part in parts):
+        raise ContractError("invalid dotted result field: " + field)
+    current = data
+    for part in parts[:-1]:
+        if part not in current:
+            current[part] = {}
+        if not isinstance(current[part], dict):
+            raise ContractError(f"result field {field} conflicts with scalar intermediate node {part}")
+        current = current[part]
+    leaf = parts[-1]
+    if leaf in current and current[leaf] != value:
+        raise ContractError(f"result field {field} conflicts with an existing value")
+    current[leaf] = value
+
+
 def validate(args):
     case = load_json(args.case)
     manifest = load_json(args.manifest)
@@ -863,6 +828,9 @@ def validate(args):
     layout_errors, layout_warnings = compare_layout(case, layout, input_dir)
     errors.extend(layout_errors)
     warnings.extend(layout_warnings)
+    geometry_errors, geometry_warnings = review_spatial_layout(layout)
+    errors.extend(geometry_errors)
+    warnings.extend(geometry_warnings)
     review_manifest = authoritative or manifest
 
     image = Path(args.image) if args.image else output_path(out, layout["output_file"])
@@ -927,30 +895,58 @@ def validate(args):
         "graph_manifest": "graph_manifest.json", "layout_plan": "layout_plan.json",
         "modification_notes": "modification_notes.md", "qa_report": "qa.json",
         "visual_review": "visual_review.json", "synthetic": synthetic,
-        "limitations": limitations, "errors": errors,
+        "limitations": limitations, "uncertainties": limitations, "errors": errors,
+        "output_contract": contract,
     }
-    missing_fields = []
+    missing_fields, contract_conflicts = [], []
     for field in required_result_fields(contract):
         _, present = field_value(result, field)
-        if not present:
-            if field in overrides:
-                result[field] = overrides[field]
-            else:
-                missing_fields.append(field)
+        if present:
+            continue
+        root = field.split(".")[0]
+        if root in AUTHORITATIVE_RESULT_FIELDS:
+            message = "Mandatory result field conflicts with an authoritative generated value: " + field
+            errors.append(message)
+            limitations.append(message)
+            missing_fields.append(field)
+            contract_conflicts.append(field)
+            continue
+        if field in overrides:
+            _set_field_path(result, field, overrides[field])
+        else:
+            _set_field_path(result, field, None)
+            missing_fields.append(field)
     if missing_fields:
-        limitations.append("Unrecognized mandatory result fields require --field values: " + ", ".join(missing_fields))
+        if contract_conflicts:
+            limitations.append("Mandatory fields could not be populated: " + ", ".join(missing_fields))
+        else:
+            limitations.append("Mandatory result fields had no available value and were explicitly set to null: " + ", ".join(missing_fields))
         if status == "success":
             status = "partial"
-        result["status"] = status
-        result["limitations"] = limitations
-    result.update(overrides)
+    for field, value in overrides.items():
+        if field.split(".")[0] in AUTHORITATIVE_RESULT_FIELDS:
+            message = "Override ignored for authoritative result field: " + field
+            if message not in limitations:
+                limitations.append(message)
+            continue
+        if field not in required_result_fields(contract):
+            _set_field_path(result, field, value)
+    if limitations and status == "success":
+        status = "partial"
+    if contract_conflicts:
+        status = "failed"
+    result["status"] = status
+    result["limitations"] = limitations
+    result["uncertainties"] = limitations
     qa = {"ok": not errors, "synthetic": synthetic, "official_score": False,
           "checks": {"manifest": not any("manifest" in e for e in errors),
                      "authoritative_match": authoritative is not None and not compare_manifests(authoritative, manifest),
                      "layout_match": not layout_errors,
+                      "layout_geometry": not geometry_errors,
                      "image": not image_errors,
                      "visual_review": review.get("status") == "passed",
-                     "contract_artifacts": not any("required artifact" in e for e in errors)},
+                     "contract_artifacts": not any("required artifact" in e for e in errors),
+                     "contract_result_fields": all(field_value(result, field)[1] for field in required_result_fields(contract))},
           "errors": errors, "warnings": warnings}
     write_json(out / "qa.json", qa)
     result["outputs"] = _actual_outputs(out, image, contract)
@@ -990,7 +986,22 @@ def main(argv=None):
     try:
         return args.func(args)
     except Exception as exc:
-        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False, indent=2))
+        error = f"{type(exc).__name__}: {exc}"
+        if args.command == "validate":
+            try:
+                case_id = get_case_id(load_json(args.case))
+            except Exception:
+                case_id = "unknown-case"
+            try:
+                out = Path(args.output_dir)
+                out.mkdir(parents=True, exist_ok=True)
+                write_json(out / "qa.json", {"ok": False, "official_score": False,
+                                              "checks": {"exception": False}, "errors": [error], "warnings": []})
+                write_json(out / "result.json", {"case_id": case_id, "status": "failed", "outputs": [],
+                                                  "errors": [error], "limitations": [error], "uncertainties": [error]})
+            except Exception as write_exc:
+                error += f"; failure-state export also failed: {type(write_exc).__name__}: {write_exc}"
+        print(json.dumps({"ok": False, "error": error}, ensure_ascii=False, indent=2))
         return 1
 
 

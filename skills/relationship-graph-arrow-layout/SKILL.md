@@ -11,7 +11,7 @@ Produce an actual modified image. The graph manifest, layout plan, model call, v
 
 - Read `/input/case.json`, `/input/task.md`, every supplied image, and `environment/resources.yaml` when present.
 - Work in `/app/work`; write final artifacts under `/app/output`.
-- `SKILL_DIR` is the mounted skill directory, normally `/skills/weekly-skill`.
+- `SKILL_DIR` is resolved explicitly as `/skills/weekly-skill`, with `/app/submission` fallback in every new shell.
 - Scripts use only the Python 3 standard library.
 - Never run `mock-render` in an official Harness case. It exists only for local synthetic implementation tests.
 
@@ -25,6 +25,16 @@ Produce an actual modified image. The graph manifest, layout plan, model call, v
 6. **Truthful status.** Missing tools, unresolved visual errors, or contract gaps produce `partial`/`failed` with explicit limits.
 
 ## Procedure
+
+### 0. Resolve the installed Skill in every shell
+
+```bash
+SKILL_DIR=/skills/weekly-skill
+if [ ! -f "$SKILL_DIR/scripts/graph_skill.py" ]; then
+  SKILL_DIR=/app/submission
+fi
+test -f "$SKILL_DIR/scripts/graph_skill.py"
+```
 
 ### 1. Prepare the graph contract
 
@@ -42,6 +52,8 @@ Before any model call, verify:
 - every edge has the input arrow type and meaning/label;
 - target orientation and allowed modifications are recorded;
 - the source image path is real.
+
+The layout plan now carries `route_kind`, nondegenerate `points`, and a shared `label_position`/`label_bbox`. Self-loops must remain visible loops with distinct start/end tangents; multihop, feedback, same-level, and parallel edges use their assigned canvas-bounded channel instead of crossing intermediate nodes. Bidirectional edges need arrowheads facing both endpoint nodes (a reversed start marker). Fixed canvases are never enlarged; if no node-avoiding route exists, record failure rather than clipping or reverting to a crossing route. Label-overlap warnings are non-blocking but require actual visual review.
 
 ### 2. Call the real image tool
 
@@ -106,6 +118,27 @@ Confirm:
 
 Only set `status: success` when the real image tool ran, visual review passed, QA passed, and no material limitation remains. Otherwise keep `partial` or `failed`.
 
+## Dependency-free synthetic preflight smoke
+
+This uses the packaged mock only for local implementation verification; it is not an official model call or formal case output.
+
+```bash
+# preflight-smoke
+SKILL_DIR=/skills/weekly-skill
+if [ ! -f "$SKILL_DIR/scripts/graph_skill.py" ]; then
+  SKILL_DIR=/app/submission
+fi
+python3 "$SKILL_DIR/scripts/graph_skill.py" prepare \
+  --case /input/minimal_case/case.json --input-dir /input/minimal_case --work-dir /tmp/work_test/work
+python3 "$SKILL_DIR/scripts/graph_skill.py" mock-render \
+  --manifest /tmp/work_test/work/graph_manifest.json --layout /tmp/work_test/work/layout_plan.json --output-dir /tmp/work_test/output
+python3 "$SKILL_DIR/scripts/graph_skill.py" validate \
+  --case /input/minimal_case/case.json --manifest /tmp/work_test/output/graph_manifest.json \
+  --layout /tmp/work_test/output/layout_plan.json --output-dir /tmp/work_test/output \
+  --field 'custom_required_field={"value":"synthetic-smoke"}'
+python3 -c 'import json; from pathlib import Path; p=Path("/tmp/work_test/output"); d=json.loads((p/"result.json").read_text(encoding="utf-8")); q=json.loads((p/"qa.json").read_text(encoding="utf-8")); assert d["case_id"]=="synthetic-minimal-001"; assert d["status"]=="partial"; assert q["checks"]["layout_geometry"] is True; assert len(d["outputs"])>=5'
+```
+
 ## Failure handling
 
 | Condition | Required action |
@@ -120,7 +153,8 @@ Only set `status: success` when the real image tool ran, visual review passed, Q
 
 ## Package resources
 
-- `scripts/graph_skill.py`: case preparation, layout plan, local mock, output validation, result assembly.
+- `scripts/graph_skill.py`: case preparation, local mock, output validation, result assembly.
+- `scripts/graph_geometry.py`: deterministic canvas-bounded routes, node-avoidance checks, label positions, and non-blocking overlap warnings.
 - `scripts/contract.py`: case id, artifact, and dynamic result-contract helpers.
 - `scripts/package_qa.py`: text-package, frontmatter, size, path, credential, and cache audit.
 - `schemas/graph-manifest.schema.json`: canonical node/edge manifest.
