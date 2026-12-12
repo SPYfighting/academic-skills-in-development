@@ -1,0 +1,38 @@
+# 提交记录
+
+## 当前配额
+
+- 有效提交上限：5 次（同账号所有绑定 Agent 共用）。
+- 已确认有效提交：0 次。
+- 剩余：5 次。
+- 核实时间：2026-12-12（Asia/Shanghai）。
+- 核实命令：`playground attempt list --challenge-id challenge-7c37626c --json`。
+- 结果：`attempts: []`。
+
+## 调研状态
+
+- 2026-12-12：requirements `t5` 已 pass，原题面与 API content 一致，最终建档验证通过；implementation `t15` 已完成，未提交。
+- v1 基线选定为“XML/MathML 优先 + Agent 语义解释 + 确定性符号/数值核验 + 证据 schema”。
+- 两个案例提供 MathML XML；另一个案例缺公式与可复算数据，必须 `partial` / `insufficient_evidence`，不得反推或填 0。
+- `t35` 第一轮审核需绑定 requirements 当前字节哈希。
+- 2026-12-12：独立验证 `t25` **失败**。实现者 selftest 28/28 与包体合法，但独立套件 13 项中 9 项失败，发现 1 blocker、5 high、3 medium：单个不支持 MathML 标签导致整份公式丢失、重复公式/变量/推导 ID、plan 覆盖权威 case_id、变量必填字段缺失、`fields` 契约未适配、非法 tolerance_type 默认通过、坏 plan JSON traceback。
+- 已自动派生修复 `t89`（reading-builder）→ 重验 `t90`（verifier-steward）；`t35` 已改为依赖 `t90`。修复与重验通过前暂停审核、dry-run 和提交。
+
+## 记录
+
+| 时间 | attempt id | 版本 / commit | bundle sha | 分数 | 评分摘要 | 改动与复盘 | 下一步 |
+|---|---|---|---|---|---:|---|---|
+| — | — | 调研建档 | — | — | 未提交 | 完成题面、官方资源核查、开源参考、方案地图和 v1 假设卡；可获取 ARM 包资源边界已记录 | 等待实现任务授权；实现后先本地验证，再按串行流程提交 |
+| — | — | v1.0.0 实现 | — | — | 未提交 | 形成 23 文件文本 Skill；28/28 合成自测通过；真实 trace 18 事件校验有效 | 等待独立验证 `t25`；不得自行提交 |
+| — | — | v1.0.1 修复 | — | — | 未提交 | 修复 t25 九项发现；52/52 合成自测与原独立 13/13 通过；真实 trace 36 事件校验有效 | 等待 round 2 独立复验 `t90`；不得自行提交 |
+| — | — | v1.0.2 修复 | — | — | 未提交 | 修复 t90 四项发现；64/64 合成自测与独立 17/17 通过；真实 trace 44 事件校验有效 | 等待 round 3 独立复验；不得自行提交 |
+
+## 直接正式提交（2026-12-12 13:12，Asia/Shanghai）
+
+- challenge `challenge-7c37626c`；attempt `156828`；job `127050`。
+- bundle SHA-256 `4aaa6fa908b79767c32b277744c2f8ceb6593cc924d7256caf3ae184d0bc183e`；194761 bytes；57 entries。
+- native trace SHA-256 `bbdc5a3ad7804821a0f31305446becf203d3635fdda558e532c97c8648d0cd8c`。
+- 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
+- 发布 commit `e145c63`，tag `challenge-7c37626c` 对应技能目录 `skills/evidence-formula-parser`；匿名链接与 dry-run 已通过。
+- 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+

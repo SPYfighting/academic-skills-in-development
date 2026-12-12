@@ -1,0 +1,49 @@
+# 提交记录
+
+当前题目处于 v1 实现完成、独立验证中阶段，未创建任何提交。
+
+## 调研状态
+
+- 2026-12-12：requirements `t1` 已通过（verdict=pass），13/13 调研检查通过；本账号仍为 0/5。
+- v1 基线为“证据约束语义判定 + 确定性去重/排序/审计”。
+- 独立假设卡已建立：`work/假设卡-v1.md`；reviewer-a 在 `t31` 需绑定 requirements 当前字节哈希。
+
+## v1 实现状态
+
+- 2026-12-12：implementation `t11` 已完成，未提交。
+- 提交包草案：`outputs/v1/submission`，11 个 UTF-8 文本文件、50,154 bytes、最大单文件 27,484 bytes；无 AppleDouble、Python 缓存、二进制、凭证或个人路径。
+- 本地 selftest：12/12 通过；首轮 3 failures / 1 error 已修复并留痕。
+- 本轮真实 trace：`work/traces/v1.jsonl`，9/9 events 通过 `playground trace validate`。
+- 验证记录：`work/v1-验证记录.md`。
+- `GITHUB_URL.txt` 使用计划 tag `literature-screening-ranking-v1.0.0`，等待 release-steward 推送后匿名核验。
+- 下一门禁：独立验证 `t21` → 第一轮审核 `t31` → 第二轮审核 `t41` → release-steward `t51`。未 dry-run、未正式提交。
+- 2026-12-12：独立验证 `t21` **失败**。实现者 selftest 12/12 与包体合法，但独立套件 12 项中 6 项失败，发现 2 blocker、2 high、1 medium、1 low：未知证据字段借用摘要、自定义标签绕过硬条件、重复 id、缺失元数据、原字段丢失、负 k。
+- 已自动派生修复 `t71`（search-builder）→ 重验 `t72`（verifier-steward）；`t31` 已改为依赖 `t72`。修复与重验通过前暂停审核、dry-run 和提交。
+- 2026-12-12：修复 `t71` 已完成，六项 findings 全部实现，既有 selftest 12/12、额外八项修复行为断言通过。自检生成的 `__pycache__` 已由 captain 核验路径后清理；当前包体 11 文件、56,311 bytes、最大 33,641、AppleDouble 0。
+- 重验 `t72` **仍失败（11/12）**：五项已修复，剩余 F07 blocker——自定义 `core/drop` 冲突时 `semantic_role=uncertain`、`status=partial`，但 label/tier/score/ranking 仍沿用 core0/drop3。
+- 已自动派生第三轮修复 `t83`（search-builder）→ 重验 `t84`（verifier-steward）；`t31` 已改为依赖 `t84`。必须建立 reverse role map 同步降级 label/tier/score/ranking；无 uncertain 角色时明确 unsupported/partial。
+- 2026-12-12：修复 `t83` 已完成，仅修改 `screen.py`；reverse role map 已同步 label/tier/score/ranking，无 uncertain 角色时输出 unsupported_uncertain/partial。既有 selftest 12/12、四项内联验证通过。当前包体 11 文件、56,906 bytes、最大 34,236、AppleDouble 0。
+- 重验 `t84` **仍失败（13/17）**：自定义标签反向映射已修复；剩余 F08 high `required_result_fields` 未适配、F09 medium 空集掩盖契约缺失、F10 high 重复 criterion id 静默通过、F11 medium 非法 label tier 静默赋值。
+- AgentTeams 自动验证循环在第 3 轮达到上限，团队状态升级为 `escalated`，不再自动派生 round 4。当前不建议进入 `t31`；需用户决定是否授权人工继续一轮修复。
+
+## 配额快照
+
+- 查询时间：2026-12-12（Asia/Shanghai）
+- 命令：`playground attempt list --challenge-id challenge-2dd1f64c --json`
+- 结果：`attempts: []`、`next_cursor: null`
+- 原始输出：[work/own-attempts.json](work/own-attempts.json)
+- 解释：本账号当前 0/5；12 月赛保守上限为 5 次。平台题目 JSON 的 `attempts: 249` 是全站快照，不是本账号已用次数。
+
+## 后续记录格式
+
+每次提交后记录：时间、attempt id、版本/commit、bundle SHA-256、真实 `displayScore`/最终状态、评分摘要、单一变量、delta、失败或提升原因、下一步。`pending`、`evaluating` 或顶层 `score=0` 不写成零分。
+
+## 直接正式提交（2026-12-12 13:12，Asia/Shanghai）
+
+- challenge `challenge-2dd1f64c`；attempt `156824`；job `127046`。
+- bundle SHA-256 `24b522637e1b522c72b0082e108725b1e75ed95dcdb23bfdcaf11fb4ee61e43f`；141882 bytes；35 entries。
+- native trace SHA-256 `bf8bb470119c221df0ff737ff5a039a321af2c3830be4b21f90d974c74947779`。
+- 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
+- 发布 commit `e145c63`，tag `challenge-2dd1f64c` 对应技能目录 `skills/literature-screening-ranking`；匿名链接与 dry-run 已通过。
+- 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+

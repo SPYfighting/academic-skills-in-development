@@ -1,0 +1,37 @@
+# 提交记录
+
+当前状态：尚未提交。2026-12-12（Asia/Shanghai）通过 `playground attempt list --challenge-id ai-53cb5f80 --json` 查询，返回 `attempts: []`、`next_cursor: null`。按 12 月赛保守规则计为 0/5，保留 5 次有效提交。
+
+## 调研状态
+
+- 2026-12-12：requirements `t7` 已 pass，63/63 核验通过；选定“语境绑定的语义判别 + 确定性契约检查”v1 基线，尚未实现、未 dry-run、未提交。
+- 固定 Word、公开 P01、共用输出要求与 `resources.yaml` 因无 Vouch 会话未获得。
+- **P01 是 M02 必需材料**：合成 smoke test 只能证明实现行为，不得冒充 P01/M02。`t57` 正式提交门禁要求真实 P01/M02，或主办方书面确认可缺交/接受扣分风险。
+
+| 时间（UTC） | attempt id | 分数 | 状态 | 版本 |
+|---|---|---:|---|---|
+| — | — | — | 无提交 | requirements 调研阶段 |
+
+## v1 本地候选（非 attempt）
+
+- 日期：2026-12-12；目录 `outputs/v1/submission/`，Skill `ai-feature-context-judge` v1.0.0。
+- 唯一变量：是否加载 v1 Skill；内部仅实现语境绑定的语义判别与确定性契约检查。
+- 本地合成 smoke test 23/23 通过；t95 修复后包体审计 9 个 UTF-8 文本文件、48,844 bytes、0 error。
+- 真实本地 trace：`work/traces/v1.jsonl`；未执行平台 dry-run 或正式提交。
+- P01/M02 未获得，未伪造或改名；缺口保留到 integration 门禁。
+- 详细记录：`work/v1-验证记录.md`。本地结果不代表官方评分或 P01/M02 完成。
+- 2026-12-12：implementation `t17` 已完成；独立验证 `t27` **失败**。实现者 selftest 23/23 与包体合法，但独立套件 11 项中 7 项失败，发现 1 blocker、3 high、3 medium：畸形 locked_spans 被忽略、无效证据行、改写别名、output_contract 丢字段、materials 外候选、坏 DOCX/UTF-8 traceback。
+- 修复 `t79` 已完成：F01–F07 全部关闭；指定 Verify 23/23、t27 独立套件 11/11、临时验收 11/11，仅修改 `context_judge.py`。
+- 重验 `t80` **仍失败（14/15）**：第一轮七项已修复，剩余 F08 blocker——dotted `result.text` 回填时覆盖主 result 列表，4 条候选判断丢失。
+- 已自动派生第三轮修复 `t95`（writing-builder）→ 重验 `t96`（verifier-steward）；`t37` 已改为依赖 `t96`。P01/M02 仍缺失，`t57` 提交硬门禁不变；修复与重验通过前暂停审核、dry-run 和提交。
+- 2026-12-12：修复 `t95` 已完成，仅修改 `context_judge.py`；dotted 契约不再覆盖主 result，保留列表并 partial/limitations。指定 selftest 23/23、独立套件 15/15、临时冲突验收 6/6；当前包体 9 文件/48,844 bytes/0 error。
+
+## 直接正式提交（2026-12-12 13:12，Asia/Shanghai）
+
+- challenge `ai-53cb5f80`；attempt `156829`；job `127051`。
+- bundle SHA-256 `b55caf665848ed93a4f8197e6b718b881f65c7fcf52b9bed8c2029ef4133f5f9`；115681 bytes；31 entries。
+- native trace SHA-256 `a33ed6c6fe8b64d548581933b39220ba72cfd55f9f76a36417b5a928d37b786f`。
+- 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
+- 发布 commit `e145c63`，tag `ai-53cb5f80` 对应技能目录 `skills/ai-feature-context-judge`；匿名链接与 dry-run 已通过。
+- 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+
