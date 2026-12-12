@@ -3,7 +3,7 @@
 当前题目：`ppt-c7b80f0d`  
 ARMI：`ARMI:2611.000071v2`  
 有效提交上限：5 次（12 月赛按保守页面/项目规则执行）  
-当前状态：v1 attempt `156833` 最终 **69/100**；v1.1.0（v2）两轮独立审核通过，15/15 合成回归与真实渲染/降级测试通过，21 文件/78,045 bytes/0 error，空目录只读 Skill 结果 smoke 通过。唯一变量为路径锚定与核心/渲染分层交付，尚未提交。以下保留历史记录。
+当前状态：v1 attempt `156833` 最终 **69/100**；v1.1.0（v2）attempt `157401`（job `127608`）已于 2026-12-12 16:55 受理，当前 `submitted / queued`、`scoreIsFinal=false`，保守配额 2/5。出分前不得提交 v3。以下保留历史记录。
 
 | 时间（Asia/Shanghai） | attempt id | 版本/commit | bundle sha | 分数/状态 | 改了什么 | 失败/提升原因 | 下一步 |
 |---|---|---|---|---|---|---|---|
@@ -25,4 +25,13 @@ ARMI：`ARMI:2611.000071v2`
 - 发布 commit `e145c63`，tag `ppt-c7b80f0d` 对应技能目录 `skills/research-paper-to-academic-ppt`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
 - 2026-12-12 15:05 最终刷新：`scored / completed`，`displayScore=69`、`scoreIsFinal=true`、`harbor_reward=0.69`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 当前最佳 69，保守配额 1/5。
+
+## v1.1.0（v2）正式提交（2026-12-12 16:55，Asia/Shanghai）
+
+- 假设卡 `work/v2-假设卡.md`；唯一变量为路径锚定与核心/渲染分层交付，科学页契约不变。
+- 两轮独立审核最终 pass；15/15 合成回归；正向与无占位符模板真实渲染；preflight/原生审计 21 文件/78,045 bytes/0 error，空目录只读 Skill 结果 smoke 通过。
+- 发布 commit `a20056444cba5363f574bd3cc9f4a841b31cee93`，tag `research-paper-to-academic-ppt-v1.1.0`；匿名 tree/raw 可读。
+- trace 7/7 valid；dry-run SHA-256 `b2244bf6b84c17ed6220ea1f4bdc257d8d670c58cd16f41e41b66f181f6b6263`。
+- attempt `157401`，job `127608`；bundle SHA-256 `15b42a4bdb5871e7a0433b87f5902dd55385353b6a77e62edff79f4d7d51e7d5`，190,013 bytes，55 entries；native trace SHA-256 `c4d9661999001b45616cd7d2c1028471f211862d266479acfdaedf055418a096`。
+- 回执 `submitted / queued`，配额 2/5；`displayScore=null`、`scoreIsFinal=false`，不是零分。摘要见 `work/v2-submit.json`；等待最终分，不提交 v3。
 

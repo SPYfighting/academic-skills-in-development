@@ -7,7 +7,8 @@
 - 从 69 分 v1 分支，唯一变量为安装路径锚定与降级条件下的连续交付；evidence-first 内容、证据校验、备注和占位符布局算法不变。
 - 缺渲染器/转换失败/timeout 保留可编辑 PPTX 与真实报告，核心完整时 result=partial；核心 PPTX/证据缺失仍 failed。plan QA 直接写入 output，uncertainties 防覆盖，旧 PDF/PNG 不冒充本轮结果。
 - 两轮独立审核最终 pass，无 blocker/high；15/15 合成回归通过，正常真实渲染与无占位符模板渲染均验证。统一 preflight 与原生审计为 21 文件、78,045 bytes、0 error，空目录只读 Skill 的结果 smoke 通过。
-- 发布 `skills/research-paper-to-academic-ppt`，tag `research-paper-to-academic-ppt-v1.1.0`；提交前核验匿名链接、真实 trace、同题串行门禁与 dry-run。
+- 发布 `skills/research-paper-to-academic-ppt`，commit `a20056444cba5363f574bd3cc9f4a841b31cee93`，tag `research-paper-to-academic-ppt-v1.1.0`；匿名 tree/raw 可读，真实 trace 7/7 valid，同题仅 v1 最终 69，dry-run 通过。
+- 正式提交 attempt `157401`、job `127608`，bundle SHA-256 `15b42a4bdb5871e7a0433b87f5902dd55385353b6a77e62edff79f4d7d51e7d5`；当前 `submitted / queued`，配额 2/5，未出最终分。
 
 ## AI 特征语境判别 v1.1.0（v2）— 2026-12-12 16:14
 
