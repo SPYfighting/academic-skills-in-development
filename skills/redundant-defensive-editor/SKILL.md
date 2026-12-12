@@ -1,28 +1,49 @@
 ---
 name: redundant-defensive-editor
-description: Revise a complete scientific discussion by removing unsupported doubts, prebuttals, and repeated vague retreats while preserving reported limitations, negative results, design boundaries, author recommendations, locked text, and the authorized editing scope. Use when a manuscript, research record, and editorial instructions are supplied and the task is evidence-bound minimal editing rather than free rewriting.
+description: Edit a complete scientific discussion into a direct, evidence-bound final version. Use when a manuscript, research record, and editorial instructions are supplied; removes unsupported doubts and repetitive defensive wording while preserving necessary limitations, negative results, design boundaries, numbers, units, comparisons, author recommendations, and locked text. Produces the complete revised discussion, a change log with material anchors, and result.json.
 ---
 
 # Redundant Defensive Expression Editor
 
-Use the supplied research record and editorial requirements as the only scientific evidence. Produce a complete revised discussion, a concise change log with material anchors, and an honest machine-readable result. Do not infer authorship or run an AI detector.
+Produce the complete revised discussion itself. Do not stop at a plan, critique, diff, or source table.
+
+## Evidence rules
+
+1. Use only the supplied manuscript, research record, editorial requirements, case instructions, and output contract.
+2. Preserve every necessary scientific qualifier: nonrandomized design, negative results, reported limitations, comparator, population, conditions, causal versus associative wording, author recommendations, and locked text.
+3. Remove only unsupported doubts, universal-claim prebuttals, repeated vague retreats, and generic defensive padding.
+4. Never change numbers, units, symbols, comparison direction, evidence strength, or authorized scope to make the prose shorter.
+5. Zero changes is valid when the original is already appropriate.
 
 ## Workflow
 
-1. Run `scripts/editor_tool.py inspect --case /input/case.json --materials /input/materials` to list files, hashes, and extractable text. Discover the real schema; do not assume field names that are absent.
-2. Read the complete original manuscript, research record, and editorial requirements. Record the authorized scope, locked spans, design boundaries, comparisons, negative results, reported limitations, and author recommendations.
-3. Locate candidate unsupported doubts, universal-claim prebuttals, and repeated vague retreats. A surface pattern is only a candidate; decide from context and supplied evidence.
-4. Classify each candidate as `revise`, `keep`, or `review`. `keep` protects necessary qualifiers; `review` marks insufficient material and must not become an invented limitation.
-5. Make the smallest necessary sentence-level edits. Preserve paragraph order, terminology, numbers, units, comparators, comparison objects, and all text outside the authorized scope. Zero changes is valid when the original is already appropriate. Never normalize away a scientific symbol to make a source match.
-6. Write `/app/work/plan.json` using the schema in `references/editing-workflow.md`. The plan must account for every difference between `original_text` and `revised_text`; the tool rejects unaccounted or overlapping changes.
-7. Run `scripts/editor_tool.py build --case /input/case.json --materials /input/materials --plan /app/work/plan.json --original-material <discovered-manuscript-path> --output /app/output`. If the original material path cannot be identified safely, omit `--original-material` and record that uncertainty.
-8. Read `/app/output/qa.json`, `/app/output/revised.md`, and `/app/output/changes.md`. If a recoverable issue remains, preserve the complete best available text and mark `status: partial` with a specific uncertainty. Do not turn warnings into silent success.
-9. The final response must contain the complete discussion body from `/app/output/revised.md`, not only a diff or summary. Ensure `/app/output/result.json` has `case_id`, `result.text`, `evidence`, `status`, and `uncertainties`, and that `result.text` equals the final body.
+1. Run `python3 scripts/finalize.py inspect --case /input/case.json --materials /input/materials` to list the real inputs and hashes.
+2. Read the complete original manuscript, research record, and editorial requirements. Identify the authorized editing scope and protected spans before editing.
+3. Write the complete revised discussion to `/app/work/revised.md`. Keep paragraph order and terminology unless the editorial instructions explicitly authorize restructuring.
+4. Write `/app/work/changes.md` with the major changes and the exact material anchor supporting each change. If no change is needed, state that explicitly.
+5. Run:
 
-## Boundaries
+   ```bash
+   python3 scripts/finalize.py build \
+     --case /input/case.json \
+     --materials /input/materials \
+     --revised /app/work/revised.md \
+     --changes /app/work/changes.md \
+     --output /app/output
+   ```
 
-- Work only from the supplied materials; no network, personal credentials, or unsupplied resources.
-- Do not rewrite the whole discussion, add candidate explanations, or change scientific meaning.
-- Do not delete nonrandomized-design boundaries, negative results, reported limitations, author recommendations, or locked text merely because they sound cautious.
-- Do not turn an unreported factor into a stated study defect. Keep it unresolved or use the precise limitation actually reported.
+6. Read `/app/output/result.json` and `/app/output/qa.json`. The final response must contain the complete body from `/app/output/revised.md`, not only a summary.
+
+## Output contract
+
+- `/app/output/revised.md`: complete editable revised discussion.
+- `/app/output/changes.md`: major changes and material anchors.
+- `/app/output/result.json`: `case_id`, `result.text`, `evidence`, `status`, `uncertainties`, and any additional fields required by the real case contract.
+- `/app/output/qa.json`: input/output hashes and honest completion status.
+
+## Failure handling
+
+- If essential materials are missing or unreadable, write a partial result that names the missing material; do not invent a revision.
+- If the original manuscript path cannot be identified safely, still preserve the complete revised text and record the uncertainty.
+- Save partial work early. Never present an incomplete revision as complete.
 - Do not claim official scores, hidden-case results, or checks that were not run.

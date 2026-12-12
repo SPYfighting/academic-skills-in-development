@@ -1,2 +1,2 @@
-https://github.com/SPYfighting/academic-skills-in-development/tree/redundant-defensive-editor-v1.0.1/skills/redundant-defensive-editor
+https://github.com/SPYfighting/academic-skills-in-development/tree/redundant-defensive-editor-v1.0.2/skills/redundant-defensive-editor
 SKILL.md

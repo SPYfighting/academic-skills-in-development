@@ -2,6 +2,13 @@
 
 本仓库记录 Bohrium Playground 比赛技能与提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## 去除冗余防御性表达 v1.0.2 — 2026-12-12
+
+- 官方 v1.0.1 attempt `156177` 最终 5/100，摘要为未发现完整、真实推导方案。
+- v1.0.2 唯一变量：从复杂 plan 校验脚手架改为直接完整编辑 + 轻量 finalize。
+- 新增 `scripts/finalize.py`；本地合成 smoke test `status=success`、`missing_contract_fields=[]`；真实 agent trace 5/5 valid。
+- 计划 tag：`redundant-defensive-editor-v1.0.2`；提交结果在真实回执后追加。
+
 ## 第一批九题直接发布 — 2026-12-12
 
 - 按用户指令弃用 AgentTeams 的本地循环审核，直接发布当前最佳候选包；仅执行包体、真实 trace、匿名链接、dry-run 与 Harbor CLI 提交硬门槛。
