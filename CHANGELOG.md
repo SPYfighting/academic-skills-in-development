@@ -16,7 +16,7 @@
 - AI 语境 v2 `157333=67.6667`，较 v1=65 **+2.6667**；成为新冠军，不自动提交 v3。
 - 去除冗余防御性表达 v1.0.2 `156927=71.08`，较 v1=5 **+66.08**；成为新冠军。
 - 公式解析 v1.0.3 `156936=63.6667`，首次有效评分；`156828` 仍为格式拒绝，不是零分。
-- 四者均 `scoreIsFinal=true`，Harbor 摘要均为通用 `Solid — refine...`，无分项，不能把变化归因于具体科学规则。PPT v2 `157401` 仍 evaluating，关系图 v2 `157566` 仍 queued；均未出分、不得提交下一版。
+- 四者均 `scoreIsFinal=true`，Harbor 摘要均为通用 `Solid — refine...`，无分项，不能把变化归因于具体科学规则。PPT v2 `157401` 后为 evaluation_error / ConnectRefused，未出分并冻结重交；关系图 v2 `157566` 仍 queued，不得提交下一版。
 
 ## 论文转学术 PPT v1.1.0（v2）— 2026-12-12 16:55
 
@@ -24,7 +24,7 @@
 - 缺渲染器/转换失败/timeout 保留可编辑 PPTX 与真实报告，核心完整时 result=partial；核心 PPTX/证据缺失仍 failed。plan QA 直接写入 output，uncertainties 防覆盖，旧 PDF/PNG 不冒充本轮结果。
 - 两轮独立审核最终 pass，无 blocker/high；15/15 合成回归通过，正常真实渲染与无占位符模板渲染均验证。统一 preflight 与原生审计为 21 文件、78,045 bytes、0 error，空目录只读 Skill 的结果 smoke 通过。
 - 发布 `skills/research-paper-to-academic-ppt`，commit `a20056444cba5363f574bd3cc9f4a841b31cee93`，tag `research-paper-to-academic-ppt-v1.1.0`；匿名 tree/raw 可读，真实 trace 7/7 valid，同题仅 v1 最终 69，dry-run 通过。
-- 正式提交 attempt `157401`、job `127608`，bundle SHA-256 `15b42a4bdb5871e7a0433b87f5902dd55385353b6a77e62edff79f4d7d51e7d5`；18:06 为 `submitted / evaluating`，配额 2/5，`displayScore=null`、`scoreIsFinal=false`，未出最终分。
+- 正式提交 attempt `157401`、job `127608`，bundle SHA-256 `15b42a4bdb5871e7a0433b87f5902dd55385353b6a77e62edff79f4d7d51e7d5`；18:43 为 `pending_review / evaluation_error`（verifier 125、sandbox ConnectRefused），配额 2/5，`displayScore=null`、`scoreIsFinal=false`，不是零分，冻结重交。
 
 ## AI 特征语境判别 v1.1.0（v2）— 2026-12-12 16:14
 

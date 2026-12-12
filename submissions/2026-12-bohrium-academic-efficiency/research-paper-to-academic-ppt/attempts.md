@@ -3,7 +3,7 @@
 当前题目：`ppt-c7b80f0d`  
 ARMI：`ARMI:2611.000071v2`  
 有效提交上限：5 次（12 月赛按保守页面/项目规则执行）  
-当前状态：v1 attempt `156833` 最终 **69/100**；v1.1.0（v2）attempt `157401`（job `127608`）已于 2026-12-12 16:55 受理，18:06 刷新为 `submitted / evaluating`、`displayScore=null`、`scoreIsFinal=false`，保守配额 2/5。出分前不得提交 v3。以下保留历史记录。
+当前状态：v1 attempt `156833` 最终 **69/100**，仍是冠军；v1.1.0（v2）attempt `157401`（job `127608`）于 18:43 刷新为 `pending_review / evaluation_error`，Harbor 125 / sandbox `ConnectRefused`，`displayScore=null`、`scoreIsFinal=false`。这是平台执行故障，不是零分；冻结重交，不提交 v3。以下保留历史记录。
 
 | 时间（Asia/Shanghai） | attempt id | 版本/commit | bundle sha | 分数/状态 | 改了什么 | 失败/提升原因 | 下一步 |
 |---|---|---|---|---|---|---|---|
@@ -33,5 +33,5 @@ ARMI：`ARMI:2611.000071v2`
 - 发布 commit `a20056444cba5363f574bd3cc9f4a841b31cee93`，tag `research-paper-to-academic-ppt-v1.1.0`；匿名 tree/raw 可读。
 - trace 7/7 valid；dry-run SHA-256 `b2244bf6b84c17ed6220ea1f4bdc257d8d670c58cd16f41e41b66f181f6b6263`。
 - attempt `157401`，job `127608`；bundle SHA-256 `15b42a4bdb5871e7a0433b87f5902dd55385353b6a77e62edff79f4d7d51e7d5`，190,013 bytes，55 entries；native trace SHA-256 `c4d9661999001b45616cd7d2c1028471f211862d266479acfdaedf055418a096`。
-- 回执 `submitted / queued`，配额 2/5；2026-12-12 18:06 刷新为 `submitted / evaluating`，`displayScore=null`、`scoreIsFinal=false`，顶层 `score=0` 不是零分。摘要见 `work/v2-submit.json`；等待最终分，不提交 v3。
+- 回执 `submitted / queued`，配额 2/5；2026-12-12 18:06 曾为 `submitted / evaluating`。18:43 最终刷新转为 `pending_review / execStatus=failed / evaluation_error`：verifier return code 125，sandbox `ConnectRefused`，`displayScore=null`、`scoreIsFinal=false`。顶层 `score=0` 不是零分；冠军保持 v1=69，冻结重交。故障摘要 `work/attempt-157401-evaluation-error.json`，项目记录 `bohrium/ppt-v2-scoring-incident.md`。
 
