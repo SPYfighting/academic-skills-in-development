@@ -2,6 +2,13 @@
 
 本仓库记录 Bohrium Playground 比赛技能与提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## 文献筛选 v1.1.0（v2）— 2026-12-12 15:46
+
+- 从 67 分 v1 分支，唯一功能变量为可恢复校验/输入异常的非阻断完整交付；容器路径显式锚定 `/skills/weekly-skill` 并回退 `/app/submission`。筛选、证据、去重与排序算法不变。
+- 两轮独立审核完成，最终 pass；20/20 合成回归，v1/v2 核心科学结果一致；统一 preflight 0 error，空工作目录 + 只读 Skill 冒烟通过。
+- 发布 commit `504104b7cb0aefa69130a31c665c4487cc03e085`，tag `literature-screening-ranking-v1.1.0`；匿名 tree/raw 链接均 HTTP 200。真实 trace 9/9 valid，dry-run 通过。
+- 正式提交 attempt `157285`、job `127498`，bundle SHA-256 `b72e87de13d4f197c6b7c4f4991991910f0ab4c7b89a8731e0b12e4dd1317487`；当前 `submitted / queued`，配额 2/5，未出最终分。
+
 ## Batch 1 出分与故障收口 — 2026-12-12 15:08
 
 - 最终成绩：文献筛选 `156824=67`、AI 特征语境 `156829=65`、关系图 `156830=87`、规范导出 `156831=0`、论文转 PPT `156833=69`；均为 `scoreIsFinal=true`。前三道中低分题仅从各自 v1 分支做容器路径与非阻断完整交付的单变量 v2；关系图保持轻脚本主流程。

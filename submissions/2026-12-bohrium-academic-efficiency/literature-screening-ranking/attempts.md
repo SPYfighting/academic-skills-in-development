@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：v1 attempt `156824` 已于 2026-12-12 最终出分 **67/100**（`scoreIsFinal=true`），保守配额 1/5；v2 仅围绕容器路径锚定与非阻断完整交付做单变量迭代。以下保留提交前历史记录。
+当前状态：v1 attempt `156824` 最终 **67/100**；v1.1.0（v2）attempt `157285`（job `127498`）已于 2026-12-12 15:46 受理，当前 `submitted / queued`、`scoreIsFinal=false`，保守配额 2/5。出分前不得提交 v3。以下保留历史记录。
 
 ## 调研状态
 
@@ -47,4 +47,13 @@
 - 发布 commit `e145c63`，tag `challenge-2dd1f64c` 对应技能目录 `skills/literature-screening-ranking`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
 - 2026-12-12 15:05 最终刷新：`scored / completed`，`displayScore=67`、`scoreIsFinal=true`、`harbor_reward=0.67`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 当前最佳 67，保守配额 1/5。
+
+## v1.1.0（v2）正式提交（2026-12-12 15:46，Asia/Shanghai）
+
+- 假设卡：`work/假设卡-v2.md`。唯一功能变量为路径锚定后的非阻断 best-available 交付；科学筛选、证据、去重和排序算法不变。
+- 验证：两轮独立审核最终 pass；20/20 合成回归；preflight 11 文件/65,638 bytes/0 error；空目录 + 只读 Skill 冒烟通过。
+- 发布 commit `504104b7cb0aefa69130a31c665c4487cc03e085`，tag `literature-screening-ranking-v1.1.0`；匿名 tree/raw 链接 HTTP 200。
+- 真实 trace `work/traces/v2.jsonl` 9/9 valid；dry-run bundle SHA-256 `f2638088513aaa7455e8a855453cdd2e74611ee903191e242738e1077e88a83f`。
+- 正式 attempt `157285`，job `127498`；bundle SHA-256 `b72e87de13d4f197c6b7c4f4991991910f0ab4c7b89a8731e0b12e4dd1317487`，158,558 bytes，35 entries；native trace SHA-256 `41ce14bab54a2fc83fc488f6c3bb90d3650627ec36e667e9495812d1a7ef02ad`。
+- 回执 `submitted / queued`，配额 2/5；`displayScore=null`、`scoreIsFinal=false`，不是零分。原始摘要见 `work/v2-submit.json`；等待最终分，不提交 v3。
 
