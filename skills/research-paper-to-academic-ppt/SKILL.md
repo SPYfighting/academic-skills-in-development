@@ -21,10 +21,22 @@ Build a deck that can be presented and audited: every slide has one claim, every
 3. **Evidence before layout.** Each page binds claim, bullets, figure/table/section locator, numbers/units, notes, and template layout before building.
 4. **Template-native editing.** Preserve master/layout/placeholders, footer, colors, and typography; edit a starting deck when required.
 5. **Notes are separate.** Notes explain transition, emphasis, conditions, and backup evidence; they do not repeat slide text.
-6. **Real rendering.** Render the saved PPTX through LibreOffice or the environment office renderer and inspect the PDF/PNG.
+6. **Attempt real rendering.** Render the saved PPTX through LibreOffice or the environment office renderer and inspect the PDF/PNG when available. If the renderer is unavailable or conversion fails, preserve the editable PPTX, write the actual render report, continue to result assembly, and mark the case partial; never claim that rendering passed.
 7. **Truthful limits.** Scanned/encrypted PDFs, missing figures, font gaps, placeholder shortages, and page-limit conflicts are explicit partial/failed states.
 
 ## Procedure
+
+### 0. Resolve the installed Skill in every shell
+
+```bash
+SKILL_DIR=/skills/weekly-skill
+if [ ! -f "$SKILL_DIR/scripts/build_result.py" ]; then
+  SKILL_DIR=/app/submission
+fi
+test -f "$SKILL_DIR/scripts/build_result.py"
+```
+
+Do not rely on the current working directory or on a variable exported by an earlier shell.
 
 ### 1. Discover the case and index the paper
 
@@ -54,7 +66,7 @@ Each evidence record contains `id`, `source`, `page`, `locator`, `type`, and an 
 python3 "$SKILL_DIR/scripts/deck_plan.py" \
   --plan /app/work/deck_plan.json \
   --evidence-index /app/work/evidence_index.json \
-  --output /app/work/plan_validation.json
+  --output /app/output/plan_validation.json
 ```
 
 Do not build from a plan with errors. Fix the source mapping or mark the page partial; never invent a quote, figure, or number.
@@ -87,7 +99,24 @@ python3 "$SKILL_DIR/scripts/build_result.py" \
   --case /input/case.json --output-dir /app/output
 ```
 
-Supply unknown mandatory fields with truthful `--field 'name={"value":...}'` overrides. Keep `status: partial` when evidence, rendering, or template constraints remain unresolved.
+Supply unknown mandatory fields with truthful `--field 'name={"value":...}'` overrides. Keep `status: partial` when evidence, rendering, or template constraints remain unresolved. `result.json` mirrors actual limitations into `uncertainties`. Missing core PPTX/evidence artifacts remain `failed`; a missing renderer alone does not erase an otherwise complete editable deliverable.
+
+## Dependency-free preflight smoke
+
+This synthetic smoke tests only truthful failure-result assembly with no third-party packages. It does not create or claim a PPTX, rendering, P01, or official-case result.
+
+```bash
+# preflight-smoke
+SKILL_DIR=/skills/weekly-skill
+if [ ! -f "$SKILL_DIR/scripts/build_result.py" ]; then
+  SKILL_DIR=/app/submission
+fi
+mkdir -p /tmp/work_test/output
+python3 "$SKILL_DIR/scripts/build_result.py" \
+  --case /input/case.example.json --output-dir /tmp/work_test/output \
+  --field 'custom_required_field={"value":"synthetic-smoke"}'
+python3 -c 'import json; from pathlib import Path; p=Path("/tmp/work_test/output"); d=json.loads((p/"result.json").read_text(encoding="utf-8")); assert d["case_id"]=="synthetic-paper-to-ppt-001"; assert d["status"]=="failed"; assert d["uncertainties"]; assert not (p/"presentation.pptx").exists()'
+```
 
 ## Failure handling
 
@@ -98,7 +127,7 @@ Supply unknown mandatory fields with truthful `--field 'name={"value":...}'` ove
 | Figure/table cannot be extracted | Keep the citation and mark the visual unavailable; do not substitute a decorative image. |
 | Template placeholder missing | Record the fallback text box/layout and mark template compliance partial. |
 | Slide limit exceeded | Reduce optional detail, never required evidence; record the conflict. |
-| Font/render failure | Preserve the editable source, record the actual error, and keep render status unverified/failed. |
+| Font/render failure | Preserve the editable source, record the actual error, continue to `build_result.py`, and keep render/visual status unverified/failed with case status partial when core artifacts are complete. |
 | Dynamic result field unknown | Provide a truthful override or mark partial with the missing field. |
 
 ## Package resources

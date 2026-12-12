@@ -10,7 +10,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from contract import field_value, get_case_id, get_output_contract, load_json, result_field_specs, write_json
 
-AUTHORITATIVE = {"case_id", "status", "outputs", "sources", "limitations", "presentation",
+AUTHORITATIVE = {"case_id", "status", "outputs", "sources", "limitations", "uncertainties", "presentation",
                  "evidence_map", "render_report", "changes", "visual_review"}
 
 
@@ -77,27 +77,45 @@ def automated_visual_review(build, render, expected_pages):
 
 
 def artifact_errors(output_dir, build, render, expected_pages):
+    """Only editable/core artifacts determine failed; rendering determines partial."""
     errors = []
-    for name in ("presentation.pptx", "presentation.pdf", "evidence_index.json", "evidence_map.json",
-                 "changes.json", "deck_build_report.json", "render_report.json", "plan_validation.json"):
+    for name in ("presentation.pptx", "evidence_index.json", "evidence_map.json",
+                 "changes.json", "deck_build_report.json", "plan_validation.json"):
         path = output_dir / name
         if not path.is_file() or path.stat().st_size == 0:
-            errors.append("required artifact missing or empty: " + name)
-    if int(build.get("slide_count", -1)) != expected_pages:
+            errors.append("required core artifact missing or empty: " + name)
+    if int(build.get("slide_count", -1)) != expected_pages or expected_pages < 1:
         errors.append(f"build slide_count {build.get('slide_count')} does not match expected {expected_pages}")
+    return errors
+
+
+def render_limitations(output_dir, render, expected_pages):
+    issues = []
+    if not render.get("ok") or render.get("status") != "passed":
+        reason = render.get("error") or "; ".join(str(item) for item in render.get("errors", [])) or "rendering was not completed or verified"
+        details = [str(reason)]
+        for key in ("stderr", "stdout"):
+            text = str(render.get(key, "") or "").strip()
+            if text and text not in details:
+                details.append(text[-2000:])
+        issues.append("render: " + " | ".join(details))
+        return issues
+    pdf_path = output_dir / str(render.get("pdf", "presentation.pdf"))
+    if not pdf_path.is_file() or pdf_path.stat().st_size == 0:
+        issues.append("render PDF missing or empty: " + pdf_path.name)
     if int(render.get("page_count", -1)) != expected_pages:
-        errors.append(f"render page_count {render.get('page_count')} does not match expected {expected_pages}")
+        issues.append(f"render page_count {render.get('page_count')} does not match expected {expected_pages}")
     previews = render.get("previews", [])
     pages = [item.get("page") for item in previews if isinstance(item, dict)]
     if sorted(pages) != list(range(1, expected_pages + 1)):
-        errors.append(f"render preview pages {pages} do not match 1..{expected_pages}")
+        issues.append(f"render preview pages {pages} do not match 1..{expected_pages}")
     for item in previews:
         if not isinstance(item, dict):
             continue
         preview = output_dir / str(item.get("file", ""))
         if not preview.is_file() or preview.stat().st_size == 0 or not item.get("nonblank"):
-            errors.append("render preview missing, empty, or blank: " + str(item.get("file")))
-    return errors
+            issues.append("render preview missing, empty, or blank: " + str(item.get("file")))
+    return issues
 
 
 def actual_outputs(output_dir):
@@ -134,15 +152,19 @@ def main(argv=None):
             limitations.append("Shape-bound check failed or was not completed.")
         if visual_review.get("status") != "passed":
             limitations.append("Per-page automated visual review is partial or unverified; human visual inspection is still required.")
-        errors = artifact_errors(output_dir, build, render, expected_pages)
-        limitations.extend(errors)
-        reports_ok = bool(build.get("ok") and render.get("ok") and plan_report.get("ok"))
-        status = "success" if reports_ok and not limitations else ("failed" if not reports_ok or errors else "partial")
+        core_errors = artifact_errors(output_dir, build, render, expected_pages)
+        limitations.extend(core_errors)
+        render_issues = render_limitations(output_dir, render, expected_pages)
+        limitations.extend(render_issues)
+        core_ok = bool(build.get("ok") and plan_report.get("ok") and not core_errors)
+        render_ok = bool(render.get("ok") and render.get("status") == "passed" and not render_issues)
+        status = "success" if core_ok and render_ok and not limitations else ("failed" if not core_ok else "partial")
         result = {
             "case_id": get_case_id(case), "status": status,
             "presentation": "presentation.pptx", "outputs": [],
             "evidence_map": "evidence_map.json", "render_report": "render_report.json", "changes": "changes.json",
             "sources": "evidence_index.json", "visual_review": "visual_review.json", "limitations": limitations,
+            "uncertainties": limitations,
         }
         overrides = parse_overrides(args.field)
         for key in overrides:
@@ -178,10 +200,11 @@ def main(argv=None):
             limitations.append("Mandatory result fields could not be filled and were set to null: " + ", ".join(missing))
         if limitations and status == "success":
             status = "partial"
-        if not reports_ok or errors:
+        if not core_ok:
             status = "failed"
         result["status"] = status
         result["limitations"] = limitations
+        result["uncertainties"] = limitations
         write_json(output_dir / "result.json", result)
         result["outputs"] = actual_outputs(output_dir)
         write_json(output_dir / "result.json", result)
@@ -193,7 +216,7 @@ def main(argv=None):
         report = {"ok": False, "errors": [error]}
         try:
             write_json(output_dir / "result_build_report.json", report)
-            write_json(output_dir / "result.json", {"case_id": "unknown-case", "status": "failed", "outputs": [], "errors": [error], "limitations": [error]})
+            write_json(output_dir / "result.json", {"case_id": "unknown-case", "status": "failed", "outputs": [], "errors": [error], "limitations": [error], "uncertainties": [error]})
         except Exception:
             pass
         print(json.dumps(report, ensure_ascii=False, indent=2))

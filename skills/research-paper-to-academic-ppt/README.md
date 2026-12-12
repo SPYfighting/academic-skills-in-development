@@ -1,4 +1,4 @@
-# Evidence-first paper to academic PPT
+# Evidence-first paper to academic PPT v1.1.0
 
 A text-only Skill for turning a research paper into an editable, template-native academic presentation with page-level evidence mapping, speaker notes, and real rendered previews.
 
@@ -8,7 +8,7 @@ A text-only Skill for turning a research paper into an editable, template-native
 2. The Agent writes `deck_plan.json` from `templates/deck_plan.template.json`, binding each page claim to exact evidence.
 3. `scripts/deck_plan.py` validates quotes, page locators, numbers, notes, and slide limits.
 4. `scripts/build_deck.py` builds or edits the PPTX and writes evidence/change records.
-5. `scripts/render_deck.py` renders the saved PPTX through LibreOffice and writes PDF/PNG previews.
+5. `scripts/render_deck.py` attempts LibreOffice rendering and writes PDF/PNG previews when available; otherwise it records the real limitation and preserves the editable PPTX.
 6. `scripts/build_result.py` assembles the dynamic `result.json`.
 
 ## Outputs
@@ -16,8 +16,8 @@ A text-only Skill for turning a research paper into an editable, template-native
 - Editable `presentation.pptx`.
 - `evidence_map.json` and `evidence_map.md`.
 - `changes.json`, `deck_build_report.json`, `render_report.json`.
-- Rendered `presentation.pdf` and per-slide PNG previews.
-- `result.json` with case id, status, sources, limitations, and contract fields.
+- Rendered `presentation.pdf` and per-slide PNG previews when rendering is available and verified.
+- `result.json` with case id, status, sources, limitations, uncertainties, and contract fields. Core PPTX/evidence loss is `failed`; complete core artifacts with unavailable/failed rendering or placeholder fallback are `partial`.
 
 ## Dependencies
 

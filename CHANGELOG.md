@@ -2,6 +2,13 @@
 
 本仓库记录 Bohrium Playground 比赛技能与提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## 论文转学术 PPT v1.1.0（v2）— 2026-12-12 16:55
+
+- 从 69 分 v1 分支，唯一变量为安装路径锚定与降级条件下的连续交付；evidence-first 内容、证据校验、备注和占位符布局算法不变。
+- 缺渲染器/转换失败/timeout 保留可编辑 PPTX 与真实报告，核心完整时 result=partial；核心 PPTX/证据缺失仍 failed。plan QA 直接写入 output，uncertainties 防覆盖，旧 PDF/PNG 不冒充本轮结果。
+- 两轮独立审核最终 pass，无 blocker/high；15/15 合成回归通过，正常真实渲染与无占位符模板渲染均验证。统一 preflight 与原生审计为 21 文件、78,045 bytes、0 error，空目录只读 Skill 的结果 smoke 通过。
+- 发布 `skills/research-paper-to-academic-ppt`，tag `research-paper-to-academic-ppt-v1.1.0`；提交前核验匿名链接、真实 trace、同题串行门禁与 dry-run。
+
 ## AI 特征语境判别 v1.1.0（v2）— 2026-12-12 16:14
 
 - 从 65 分 v1 分支，唯一功能变量为安装路径锚定与处理失败时的 best-available 非阻断交付；语境判断、二元标签与保护规则不变。

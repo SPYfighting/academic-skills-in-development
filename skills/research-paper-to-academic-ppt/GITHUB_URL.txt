@@ -1,2 +1,2 @@
-https://github.com/SPYfighting/academic-skills-in-development/tree/research-paper-to-academic-ppt-v1.0.0/skills/research-paper-to-academic-ppt
+https://github.com/SPYfighting/academic-skills-in-development/tree/research-paper-to-academic-ppt-v1.1.0/skills/research-paper-to-academic-ppt
 SKILL.md
