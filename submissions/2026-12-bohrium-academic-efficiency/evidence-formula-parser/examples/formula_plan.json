@@ -6,9 +6,9 @@
     {"id": "eq-power", "evidence": {"page": 1, "xml_id": "eq-power"}, "notes": []}
   ],
   "variables": [
-    {"symbol": "V", "definition": "Voltage", "unit": "V", "range": "", "range_status": "not_applicable", "range_reason": "No bounded range is stated in the synthetic source.", "first_definition": "Synthetic text", "source": "source-formulas.xml", "definition_type": "source_defined", "evidence": {"page": 1, "xml_id": "eq-ohm"}},
-    {"symbol": "I", "definition": "Current", "unit": "A", "range": "", "range_status": "not_applicable", "range_reason": "No bounded range is stated in the synthetic source.", "first_definition": "Synthetic text", "source": "source-formulas.xml", "definition_type": "source_defined", "evidence": {"page": 1, "xml_id": "eq-ohm"}},
-    {"symbol": "R", "definition": "Resistance", "unit": "ohm", "range": "R > 0", "first_definition": "Synthetic text", "source": "source-formulas.xml", "definition_type": "source_defined", "evidence": {"page": 1, "xml_id": "eq-ohm"}}
+    {"symbol": "V", "definition": "Voltage", "unit": "V", "range": "", "range_status": "not_applicable", "range_reason": "No bounded range is stated in the synthetic source.", "first_definition": "Synthetic text", "source": "source-formulas.mathml.txt", "definition_type": "source_defined", "evidence": {"page": 1, "xml_id": "eq-ohm"}},
+    {"symbol": "I", "definition": "Current", "unit": "A", "range": "", "range_status": "not_applicable", "range_reason": "No bounded range is stated in the synthetic source.", "first_definition": "Synthetic text", "source": "source-formulas.mathml.txt", "definition_type": "source_defined", "evidence": {"page": 1, "xml_id": "eq-ohm"}},
+    {"symbol": "R", "definition": "Resistance", "unit": "ohm", "range": "R > 0", "first_definition": "Synthetic text", "source": "source-formulas.mathml.txt", "definition_type": "source_defined", "evidence": {"page": 1, "xml_id": "eq-ohm"}}
   ],
   "derivations": [
     {"id": "step-1", "statement": "Use V = I R to compute voltage.", "reason": "Direct substitution into Ohm's law.", "assumptions": [], "approximations": [], "boundary_conditions": ["R > 0"], "depends_on": ["eq-ohm"], "evidence": {"page": 1}}

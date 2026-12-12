@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.3 — 2026-12-12
+
+- Official attempt 156828 was rejected before sandbox evaluation because `.xml` is an unsupported Skill resource type; no quota was consumed.
+- Renamed the synthetic MathML example to `source-formulas.mathml.txt` and updated all references.
+
 ## v1.0.2 — 2026-12-12
 
 - Added evidence resolution against the input manifest, XML ids and source-text locators; fabricated or missing locations force partial.

@@ -3,14 +3,14 @@
   "status": "success",
   "summary": "Synthetic example only: Ohm's law gives 2 V for 2 mA through 1000 ohm.",
   "formulas": [
-    {"id": "eq-ohm", "source": "source-formulas.xml", "latex": "V=IR", "reading_type": "direct_from_mathml"},
-    {"id": "eq-power", "source": "source-formulas.xml", "latex": "P=\\frac{V^{2}}{R}", "reading_type": "direct_from_mathml"}
+    {"id": "eq-ohm", "source": "source-formulas.mathml.txt", "latex": "V=IR", "reading_type": "direct_from_mathml"},
+    {"id": "eq-power", "source": "source-formulas.mathml.txt", "latex": "P=\\frac{V^{2}}{R}", "reading_type": "direct_from_mathml"}
   ],
   "variables": [{"symbol": "V", "unit": "V", "definition_type": "source_defined"}],
   "derivations": [{"id": "step-1", "status": "passed", "depends_on": ["eq-ohm"]}],
   "numeric_checks": [{"id": "numeric-1", "status": "passed", "actual_value_si": 2.0, "expected_value_si": 2.0, "dimension_ok": true}],
   "claims": [],
-  "evidence": [{"type": "formula", "id": "eq-ohm", "source": "source-formulas.xml"}],
+  "evidence": [{"type": "formula", "id": "eq-ohm", "source": "source-formulas.mathml.txt"}],
   "uncertainties": [],
   "qa": {"status": "passed", "note": "Illustrative only"},
   "output_contract": {"status": "success", "formulas": "see formulas", "variables": "see variables", "derivations": "see derivations", "numeric_checks": "see numeric_checks", "summary": "synthetic", "qa_report": "see qa", "evidence": "see evidence"},
