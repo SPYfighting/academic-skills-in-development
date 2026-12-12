@@ -1,4 +1,4 @@
-# Evidence-bound literature screening v1
+# Evidence-bound literature screening v2
 
 A deterministic, auditable Skill for screening a finite candidate literature snapshot against explicit research criteria.
 
@@ -49,4 +49,4 @@ The accompanying local self-test uses synthetic positive, boundary, and failure 
 
 ## Version
 
-1.0.0 — v1 baseline. See [CHANGELOG.md](CHANGELOG.md).
+1.1.0 — v2 non-blocking delivery. See [CHANGELOG.md](CHANGELOG.md).

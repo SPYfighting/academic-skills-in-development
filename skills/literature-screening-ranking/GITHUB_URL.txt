@@ -1,2 +1,2 @@
-https://github.com/SPYfighting/academic-skills-in-development/tree/literature-screening-ranking-v1.0.0/skills/literature-screening-ranking
+https://github.com/SPYfighting/academic-skills-in-development/tree/literature-screening-ranking-v1.1.0/skills/literature-screening-ranking
 SKILL.md

@@ -21,7 +21,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DEFAULT_LABELS = {
     "include_direct": 0,
     "include_indirect": 1,
@@ -838,6 +838,12 @@ def run(case: dict[str, Any], assessments_raw: Any) -> dict[str, Any]:
         warnings.append("output_contract fields filled as null: " + ", ".join(missing_contract))
     if errors or warnings or missing_contract:
         result["status"] = "partial"
+        result["uncertainty"].append({
+            "scope": "run",
+            "errors": list(errors),
+            "warnings": list(warnings),
+            "missing_contract_fields": list(missing_contract),
+        })
     elif not records:
         result["status"] = "empty"
     result["qa"]["missing_contract_fields"] = missing_contract
@@ -857,20 +863,24 @@ def main() -> int:
         if not isinstance(case, dict):
             raise ValueError("case JSON must be an object")
     except Exception as exc:
+        message = f"{type(exc).__name__}: {exc}"
         result = {
             "case_id": "unknown",
             "schema_version": "literature-screening-result-v1",
             "skill_version": VERSION,
             "status": "failed",
-            "error": f"{type(exc).__name__}: {exc}",
+            "error": message,
             "records": [],
             "ranking": [],
-            "uncertainty": [],
+            "sources": [],
+            "uncertainty": [{"scope": "run", "errors": [message], "warnings": []}],
             "change_log": [],
+            "qa": {"errors": [message], "warnings": [], "missing_contract_fields": []},
         }
         write_json(output, result)
-        write_json(output.with_name("qa.json"), result)
-        return 2
+        write_json(output.with_name("qa.json"), result["qa"])
+        export_csv(output.with_name("screening.csv"), [], {})
+        return 0
     assessments = None
     if args.assessments:
         try:
@@ -879,15 +889,43 @@ def main() -> int:
             assessments = None
             case = dict(case)
             case["_assessment_load_error"] = f"{type(exc).__name__}: {exc}"
-    result = run(case, assessments)
+    try:
+        result = run(case, assessments)
+    except Exception as exc:
+        message = f"{type(exc).__name__}: {exc}"
+        result = {
+            "case_id": str(case.get("case_id") or case.get("id") or "unknown"),
+            "schema_version": "literature-screening-result-v1",
+            "skill_version": VERSION,
+            "status": "failed",
+            "error": message,
+            "records": [],
+            "ranking": [],
+            "sources": [],
+            "uncertainty": [{"scope": "run", "errors": [message], "warnings": []}],
+            "change_log": [],
+            "qa": {"errors": [message], "warnings": [], "missing_contract_fields": []},
+        }
+        missing_contract = ensure_contract_fields(result, contract_fields(case))
+        result["qa"]["missing_contract_fields"] = missing_contract
+        if missing_contract:
+            result["uncertainty"].append({
+                "scope": "output_contract", "errors": [],
+                "warnings": ["unavailable after run failure: " + ", ".join(missing_contract)],
+                "missing_contract_fields": list(missing_contract),
+            })
     if case.get("_assessment_load_error"):
-        result["status"] = "partial"
+        if result["status"] != "failed":
+            result["status"] = "partial"
         result["qa"]["errors"].append(case["_assessment_load_error"])
+        result.setdefault("uncertainty", []).append({
+            "scope": "run", "errors": [case["_assessment_load_error"]], "warnings": [],
+        })
     write_json(output, result)
     write_json(output.with_name("qa.json"), result["qa"])
     rank_by_id = {item["record_id"]: item["rank"] for item in result["ranking"]}
     export_csv(output.with_name("screening.csv"), result["records"], rank_by_id)
-    return 0 if result["status"] in {"success", "empty"} else 1
+    return 0
 
 
 if __name__ == "__main__":

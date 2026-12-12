@@ -53,10 +53,14 @@ Rules:
 
 ## Run
 
-From the installed Skill directory:
+Resolve the installed Skill explicitly; do not rely on the process working directory:
 
 ```bash
-python3 screen.py \
+SKILL_DIR=/skills/weekly-skill
+if [ ! -f "$SKILL_DIR/screen.py" ]; then
+  SKILL_DIR=/app/submission
+fi
+python3 "$SKILL_DIR/screen.py" \
   --case /input/case.json \
   --assessments /app/work/assessments.json \
   --task /input/task.md \
@@ -70,6 +74,25 @@ python3 screen.py \
 - `/app/output/screening.csv`
 
 The result preserves every input record, duplicate/version group membership, exact evidence, score components, tie groups, `k`, sources, uncertainty, change log, and all discoverable `output_contract` fields plus `case_id`.
+
+A recoverable validation or input problem is recorded in `qa` and `uncertainty`; after the three best-available artifacts are written, the command exits 0 so the Agent can inspect and deliver them. This exit code does not change `status: partial` or `status: failed` to success. An actual output-write failure remains a failed command.
+
+## Local synthetic smoke
+
+The following marked block is consumed by `bohrium/helpers/preflight_pkg.py --smoke`. It uses only the packaged synthetic example and writes into the temporary empty work directory:
+
+```bash
+# preflight-smoke
+SKILL_DIR=/skills/weekly-skill
+if [ ! -f "$SKILL_DIR/screen.py" ]; then
+  SKILL_DIR=/app/submission
+fi
+python3 "$SKILL_DIR/screen.py" \
+  --case /input/input.example.json \
+  --assessments /input/assessments.example.json \
+  --output /tmp/work_test/output/result.json
+python3 -c 'import json; from pathlib import Path; p=Path("/tmp/work_test/output"); d=json.loads((p/"result.json").read_text(encoding="utf-8")); assert d["case_id"]=="synthetic-example-001"; assert d["status"]=="success"; assert d["input_count"]==d["output_record_count"]==3; assert [x["record_id"] for x in d["ranking"]]==["demo-1","demo-2","demo-3"]; assert d["qa"]["errors"]==[] and d["qa"]["warnings"]==[]; assert (p/"qa.json").is_file() and (p/"screening.csv").is_file()'
+```
 
 ## Duplicate and ranking policy
 
