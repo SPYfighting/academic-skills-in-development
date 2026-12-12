@@ -7,7 +7,8 @@
 - 从 65 分 v1 分支，唯一功能变量为安装路径锚定与处理失败时的 best-available 非阻断交付；语境判断、二元标签与保护规则不变。
 - 失败导出逐行浅过滤已有允许字段，不补造 verdict；状态保持 failed，未执行 QA 为 null，动态 output_contract 保留；实际写盘失败仍非零。
 - 两轮独立审核完成，功能复核无 blocker/high；26/26 合成回归通过，正常路径 v1/v2 科学结果一致。统一 preflight 与原生包审计均为 12 文件、58,669 bytes、0 error；空目录只读 Skill 冒烟通过。
-- 发布 `skills/ai-feature-context-judge`，tag `ai-feature-context-judge-v1.1.0`；提交前须核验匿名公开链接、真实 trace 与 dry-run。
+- 发布 `skills/ai-feature-context-judge`，commit `15d7104d814924c47929e9a7226a45764cb4ecdb`，tag `ai-feature-context-judge-v1.1.0`；匿名 tree/raw 链接可读，真实 trace 7/7 valid，dry-run 通过。
+- 正式提交 attempt `157333`、job `127541`，bundle SHA-256 `c1cf1088f16a63360998135089fe2c625294835f154425ab731416fa61cc2799`；当前 `submitted / queued`，配额 2/5，未出最终分。
 
 ## 文献筛选 v1.1.0（v2）— 2026-12-12 15:46
 

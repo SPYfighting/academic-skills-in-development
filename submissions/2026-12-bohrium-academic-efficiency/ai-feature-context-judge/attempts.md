@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：v1 attempt `156829` 最终 **65/100**；v1.1.0（v2）已完成两轮独立审核、26/26 合成回归、12 文件/58,669 bytes 的 0-error 空目录只读 Skill 冒烟。唯一变量为安装路径锚定与非阻断 best-available 判断清单交付，尚未提交。以下保留历史记录。
+当前状态：v1 attempt `156829` 最终 **65/100**；v1.1.0（v2）attempt `157333`（job `127541`）已于 2026-12-12 16:18 受理，当前 `submitted / queued`、`scoreIsFinal=false`，保守配额 2/5。出分前不得提交 v3。
 
 ## 调研状态
 
@@ -35,4 +35,13 @@
 - 发布 commit `e145c63`，tag `ai-53cb5f80` 对应技能目录 `skills/ai-feature-context-judge`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
 - 2026-12-12 15:05 最终刷新：`scored / completed`，`displayScore=65`、`scoreIsFinal=true`、`harbor_reward=0.65`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 当前最佳 65，保守配额 1/5。
+
+## v1.1.0（v2）正式提交（2026-12-12 16:18，Asia/Shanghai）
+
+- 假设卡：`work/v2-假设卡.md`。唯一变量为路径锚定与非阻断 best-available 交付；语义判断规则不变。
+- 两轮独立审核无 blocker/high；26/26 合成回归；preflight 与原生审计均 12 文件/58,669 bytes/0 error，空目录只读 Skill 冒烟通过。
+- 发布 commit `15d7104d814924c47929e9a7226a45764cb4ecdb`，tag `ai-feature-context-judge-v1.1.0`；匿名 tree/raw 可读。
+- trace 7/7 valid；dry-run SHA-256 `24383fe8ed7c76f84af90d80c5f7cc9fece48637a7dbec964c5aaddef6d9dc23`。
+- attempt `157333`，job `127541`；bundle SHA-256 `c1cf1088f16a63360998135089fe2c625294835f154425ab731416fa61cc2799`，141,898 bytes，37 entries；native trace SHA-256 `0b3b8d88a11a03b1d9faa7b130ec08a0046b7d3918d5d0f8c5e9af1541dc74d2`。
+- 回执 `submitted / queued`，配额 2/5；`displayScore=null`、`scoreIsFinal=false`，不是零分。摘要见 `work/v2-submit.json`；等待最终分，不提交 v3。
 
