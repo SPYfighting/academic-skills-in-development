@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：尚未提交。2026-12-12（Asia/Shanghai）通过 `playground attempt list --challenge-id ai-53cb5f80 --json` 查询，返回 `attempts: []`、`next_cursor: null`。按 12 月赛保守规则计为 0/5，保留 5 次有效提交。
+当前状态：v1 attempt `156829` 已于 2026-12-12 最终出分 **65/100**（`scoreIsFinal=true`），保守配额 1/5。v2 仅围绕容器路径锚定与非阻断完整交付做单变量迭代。以下保留提交前历史记录。
 
 ## 调研状态
 
@@ -34,4 +34,5 @@
 - 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
 - 发布 commit `e145c63`，tag `ai-53cb5f80` 对应技能目录 `skills/ai-feature-context-judge`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+- 2026-12-12 15:05 最终刷新：`scored / completed`，`displayScore=65`、`scoreIsFinal=true`、`harbor_reward=0.65`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 当前最佳 65，保守配额 1/5。
 

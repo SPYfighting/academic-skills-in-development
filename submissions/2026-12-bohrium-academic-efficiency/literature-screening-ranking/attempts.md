@@ -1,6 +1,6 @@
 # 提交记录
 
-当前题目处于 v1 实现完成、独立验证中阶段，未创建任何提交。
+当前状态：v1 attempt `156824` 已于 2026-12-12 最终出分 **67/100**（`scoreIsFinal=true`），保守配额 1/5；v2 仅围绕容器路径锚定与非阻断完整交付做单变量迭代。以下保留提交前历史记录。
 
 ## 调研状态
 
@@ -46,4 +46,5 @@
 - 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
 - 发布 commit `e145c63`，tag `challenge-2dd1f64c` 对应技能目录 `skills/literature-screening-ranking`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+- 2026-12-12 15:05 最终刷新：`scored / completed`，`displayScore=67`、`scoreIsFinal=true`、`harbor_reward=0.67`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 当前最佳 67，保守配额 1/5。
 

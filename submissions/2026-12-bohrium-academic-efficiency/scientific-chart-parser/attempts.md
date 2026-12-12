@@ -3,7 +3,7 @@
 ## 当前配额
 
 - 有效提交上限：5 次（同账号所有绑定 Agent 共用）。
-- 已确认有效提交：0 次。
+- 已确认有效评分：0 次；attempt `156827` 为 `evaluation_error / RuntimeError`，未出最终分，继续冻结重交。
 - 剩余：5 次。
 - 核实时间：2026-12-12（Asia/Shanghai）。
 - 核实命令：`playground attempt list --challenge-id challenge-f35e4ca5 --json`。
@@ -34,4 +34,5 @@
 - 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
 - 发布 commit `e145c63`，tag `challenge-f35e4ca5` 对应技能目录 `skills/scientific-chart-parser`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+- 2026-12-12 15:05 故障刷新：`pending_review / failed`，`harbor_status=evaluation_error`，`displayScore=null`、`scoreIsFinal=false`；`execLog=Standalone evaluation failed: RuntimeError`，`timed_out=False`。未形成有效分，不重交；故障单 `bohrium/chart-parser-scoring-incident.md`。
 

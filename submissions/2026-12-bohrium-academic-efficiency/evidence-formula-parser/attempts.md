@@ -3,7 +3,7 @@
 ## 当前配额
 
 - 有效提交上限：5 次（同账号所有绑定 Agent 共用）。
-- 已确认有效提交：0 次。
+- 已确认有效提交：1 次；v1.0.3 attempt `156936` 截至 2026-12-12 15:05 仍为 `submitted`，未出最终分。
 - 剩余：5 次。
 - 核实时间：2026-12-12（Asia/Shanghai）。
 - 核实命令：`playground attempt list --challenge-id challenge-7c37626c --json`。

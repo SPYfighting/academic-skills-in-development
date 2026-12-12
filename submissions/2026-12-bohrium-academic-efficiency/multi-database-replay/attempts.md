@@ -1,6 +1,6 @@
 # 提交记录
 
-当前题目处于 v1 实现完成、独立验证待执行阶段，未创建任何提交。
+当前状态：v1 attempt `156825` 于 2026-12-12 确认为 `evaluation_error / JudgeUnavailable`，未出最终分、未计有效评分；冻结重交。以下保留提交前历史记录。
 
 ## 调研状态
 
@@ -44,4 +44,5 @@
 - 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
 - 发布 commit `e145c63`，tag `challenge-5c918ff0` 对应技能目录 `skills/multi-database-replay`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+- 2026-12-12 15:05 故障刷新：`pending_review / failed`，`harbor_status=evaluation_error`，`displayScore=null`、`scoreIsFinal=false`；`execLog=Standalone evaluation failed: JudgeUnavailable`，`timed_out=False`。未形成有效分，不重交；故障单 `bohrium/multi-database-scoring-incident.md`。
 

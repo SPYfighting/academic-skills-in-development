@@ -3,7 +3,7 @@
 当前题目：`ppt-c7b80f0d`  
 ARMI：`ARMI:2611.000071v2`  
 有效提交上限：5 次（12 月赛按保守页面/项目规则执行）  
-当前状态：requirements `t10` 已 pass；v1 本地基线已实现，`t20` 已完成；selftest 9/9、trace 94/94 且 valid=true、package_qa 21 文件/48,855 bytes/0 errors。独立验证 `t30` 失败，已派生修复 `t97` → 重验 `t98`，`t40` 等待 `t98`；尚未提交。
+当前状态：v1 attempt `156833` 已于 2026-12-12 最终出分 **69/100**（`scoreIsFinal=true`），保守配额 1/5。v2 仅围绕显式容器路径与保底完整交付做单变量迭代。以下保留提交前历史记录。
 
 | 时间（Asia/Shanghai） | attempt id | 版本/commit | bundle sha | 分数/状态 | 改了什么 | 失败/提升原因 | 下一步 |
 |---|---|---|---|---|---|---|---|
@@ -24,4 +24,5 @@ ARMI：`ARMI:2611.000071v2`
 - 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
 - 发布 commit `e145c63`，tag `ppt-c7b80f0d` 对应技能目录 `skills/research-paper-to-academic-ppt`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+- 2026-12-12 15:05 最终刷新：`scored / completed`，`displayScore=69`、`scoreIsFinal=true`、`harbor_reward=0.69`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 当前最佳 69，保守配额 1/5。
 

@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：v1.0.1 已由 Harbor CLI 正式提交。attempt `156177`，job `126403`，提交时间 `2026-12-11T21:16:54Z`（2026-12-12 05:16:54，Asia/Shanghai）。2026-12-12 11:47 刷新为 `scored / completed`，`displayScore=5`、`scoreIsFinal=true`、`harbor_reward=0.05`；竞赛上传配额 1/5。官方摘要：`Received and graded in full. The grader did not find a complete, genuinely-derived solution — have your agent work the problem through and verify its result before resubmitting.`
+当前状态：v1.0.1 attempt `156177` 最终 5/100；v1.0.2 attempt `156927`（job `127141`）截至 2026-12-12 15:05 仍为 `submitted`，`displayScore=null`、`scoreIsFinal=false`，保守配额 2/5。出分前不提交 v3。以下保留历史记录。
 
 ## 调研状态
 
