@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：v1 attempt `156829` 最终 **65/100**；v1.1.0（v2）attempt `157333`（job `127541`）已于 2026-12-12 16:18 受理，当前 `submitted / queued`、`scoreIsFinal=false`，保守配额 2/5。出分前不得提交 v3。
+当前状态：v1 attempt `156829` 最终 **65/100**；v1.1.0（v2）attempt `157333` 最终 **67.6667/100**（`scoreIsFinal=true`），较 v1 **+2.6667**，成为当前冠军。保守配额 2/5；通用摘要无分项证据，本阶段不自动提交 v3，保留反馈修正机会。
 
 ## 调研状态
 
@@ -44,4 +44,5 @@
 - trace 7/7 valid；dry-run SHA-256 `24383fe8ed7c76f84af90d80c5f7cc9fece48637a7dbec964c5aaddef6d9dc23`。
 - attempt `157333`，job `127541`；bundle SHA-256 `c1cf1088f16a63360998135089fe2c625294835f154425ab731416fa61cc2799`，141,898 bytes，37 entries；native trace SHA-256 `0b3b8d88a11a03b1d9faa7b130ec08a0046b7d3918d5d0f8c5e9af1541dc74d2`。
 - 回执 `submitted / queued`，配额 2/5；`displayScore=null`、`scoreIsFinal=false`，不是零分。摘要见 `work/v2-submit.json`；等待最终分，不提交 v3。
+- 2026-12-12 18:06 最终刷新：`scored / completed`，`displayScore=67.6667`、`scoreIsFinal=true`、`harbor_reward=0.67666667`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 较 v1=65 **+2.6667**，v2 成为冠军。摘要无分项，不能把提升归因于某个具体语义规则；本阶段不继续消耗提交次数。
 

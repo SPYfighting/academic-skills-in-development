@@ -2,13 +2,29 @@
 
 本仓库记录 Bohrium Playground 比赛技能与提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## 关系图箭头校正与版面重排 v1.1.0（v2）— 2026-12-12 18:04
+
+- 从 87 分 v1 分支，唯一变量为复杂连接线几何保真及相应动态契约；科学关系仍完全由案例输入决定。
+- 新增画布内节点避障路由、自环、反向/跨层/同层/平行通道、双向 start marker 反向、共享标签坐标与包围盒；重叠仅 warning，重复/穿节点/出界路线失败。动态 dotted 字段与权威字段保护完整实现。
+- 16/16 合成回归；最终独立复核 pass（blocker/high/medium=0）；统一 preflight 17 文件、99,994 bytes、0 error，空目录只读 Skill mock smoke 通过，真实 trace 170/170 valid。
+- 发布 commit `6b2d3b56633c001222a151108165765e4a73b462`，tag `relationship-graph-arrow-layout-v1.1.0`；匿名 tree/raw 均 HTTP 200，dry-run 通过。
+- 正式提交 attempt `157566`、job `127763`，bundle SHA-256 `06c6577397e38ab7b063bddf02c522941e2604919937bd4f64ed8891d9858f0b`，native trace SHA-256 `74da078ed2d649835583ba8826b065c0f7468d33f9750a18f777e94f2bf577a6`；当前 `submitted / queued`、配额 2/5，未出最终分。
+
+## Batch 1 出分收口 — 2026-12-12 18:06
+
+- 文献筛选 v2 `157285=65.6667`，较 v1=67 **−1.3333**；冠军保持 `156824=67`，v2 回退，不自动提交 v3。
+- AI 语境 v2 `157333=67.6667`，较 v1=65 **+2.6667**；成为新冠军，不自动提交 v3。
+- 去除冗余防御性表达 v1.0.2 `156927=71.08`，较 v1=5 **+66.08**；成为新冠军。
+- 公式解析 v1.0.3 `156936=63.6667`，首次有效评分；`156828` 仍为格式拒绝，不是零分。
+- 四者均 `scoreIsFinal=true`，Harbor 摘要均为通用 `Solid — refine...`，无分项，不能把变化归因于具体科学规则。PPT v2 `157401` 仍 evaluating，关系图 v2 `157566` 仍 queued；均未出分、不得提交下一版。
+
 ## 论文转学术 PPT v1.1.0（v2）— 2026-12-12 16:55
 
 - 从 69 分 v1 分支，唯一变量为安装路径锚定与降级条件下的连续交付；evidence-first 内容、证据校验、备注和占位符布局算法不变。
 - 缺渲染器/转换失败/timeout 保留可编辑 PPTX 与真实报告，核心完整时 result=partial；核心 PPTX/证据缺失仍 failed。plan QA 直接写入 output，uncertainties 防覆盖，旧 PDF/PNG 不冒充本轮结果。
 - 两轮独立审核最终 pass，无 blocker/high；15/15 合成回归通过，正常真实渲染与无占位符模板渲染均验证。统一 preflight 与原生审计为 21 文件、78,045 bytes、0 error，空目录只读 Skill 的结果 smoke 通过。
 - 发布 `skills/research-paper-to-academic-ppt`，commit `a20056444cba5363f574bd3cc9f4a841b31cee93`，tag `research-paper-to-academic-ppt-v1.1.0`；匿名 tree/raw 可读，真实 trace 7/7 valid，同题仅 v1 最终 69，dry-run 通过。
-- 正式提交 attempt `157401`、job `127608`，bundle SHA-256 `15b42a4bdb5871e7a0433b87f5902dd55385353b6a77e62edff79f4d7d51e7d5`；当前 `submitted / queued`，配额 2/5，未出最终分。
+- 正式提交 attempt `157401`、job `127608`，bundle SHA-256 `15b42a4bdb5871e7a0433b87f5902dd55385353b6a77e62edff79f4d7d51e7d5`；18:06 为 `submitted / evaluating`，配额 2/5，`displayScore=null`、`scoreIsFinal=false`，未出最终分。
 
 ## AI 特征语境判别 v1.1.0（v2）— 2026-12-12 16:14
 
@@ -16,14 +32,14 @@
 - 失败导出逐行浅过滤已有允许字段，不补造 verdict；状态保持 failed，未执行 QA 为 null，动态 output_contract 保留；实际写盘失败仍非零。
 - 两轮独立审核完成，功能复核无 blocker/high；26/26 合成回归通过，正常路径 v1/v2 科学结果一致。统一 preflight 与原生包审计均为 12 文件、58,669 bytes、0 error；空目录只读 Skill 冒烟通过。
 - 发布 `skills/ai-feature-context-judge`，commit `15d7104d814924c47929e9a7226a45764cb4ecdb`，tag `ai-feature-context-judge-v1.1.0`；匿名 tree/raw 链接可读，真实 trace 7/7 valid，dry-run 通过。
-- 正式提交 attempt `157333`、job `127541`，bundle SHA-256 `c1cf1088f16a63360998135089fe2c625294835f154425ab731416fa61cc2799`；当前 `submitted / queued`，配额 2/5，未出最终分。
+- 正式提交 attempt `157333`、job `127541`，bundle SHA-256 `c1cf1088f16a63360998135089fe2c625294835f154425ab731416fa61cc2799`；最终 `67.6667`、`scoreIsFinal=true`，较 v1 +2.6667，成为冠军，配额 2/5。
 
 ## 文献筛选 v1.1.0（v2）— 2026-12-12 15:46
 
 - 从 67 分 v1 分支，唯一功能变量为可恢复校验/输入异常的非阻断完整交付；容器路径显式锚定 `/skills/weekly-skill` 并回退 `/app/submission`。筛选、证据、去重与排序算法不变。
 - 两轮独立审核完成，最终 pass；20/20 合成回归，v1/v2 核心科学结果一致；统一 preflight 0 error，空工作目录 + 只读 Skill 冒烟通过。
 - 发布 commit `504104b7cb0aefa69130a31c665c4487cc03e085`，tag `literature-screening-ranking-v1.1.0`；匿名 tree/raw 链接均 HTTP 200。真实 trace 9/9 valid，dry-run 通过。
-- 正式提交 attempt `157285`、job `127498`，bundle SHA-256 `b72e87de13d4f197c6b7c4f4991991910f0ab4c7b89a8731e0b12e4dd1317487`；当前 `submitted / queued`，配额 2/5，未出最终分。
+- 正式提交 attempt `157285`、job `127498`，bundle SHA-256 `b72e87de13d4f197c6b7c4f4991991910f0ab4c7b89a8731e0b12e4dd1317487`；最终 `65.6667`、`scoreIsFinal=true`，较 v1=67 回退 1.3333，冠军保持 v1，配额 2/5。
 
 ## Batch 1 出分与故障收口 — 2026-12-12 15:08
 

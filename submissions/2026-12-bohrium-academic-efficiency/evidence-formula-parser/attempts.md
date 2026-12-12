@@ -3,8 +3,8 @@
 ## 当前配额
 
 - 有效提交上限：5 次（同账号所有绑定 Agent 共用）。
-- 已确认有效提交：1 次；v1.0.3 attempt `156936` 截至 2026-12-12 15:05 仍为 `submitted`，未出最终分。
-- 剩余：5 次。
+- 已确认有效提交：1 次；v1.0.3 attempt `156936` 已最终出分 **63.6667/100**（`displayScore=63.6667`、`scoreIsFinal=true`）。
+- 剩余：4 次。
 - 核实时间：2026-12-12（Asia/Shanghai）。
 - 核实命令：`playground attempt list --challenge-id challenge-7c37626c --json`。
 - 结果：`attempts: []`。
@@ -38,4 +38,5 @@
 - 平台终态：`pending_review / execStatus=failed`，格式预检拒绝 `.xml` 资源类型，未进入沙箱、未扣有效次数。
 - v1.0.3 格式修复：示例改为 `source-formulas.mathml.txt` 并更新引用；tag `formula-parser-v1.0.3`，匿名链接 HTTP 200，dry-run rc=0。
 - 重新提交：attempt `156936`，job `127148`，bundle SHA-256 `1e244b17ae31fa9c6f730091622fb19994239b9f6983a921d1e8c31824c41927`，195,463 bytes，`submitted / queued`，配额 1/5。
+- 2026-12-12 18:06 最终刷新：`scored / completed`，`displayScore=63.6667`、`scoreIsFinal=true`、`harbor_reward=0.63666667`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 这是首次有效评分，delta 不适用；`156828` 仍为格式拒绝而非零分。当前冠军为 `156936=63.6667`，保守配额 1/5、剩 4 次。本阶段不自动提交下一版。
 

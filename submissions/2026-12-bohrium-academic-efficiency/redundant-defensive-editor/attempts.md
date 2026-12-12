@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：v1.0.1 attempt `156177` 最终 5/100；v1.0.2 attempt `156927`（job `127141`）截至 2026-12-12 15:05 仍为 `submitted`，`displayScore=null`、`scoreIsFinal=false`，保守配额 2/5。出分前不提交 v3。以下保留历史记录。
+当前状态：v1.0.1 attempt `156177` 最终 5/100；v1.0.2 attempt `156927` 最终 **71.08/100**（`scoreIsFinal=true`），较 v1 **+66.08**，成为当前冠军，保守配额 2/5。通用摘要无分项证据，本阶段不自动提交 v3，保留反馈修正机会。以下保留历史记录。
 
 ## 调研状态
 
@@ -60,3 +60,4 @@
 - native trace SHA-256 `7592ec83e182ad602f8a28d315d2f9e87b6c28e1ed1f8fdcbe14636052911bcd`；5/5 valid；dry-run rc=0。
 - 本地合成 smoke test `status=success`、`missing_contract_fields=[]`；不代表官方分数。
 - 回执 `submitted / queued`，竞赛配额 2/5；等待真实最终分数，不准备 v3。
+- 2026-12-12 18:06 最终刷新：`scored / completed`，`displayScore=71.08`、`scoreIsFinal=true`、`harbor_reward=0.7108`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 较 v1=5 **+66.08**，v1.0.2 成为冠军。通用摘要不能证明具体语义机制；保留剩余 3 次中的反馈修正机会，本阶段不自动提交 v3。

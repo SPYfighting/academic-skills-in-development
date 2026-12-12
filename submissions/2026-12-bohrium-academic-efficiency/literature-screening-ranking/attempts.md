@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：v1 attempt `156824` 最终 **67/100**；v1.1.0（v2）attempt `157285`（job `127498`）已于 2026-12-12 15:46 受理，当前 `submitted / queued`、`scoreIsFinal=false`，保守配额 2/5。出分前不得提交 v3。以下保留历史记录。
+当前状态：v1 attempt `156824` 最终 **67/100**；v1.1.0（v2）attempt `157285` 最终 **65.6667/100**（`scoreIsFinal=true`），较冠军 **−1.3333**。冠军保持 v1，保守配额 2/5。通用摘要无分项证据，本阶段不自动提交 v3，保留反馈修正机会。以下保留历史记录。
 
 ## 调研状态
 
@@ -56,4 +56,5 @@
 - 真实 trace `work/traces/v2.jsonl` 9/9 valid；dry-run bundle SHA-256 `f2638088513aaa7455e8a855453cdd2e74611ee903191e242738e1077e88a83f`。
 - 正式 attempt `157285`，job `127498`；bundle SHA-256 `b72e87de13d4f197c6b7c4f4991991910f0ab4c7b89a8731e0b12e4dd1317487`，158,558 bytes，35 entries；native trace SHA-256 `41ce14bab54a2fc83fc488f6c3bb90d3650627ec36e667e9495812d1a7ef02ad`。
 - 回执 `submitted / queued`，配额 2/5；`displayScore=null`、`scoreIsFinal=false`，不是零分。原始摘要见 `work/v2-submit.json`；等待最终分，不提交 v3。
+- 2026-12-12 18:06 最终刷新：`scored / completed`，`displayScore=65.6667`、`scoreIsFinal=true`、`harbor_reward=0.65666667`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 较 v1=67 **−1.3333**，v2 回退，冠军保持 v1。摘要无分项，不能把回退归因于某个具体科学规则；本阶段不继续消耗提交次数。
 
