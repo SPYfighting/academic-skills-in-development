@@ -3,18 +3,15 @@
 ## 当前状态
 
 - 题目：`challenge-4ca18f1d`，`ARMI:2612.000035v8`。
-- 第一阶段未参加；本选手 `attempts=[]`。
-- 截至 2026-12-13：**0 次提交，无 attempt id，无分数，无 Harbor 摘要**。
-- 次数按保守 0/5 规划；题目级 `attempts: 72` 不代表本人提交次数，实际上限仍以赛事页或主办方确认为准。
-- 当前本地v1已完成：正式Skill、真实C02术语成果、source-only公开输入、独立Agent curation、首次raw、raw后修订请求、七类产物、C01/C03自建夹具、真实trace、32项自测和shared preflight冒烟均已落盘。
-- 本轮按用户要求**未执行Git、未公开推送、未做dry-run、未平台提交**；`GITHUB_URL.txt` 仅为目标地址，未验证公开可访问。
-- 当前trace的本地验证和 WSL 官方 `playground trace validate` 均通过（20/20事件可用）。当前本地包不等同已提交或已获官方评分。
+- 2026-12-13 已正式提交 v1：attempt `158516`、job `128693`，配额 **1/5**；当前 `submitted / queued`，`displayScore=null`、`scoreIsFinal=false`，顶层 `score=0` 不是零分。
+- 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `evidence-bound-bilingual-terminology-v1.0.0`；trace 20/20 valid，dry-run 通过，匿名链接 HTTP 200。
+- bundle SHA-256 `a23cbf1971dcdf065e7fe3ca38f422540a66e2a6aea5f9e5e42a548e9743a313`，已归档；真实 C02 成果为 6 collected、1 pending、5 来源、21 证据。
 
 ## 实际提交日志
 
 | 序号 | 时间 | attempt id | 版本 / commit | bundle sha | 状态 / 分数 | 评分摘要 | 本轮唯一变量 | 下一步 |
 |---|---|---|---|---|---|---|---|---|
-| — | — | — | 本地v1，无commit | — | 尚未提交 | 本地32/32、preflight与官方trace validate通过，无官方评分 | 第二轮期刊元数据与SUBMISSION修复 | Git/dry-run/提交仍待明确授权 |
+| 1 | 2026-12-13 01:41 +08 | `158516` / job `128693` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `a23cbf1971dcdf065e7fe3ca38f422540a66e2a6aea5f9e5e42a548e9743a313` | submitted / queued；未出分 | — | 证据优先、稳定 ID 的真实术语建表与维护链 | 等待最终分，不提交 v2 |
 
 此表只登记真实平台提交；本地样例、参考项目历史结果和预测不得填入。
 
@@ -42,5 +39,5 @@
 - 无 Vouch session，Wenyon 数据未下载且不重试；主办方公开案例/common原始材料未落盘，自建C01/C03不冒充其身份。
 - C03是自建软件夹具，预置outcome/merges只证明执行器，不证明独立Agent维护能力。
 - 无公平A/B，不作任何质量、效率或稳定性增益主张。
-- 官方CLI trace validate已在WSL执行并通过；匿名公开URL验证、dry-run和平台提交未执行，遵守本轮禁止Git/dry-run/提交的范围。
+- 官方 CLI trace validate、匿名公开 URL 和 dry-run 均已通过；平台尚未返回最终评分。
 - `SCTI-T007` 缺本体定义/映射证据，仍为pending/missing；局部文献阅读和结构QA不等于全文或专家语义核验。

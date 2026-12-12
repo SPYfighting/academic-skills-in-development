@@ -5,10 +5,9 @@
 - challenge id：`ppt-710fbc72`
 - ARMI：`ARMI:2611.000103v2`
 - 第一阶段：未参加。
-- 本方 `attempts=[]`；截至 2026-12-12 没有 attempt id、分数、Harbor 摘要、bundle 或 trace。
-- 已用 **0** 次；上限未由当前材料明确给出，保守按 **0/5** 规划。
-- `resources/challenge.json` 中的 `attempts=1280` 是全题聚合计数，不写入本方提交历史。
-- 当前未执行 dry-run、正式提交或平台状态查询；没有分数可记录，也不预测分数。
+- 2026-12-13 已正式提交 v1：attempt `158524`、job `128701`，配额 **1/5**；当前 `submitted / queued`，`displayScore=null`、`scoreIsFinal=false`，顶层 `score=0` 不是零分。
+- 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `slide-template-layout-adapter-v1.0.0`；trace 138/138 valid，dry-run 通过，匿名链接 HTTP 200。
+- bundle SHA-256 `5e5665610415274acaedea2f425e80fe93422b5202195df91775662d0887d28a`，已归档；本地真实 6 页 PPTX/PDF/PNG 不是官方三案成绩。
 
 ## 串行预算
 
@@ -25,7 +24,7 @@
 
 | 时间 | attempt id | 版本 / commit | bundle SHA | 状态 / 分数 | 本轮唯一变量 | 证据与问题 | 下一步 |
 |---|---|---|---|---|---|---|---|
-| — | — | — | — | 尚无本方提交 | — | — | 仅准备，不提交 |
+| 2026-12-13 01:43 +08 | `158524` / job `128701` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `5e5665610415274acaedea2f425e80fe93422b5202195df91775662d0887d28a` | submitted / queued；未出分 | 真实 layout/master/placeholder 映射驱动整册适配 | 回执 `work/v1-submit.json`；trace 138/138；dry-run 0 | 等待最终分，不提交 v2 |
 
 ## 后续每轮必须补充的证据
 

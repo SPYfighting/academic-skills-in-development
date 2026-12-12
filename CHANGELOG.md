@@ -10,7 +10,9 @@
 - `evidence-bound-bilingual-terminology`（`challenge-4ca18f1d`，ARMI:2612.000035v8）：真实公开建表成果，6 collected、1 pending、5 来源、21 证据；32/32，50 文件、339,159 bytes，trace 20/20 valid。
 - `evidence-guided-academic-slides`（`ppt-6ad93034`，ARMI:2611.000074v3）：页级证据卡与图片字节绑定；18/18，23 文件、117,983 bytes，trace 260/260 valid；真实 4 页 PPTX/PDF/PNG。
 - `slide-template-layout-adapter`（`ppt-710fbc72`，ARMI:2611.000103v2）：真实 layout/master/placeholder 整册映射；11/11，18 文件、105,858 bytes，trace 138/138 valid；真实 6 页 PPTX/PDF/PNG。
-- 六题共享 preflight 均 0 error，正式提交前仅保留 trace、匿名公开链接与 dry-run 轻量检查；attempt、分数和摘要在实际提交后追加，不提前声称平台效果。
+- 六题共享 preflight 均 0 error，正式提交前仅保留 trace、匿名公开链接与 dry-run 轻量检查；固定发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，六个 tag 的 tree/raw 均 HTTP 200，dry-run 均通过。
+- 2026-12-13 Harbor 正式提交：局部修改 `158504` / job `128681` / bundle `5824cd3f…a1a8`；文字排版 `158510` / `128687` / `524437b0…3365`；边界路由 `158511` / `128688` / `5b2094a0…d7bc7`；术语库 `158516` / `128693` / `a23cbf19…a313`；PPT 生成 `158519` / `128696` / `1b3bc8d6…9607`；模板适配 `158524` / `128701` / `5e566561…d28a`。
+- 六题实时状态均为 `submitted / queued`，配额各 1/5，`displayScore=null`、`scoreIsFinal=false`；顶层 `score=0` 不是零分。所有 bundle 已归档，未出最终分前不提交下一版。
 
 ## 关系图箭头校正与版面重排 v1.1.0（v2）— 2026-12-12 18:04
 

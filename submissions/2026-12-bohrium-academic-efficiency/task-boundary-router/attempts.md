@@ -3,16 +3,15 @@
 ## 当前状态
 
 - 题目：`challenge-7817b701`，`ARMI:2612.000031v1`。
-- 第一阶段未参加；本选手 `attempts=[]`。
-- 截至 2026-12-12：**0 次提交，无 attempt id，无分数，无 Harbor 摘要**。
-- 次数按保守 0/5 规划；若赛事页或主办方确认不同上限，再在此记录依据，不把题目级 `attempts: 58` 当作本人次数。
-- v1 本地提交包、合成回归、共享 preflight-smoke 与 runner 执行 trace 已完成；未运行官方固定案例或真实模型 A/B，未 Git 发布、未 dry-run，因此这里仍无平台提交记录。
+- 2026-12-13 已正式提交 v1：attempt `158511`、job `128688`，配额 **1/5**；当前 `submitted / queued`，`displayScore=null`、`scoreIsFinal=false`，顶层 `score=0` 不是零分。
+- 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `task-boundary-router-v1.0.0`；trace 22/22 valid，dry-run 通过，匿名链接 HTTP 200。
+- bundle SHA-256 `5b2094a0654d20c838407cac5eab8db772ef997efafc88ba27849eb63a6d7bc7`，已归档；未运行官方固定案例或真实模型 A/B。
 
 ## 实际提交日志
 
 | 序号 | 时间 | attempt id | 版本 / commit | bundle sha | 状态 / 分数 | 评分摘要 | 本轮唯一变量 | 下一步 |
 |---|---|---|---|---|---|---|---|---|
-| — | — | — | `task-boundary-router-v1.0.0`（仅本地） | — | 尚未提交 | — | 是否加载逐轮逐交付件边界路由 Skill | 保留本地证据；发布前另核完整资源、公开链接与 dry-run |
+| 1 | 2026-12-13 01:39 +08 | `158511` / job `128688` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `5b2094a0654d20c838407cac5eab8db772ef997efafc88ba27849eb63a6d7bc7` | submitted / queued；未出分 | — | 是否加载逐轮逐交付件边界路由 Skill | 等待最终分，不提交 v2 |
 
 此表只登记真实平台行为；不得用本地测试、参考项目历史成绩或预测值填充。
 
@@ -39,4 +38,4 @@
 
 - 无 Vouch session，Wenyon 数据未下载且不重试；完整案例/common 资源尚未落盘。
 - 正式 Skill 与本地合成回归已实现，但未在完整官方输入上验证，未做真实模型 A/B。
-- 本地包与 runner 执行 trace 已存在；公开作品链接尚未发布/匿名验证，无 dry-run 结果。
+- 公开固定 tag 与匿名链接已验证，dry-run 已通过；平台尚未返回最终评分。
