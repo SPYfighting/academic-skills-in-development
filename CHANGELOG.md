@@ -7,7 +7,7 @@
 - 官方 v1.0.1 attempt `156177` 最终 5/100，摘要为未发现完整、真实推导方案。
 - v1.0.2 唯一变量：从复杂 plan 校验脚手架改为直接完整编辑 + 轻量 finalize。
 - 新增 `scripts/finalize.py`；本地合成 smoke test `status=success`、`missing_contract_fields=[]`；真实 agent trace 5/5 valid。
-- 计划 tag：`redundant-defensive-editor-v1.0.2`；提交结果在真实回执后追加。
+- 正式提交：attempt `156927`，job `127141`，bundle SHA-256 `fae806f8b02903e27a7f4e6b4e9ff21428e2b45b72da7540e0160013e2ac7acc`，`submitted / queued`，竞赛配额 2/5；等待真实最终分数。
 
 ## 第一批九题直接发布 — 2026-12-12
 
