@@ -35,4 +35,7 @@
 - 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
 - 发布 commit `e145c63`，tag `challenge-7c37626c` 对应技能目录 `skills/evidence-formula-parser`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+- 平台终态：`pending_review / execStatus=failed`，格式预检拒绝 `.xml` 资源类型，未进入沙箱、未扣有效次数。
+- v1.0.3 格式修复：示例改为 `source-formulas.mathml.txt` 并更新引用；tag `formula-parser-v1.0.3`，匿名链接 HTTP 200，dry-run rc=0。
+- 重新提交：attempt `156936`，job `127148`，bundle SHA-256 `1e244b17ae31fa9c6f730091622fb19994239b9f6983a921d1e8c31824c41927`，195,463 bytes，`submitted / queued`，配额 1/5。
 

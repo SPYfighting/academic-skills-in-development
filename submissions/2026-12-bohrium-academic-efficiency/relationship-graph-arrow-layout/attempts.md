@@ -3,7 +3,7 @@
 当前题目：`challenge-1233bebf`  
 ARMI：`ARMI:2612.000019v1`  
 有效提交上限：5 次（12 月赛按保守页面/项目规则执行）  
-当前状态：requirements 已 pass；v1 本地基线已实现，`t18` 已完成；selftest 9/9、trace 62/62 valid、package_qa 16 文件/64,256 bytes/0 errors。独立验证 `t28` 失败后，修复 `t77` attempt 2 已完成：7 项修复全部在当前代码中，新鲜 selftest 9/9、针对性反例通过、trace 62/62 valid、包审计 16 文件/78,441 bytes/0 errors；未提交。下一门禁先按新策略做强制预检与两轮聚焦审核，旧 `t78` 作为 advisory。
+当前状态：attempt `156830` 已真实出分 **87/100**（`scoreIsFinal=true`，Harbor 摘要 `Strong submission.`），本题当前最佳 87 分，配额 1/5。后续按官方摘要做单变量优化，不重复本地循环审核。
 
 | 时间（Asia/Shanghai） | attempt id | 版本/commit | bundle sha | 分数/状态 | 改了什么 | 失败/提升原因 | 下一步 |
 |---|---|---|---|---|---|---|---|
@@ -24,4 +24,5 @@ ARMI：`ARMI:2612.000019v1`
 - 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
 - 发布 commit `e145c63`，tag `challenge-1233bebf` 对应技能目录 `skills/relationship-graph-arrow-layout`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+- 最终评分：`status=scored`、`execStatus=completed`、`displayScore=87`、`scoreIsFinal=true`、`harbor_reward=0.87`；摘要 `Received and graded in full. Strong submission.`
 

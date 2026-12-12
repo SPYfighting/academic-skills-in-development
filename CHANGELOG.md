@@ -16,6 +16,8 @@
 - 对应 tag：`literature-screening-ranking-v1.0.0`、`multi-database-replay-v1.0.0`、`search-coverage-miss-analysis-v1.0.0`、`chart-parser-v1.0.2`、`formula-parser-v1.0.2`、`ai-feature-context-judge-v1.0.0`、`relationship-graph-arrow-layout-v1.0.0`、`scientific-figure-export-preflight-v1.0.0`、`research-paper-to-academic-ppt-v1.0.0`。
 - 正式提交（2026-12-12 13:12，Asia/Shanghai）：文献筛选 `156824`、多数据库 `156825`、覆盖率 `156826`、图表解析 `156827`、公式解析 `156828`、AI 判别 `156829`、关系图 `156830`、规范导出 `156831`、论文 PPT `156833`；均 `submitted / queued`，等待真实最终分数。
 - 发布 commit `e145c63`；九题 dry-run 均通过，匿名 tree/raw 链接全部 HTTP 200。本地合成验证不写成官方分数。
+- 已出分：关系图 `156830` = **87/100**（Strong submission）；规范导出 `156831` = **0/100**（未发现完整、真实推导方案）。
+- 公式解析 `156828` 因 `.xml` 资源类型在预检被拒、未扣次数；v1.0.3 改为 `.mathml.txt` 后重提 `156936`，tag `formula-parser-v1.0.3`，当前 queued。
 
 ## 去除冗余防御性表达 v1.0.1 — 2026-12-12
 

@@ -3,7 +3,7 @@
 当前题目：`challenge-aa714625`  
 ARMI：`ARMI:2612.000029v1`  
 有效提交上限：5 次（12 月赛按保守页面/项目规则执行）  
-当前状态：requirements `t9` 已 pass；v1 本地基线已实现，`t19` 已完成；selftest 10/10、trace 52/52 且 valid=true、package_qa 16 文件/49,859 bytes/0 errors。独立验证 `t29` 失败，已派生修复 `t87` → 重验 `t88`，`t39` 等待 `t88`；`t87` 因 429 RATE_LIMIT 中断，待串行重派；尚未提交。
+当前状态：attempt `156831` 已真实出分 **0/100**（`scoreIsFinal=true`，`outcome=failed`），Harbor 摘要为未发现完整、真实推导方案；本题当前最佳 0 分，配额 1/5。后续需先定位官方任务完成缺口，不再继续堆本地检查。
 
 | 时间（Asia/Shanghai） | attempt id | 版本/commit | bundle sha | 分数/状态 | 改了什么 | 失败/提升原因 | 下一步 |
 |---|---|---|---|---|---|---|---|
@@ -24,4 +24,5 @@ ARMI：`ARMI:2612.000029v1`
 - 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
 - 发布 commit `e145c63`，tag `challenge-aa714625` 对应技能目录 `skills/scientific-figure-export-preflight`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
+- 最终评分：`status=scored`、`execStatus=completed`、`displayScore=0`、`scoreIsFinal=true`、`harbor_reward=0`；摘要 `The grader did not find a complete, genuinely-derived solution`。
 
