@@ -1,0 +1,2 @@
+https://github.com/SPYfighting/academic-skills-in-development/tree/scientific-figure-label-layout-v1.0.0/skills/scientific-figure-label-layout
+SKILL.md

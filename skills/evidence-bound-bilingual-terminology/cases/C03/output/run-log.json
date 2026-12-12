@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C03-maintain-single-cell-library-v1",
+  "mode": "C03",
+  "skill_slug": "evidence-bound-bilingual-terminology",
+  "script_version": "1.0.0",
+  "library_version": "1.1.0",
+  "input_sha256": "15ddba2d7c1bf658e892600483240d01593ce04498fd74dd0d59af6f7fdfcd38",
+  "input_frozen_on": "2026-12-12",
+  "curation_sha256": null,
+  "curation_role": "case input already contains legacy/curation records",
+  "revision_requests_sha256": null,
+  "run_stage": "self_contained_fixture_execution",
+  "command": "terminology.py --input cases/C03/input.json --output cases/C03/output",
+  "started_at": "2026-12-12T17:05:16+00:00",
+  "finished_at": "2026-12-12T17:05:16+00:00",
+  "duration_seconds": 0.078,
+  "python": "3.9.13",
+  "dependencies": "Python standard library only",
+  "actual_tools": [
+    "scripts/terminology.py",
+    "scripts/qa.py"
+  ],
+  "evidence_collection_tools": [
+    "paper_search",
+    "web_search",
+    "web_fetch"
+  ],
+  "network_access": "none during replay; embedded excerpts only",
+  "revisions_applied": true,
+  "raw_output_preserved": null,
+  "limitations": [
+    "Semantic judgments are preserved in the input/curation snapshots; the script does not perform autonomous literature discovery.",
+    "Pending candidates and partial source reading remain explicit.",
+    "C03 is a self-created software fixture: supplied outcomes/merges test executor mechanics only and do not demonstrate independent Agent maintenance ability."
+  ],
+  "unfinished": [
+    "SCTI-T007"
+  ],
+  "qa": {
+    "ok": true,
+    "error_count": 0,
+    "warning_count": 1
+  }
+}

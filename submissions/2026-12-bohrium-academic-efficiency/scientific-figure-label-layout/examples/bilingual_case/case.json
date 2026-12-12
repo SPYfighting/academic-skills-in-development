@@ -1,0 +1,35 @@
+{
+  "case_id": "synthetic-bilingual-001",
+  "source_image": "source.svg",
+  "output_language": "bilingual",
+  "output_file": "corrected.svg",
+  "labels": [
+    {
+      "label_id": "B_TITLE",
+      "source_text": "Cell response",
+      "target_text": {
+        "en": "Primary human hepatocyte response (statistically significant)",
+        "zh": "原代人肝细胞响应（具有统计学显著性）"
+      },
+      "region": {"x": 170, "y": 20, "width": 860, "height": 150},
+      "font": {"family": "sans-serif", "size": 28, "min_size": 16},
+      "required_substrings": {
+        "en": ["statistically significant"],
+        "zh": ["具有统计学显著性"]
+      }
+    },
+    {
+      "label_id": "B_AXIS",
+      "source_text": "Concentration",
+      "target_text": {"en": "Concentration (µM)", "zh": "浓度（µM）"},
+      "region": {"x": 220, "y": 520, "width": 760, "height": 130},
+      "font": {"family": "sans-serif", "size": 28, "min_size": 16}
+    }
+  ],
+  "non_target_text": [{"id": "N_CONTROL", "text": "Control / 对照", "language": "bilingual"}],
+  "protected_elements": ["N_PANEL", "N_ARROW"],
+  "output_contract": {
+    "required_files": ["corrected.svg", "label_audit.json"],
+    "required_result_fields": ["case_id", "status", "image_file", "label_audit"]
+  }
+}

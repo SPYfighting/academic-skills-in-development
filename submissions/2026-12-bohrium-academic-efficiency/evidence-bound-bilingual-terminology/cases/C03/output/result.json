@@ -1,0 +1,39 @@
+{
+  "case_id": "C03-maintain-single-cell-library-v1",
+  "status": "partial",
+  "outputs": [
+    "terms.json",
+    "pending.json",
+    "sources.json",
+    "evidence.json",
+    "changes.json",
+    "run-log.json",
+    "summary.md"
+  ],
+  "limitations": [
+    "Semantic judgments are preserved in the input/curation snapshots; the script does not perform autonomous literature discovery.",
+    "Pending candidates and partial source reading remain explicit.",
+    "C03 is a self-created software fixture: supplied outcomes/merges test executor mechanics only and do not demonstrate independent Agent maintenance ability."
+  ],
+  "qa": {
+    "ok": true,
+    "error_count": 0,
+    "warning_count": 1,
+    "errors": [],
+    "warnings": [
+      "1 candidate(s) remain pending; structural QA is not academic completion"
+    ],
+    "metrics": {
+      "collected_terms": 6,
+      "pending_terms": 1,
+      "independent_sources": 5,
+      "evidence_records": 21,
+      "changes": 16,
+      "input_candidates": 8,
+      "merged_terms": 1,
+      "merged_source_entrances": 1,
+      "input_sha256": "15ddba2d7c1bf658e892600483240d01593ce04498fd74dd0d59af6f7fdfcd38"
+    },
+    "scope": "relational and quotation QA; not a substitute for semantic or external scholarly review"
+  }
+}

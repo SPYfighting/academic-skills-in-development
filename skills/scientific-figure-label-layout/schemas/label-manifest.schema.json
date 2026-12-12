@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Normalized exact-label manifest",
+  "type": "object",
+  "required": ["contract_version", "case_id", "output_language", "source_image", "source_sha256", "output_file", "labels", "render_items", "non_target_text", "protected_element_ids"],
+  "properties": {
+    "contract_version": {"const": "label-contract-v1"},
+    "case_id": {"type": "string", "minLength": 1},
+    "output_language": {"enum": ["en", "zh", "bilingual"]},
+    "source_image": {"type": "string"},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "output_file": {"type": "string"},
+    "labels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["label_id", "languages", "region", "font", "required_substrings"],
+        "properties": {
+          "label_id": {"type": "string", "minLength": 1},
+          "languages": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["en", "zh"]}},
+          "region": {"type": "object", "required": ["x", "y", "width", "height"]},
+          "required_substrings": {"type": "object"}
+        }
+      }
+    },
+    "render_items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["label_id", "language", "target_text"],
+        "properties": {
+          "label_id": {"type": "string"},
+          "language": {"enum": ["en", "zh"]},
+          "target_text": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "non_target_text": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "text": {"type": "string"},
+          "language": {"enum": ["en", "zh", "bilingual", null]}
+        }
+      }
+    },
+    "protected_element_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+  }
+}

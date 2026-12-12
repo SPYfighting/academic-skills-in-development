@@ -1,0 +1,19 @@
+# Changelog
+
+## G04 first-review fixes — 2026-12-13
+
+- Initialized SVG extraction state and removed unsafe `relative_to` assumptions so missing/external images always produce complete failed QA and result files.
+- Preserved explicit target newlines through mock rendering and SVG extraction, with `explicit` versus `soft` break metadata and positive/typo regression cases.
+- Added exact actual-SVG non-target text auditing for omitted, changed, missing, unknown, and extra text without misclassifying target labels.
+- Expanded and reran the local regression suite: 22/22 passed; retained the real Harness non-target failure outside the submission package.
+
+## 1.0.0 — scientific-figure-label-layout-v1.0.0
+
+- Added input-given label ID / exact target / language binding.
+- Added post-render character, language, missing-label, and qualifier checks.
+- Added a gate-off v0 control using the same renderer and layout for single-variable tests.
+- Added standard-library text measurement, exact wrapping, overflow/overlap checks, and non-target review contracts.
+- Added real Harness image-tool provenance and hash-bound visual transcription requirements.
+- Added dynamic `result.json`, dual installation paths, empty-directory smoke, and package audit.
+- Added synthetic English, bilingual, and scientific-symbol examples.
+- Real tool validation identified an added duplicate watermark; no official score or hidden-case success is claimed.

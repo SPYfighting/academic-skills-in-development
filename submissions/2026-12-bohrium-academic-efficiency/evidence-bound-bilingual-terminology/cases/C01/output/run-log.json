@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C01-self-created-legacy-audit-v1",
+  "mode": "C01",
+  "skill_slug": "evidence-bound-bilingual-terminology",
+  "script_version": "1.0.0",
+  "library_version": "1.0.0",
+  "input_sha256": "303f8ec7286998f958ddc2088f394da37221fa3243cfc59780d24dc9658150f8",
+  "input_frozen_on": "2026-12-12",
+  "curation_sha256": null,
+  "curation_role": "case input already contains legacy/curation records",
+  "revision_requests_sha256": null,
+  "run_stage": "self_contained_fixture_execution",
+  "command": "terminology.py --input cases/C01/input.json --output cases/C01/output",
+  "started_at": "2026-12-12T17:05:15+00:00",
+  "finished_at": "2026-12-12T17:05:15+00:00",
+  "duration_seconds": 0.079,
+  "python": "3.9.13",
+  "dependencies": "Python standard library only",
+  "actual_tools": [
+    "scripts/terminology.py",
+    "scripts/qa.py"
+  ],
+  "evidence_collection_tools": [
+    "paper_search",
+    "web_search",
+    "web_fetch"
+  ],
+  "network_access": "none during replay; embedded excerpts only",
+  "revisions_applied": true,
+  "raw_output_preserved": null,
+  "limitations": [
+    "Semantic judgments are preserved in the input/curation snapshots; the script does not perform autonomous literature discovery.",
+    "Pending candidates and partial source reading remain explicit."
+  ],
+  "unfinished": [
+    "SCTI-T007"
+  ],
+  "qa": {
+    "ok": true,
+    "error_count": 0,
+    "warning_count": 1
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "case_id": "synthetic-evidence-slides-001",
+  "title": "Pathway X and Response",
+  "audience": "Research group",
+  "duration_min": 10,
+  "slide_limit": 6,
+  "pages": [
+    {
+      "page_id": "p1",
+      "slide_role": "question",
+      "claim": "Pathway X is the hypothesis under test.",
+      "title": "Question: does pathway X improve response?",
+      "bullets": ["Focus on a fixed validation cohort", "Separate hypothesis from observed evidence"],
+      "evidence_ids": ["EV1"],
+      "figure_ids": [],
+      "notes": "Open with the biological question and explain that the talk will distinguish the hypothesis from the measured result.",
+      "layout_index": 1
+    },
+    {
+      "page_id": "p2",
+      "slide_role": "method",
+      "claim": "The study uses a 2 stage calibration workflow.",
+      "title": "Method: a 2 stage calibration",
+      "bullets": ["Same pipeline in both groups", "Stage structure is part of the method"],
+      "evidence_ids": ["EV2"],
+      "figure_ids": [],
+      "notes": "Explain why the 2 stage structure matters for comparability, then transition to the measured response.",
+      "layout_index": 1
+    },
+    {
+      "page_id": "p3",
+      "slide_role": "result",
+      "claim": "Response increased by 25 percent after 10 days.",
+      "title": "Result: 25 percent increase after 10 days",
+      "bullets": ["Relative response is the measured endpoint", "Figure 1 shows the group means"],
+      "evidence_ids": ["EV3", "EV4"],
+      "figure_ids": ["FIG1"],
+      "figure_path": "figure1.png",
+      "uncertainty": "Observed association only; the synthetic source does not support a causal claim.",
+      "notes": "Point to Figure 1 and emphasize that 25 percent is the observed change, while the next slide addresses validation uncertainty.",
+      "layout_index": 1
+    },
+    {
+      "page_id": "p4",
+      "slide_role": "limitation",
+      "claim": "The validation cohort did not confirm significance.",
+      "title": "Limitation: validation was not significant",
+      "bullets": ["Do not overstate the result", "Confirmation is still required"],
+      "evidence_ids": ["EV5", "EV6"],
+      "figure_ids": [],
+      "notes": "Close by separating reproducibility from confirmation and invite questions about the validation design.",
+      "layout_index": 1
+    }
+  ],
+  "evidence": [
+    {"id": "EV1", "source": "paper.pdf", "page": 1, "locator": "Abstract", "type": "text", "quote": "We tested whether pathway X improves response."},
+    {"id": "EV2", "source": "paper.pdf", "page": 1, "locator": "Abstract", "type": "text", "quote": "The method uses a 2 stage calibration."},
+    {"id": "EV3", "source": "paper.pdf", "page": 2, "locator": "Results", "type": "text", "quote": "Response increased by 25 percent after 10 days.", "uncertainty": "Observed result; no causal identification is stated."},
+    {"id": "EV4", "source": "paper.pdf", "page": 2, "locator": "Figure 1 caption", "type": "figure_caption", "quote": "Figure 1. Mean response by group."},
+    {"id": "EV5", "source": "paper.pdf", "page": 2, "locator": "Discussion", "type": "text", "quote": "The effect was not significant in the validation cohort."},
+    {"id": "EV6", "source": "paper.pdf", "page": 2, "locator": "Conclusion", "type": "text", "quote": "The workflow is reproducible, but confirmation is required."}
+  ]
+}

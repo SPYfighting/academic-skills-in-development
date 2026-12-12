@@ -2,6 +2,16 @@
 
 本仓库记录 Bohrium Playground 比赛技能与提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## Batch 2 六题 v1.0.0 — 2026-12-13
+
+- `localized-image-version-editor`（`challenge-0000dcf9`，ARMI:2612.000022v2）：底图版本来源门禁；18/18 合成回归，16 文件、87,610 bytes，trace 174/174 valid。
+- `scientific-figure-label-layout`（`challenge-f2630d48`，ARMI:2612.000023v1）：逐标签精确文字契约；22/22，22 文件、89,033 bytes，trace 199/199 valid。真实生成式编辑的非目标漂移如实记为 failed，不冒充成功。
+- `task-boundary-router`（`challenge-7817b701`，ARMI:2612.000031v1）：逐轮逐交付件动作/来源/版本/范围路由；9/9 合成回归，17 文件、45,476 bytes，trace 22/22 valid。
+- `evidence-bound-bilingual-terminology`（`challenge-4ca18f1d`，ARMI:2612.000035v8）：真实公开建表成果，6 collected、1 pending、5 来源、21 证据；32/32，50 文件、339,159 bytes，trace 20/20 valid。
+- `evidence-guided-academic-slides`（`ppt-6ad93034`，ARMI:2611.000074v3）：页级证据卡与图片字节绑定；18/18，23 文件、117,983 bytes，trace 260/260 valid；真实 4 页 PPTX/PDF/PNG。
+- `slide-template-layout-adapter`（`ppt-710fbc72`，ARMI:2611.000103v2）：真实 layout/master/placeholder 整册映射；11/11，18 文件、105,858 bytes，trace 138/138 valid；真实 6 页 PPTX/PDF/PNG。
+- 六题共享 preflight 均 0 error，正式提交前仅保留 trace、匿名公开链接与 dry-run 轻量检查；attempt、分数和摘要在实际提交后追加，不提前声称平台效果。
+
 ## 关系图箭头校正与版面重排 v1.1.0（v2）— 2026-12-12 18:04
 
 - 从 87 分 v1 分支，唯一变量为复杂连接线几何保真及相应动态契约；科学关系仍完全由案例输入决定。

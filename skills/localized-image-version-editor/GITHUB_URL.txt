@@ -1,0 +1,2 @@
+https://github.com/SPYfighting/academic-skills-in-development/tree/localized-image-version-editor-v1.0.0/skills/localized-image-version-editor
+SKILL.md

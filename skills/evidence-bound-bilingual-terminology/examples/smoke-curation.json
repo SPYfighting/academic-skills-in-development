@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "SMOKE-single-term-not-an-accumulation-result",
+  "produced_by": "self-created smoke fixture; not a formal accumulation result",
+  "role": "One-term executor fixture kept separate from the source-only smoke input",
+  "candidates": [
+    {
+      "term_id": "SCTI-T001",
+      "zh": "批次效应",
+      "en": "batch effect",
+      "subfield": "跨实验数据整合",
+      "definition": "不同实验室或时间产生的 scRNA-seq 数据中可能妨碍整合与解释的差异。",
+      "usage_boundary": "此冒烟条目只验证执行与关联，不提供完整领域边界。",
+      "aliases": ["batch effects"],
+      "evidence_ids": ["E001A"],
+      "status": "collected",
+      "chinese_name_basis": "curated translation for a one-term software smoke fixture",
+      "origin": "self_created_smoke_fixture"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E001A",
+      "term_ids": ["SCTI-T001"],
+      "source_id": "SRC-HAGHVERDI-2018",
+      "excerpt_id": "HAGH-ABS-S1",
+      "quote": "data sets that are produced in different laboratories and at different times contain batch effects",
+      "locator": "Abstract sentence 1",
+      "read_scope": "Abstract only; sentence 1 read in full.",
+      "evidence_type": "abstract_direct",
+      "supports": ["en_name", "definition"]
+    }
+  ],
+  "merges": [],
+  "source_merges": [],
+  "input_sha256": "4a3e986866cc269c483d36e7155c9e6b6a32faa461e744c2cf25ec27e8704662"
+}

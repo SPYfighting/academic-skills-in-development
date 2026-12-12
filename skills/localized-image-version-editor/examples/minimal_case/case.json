@@ -1,0 +1,41 @@
+{
+  "case_id": "synthetic-localized-001",
+  "synthetic": true,
+  "base_version": "v0",
+  "loaded_version": "v0",
+  "new_version": "v1",
+  "base_image": "source.svg",
+  "target": {
+    "element_id": "object-a",
+    "description": "the blue rectangle labelled A"
+  },
+  "modification": {
+    "action": "recolor",
+    "attribute": "fill",
+    "color": "#ff4d4d"
+  },
+  "protected_regions": [
+    {"element_id": "background", "description": "white canvas"},
+    {"element_id": "object-b", "description": "green circle labelled B"},
+    {"element_id": "labels", "description": "all labels"}
+  ],
+  "output_contract": {
+    "required_files": [
+      "edited_v1.svg",
+      "before_v1.svg",
+      "comparison_v1.html",
+      "modification_notes_v1.md",
+      "visual_review_v1.json",
+      "version_chain.json"
+    ],
+    "required_result_fields": [
+      "case_id",
+      "status",
+      "image_file",
+      "comparison_file",
+      "base_version",
+      "loaded_version",
+      "custom_required_field"
+    ]
+  }
+}

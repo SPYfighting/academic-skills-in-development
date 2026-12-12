@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "SMOKE-single-term-not-an-accumulation-result",
+  "mode": "C02",
+  "library_version": "1.0.0",
+  "frozen_on": "2026-12-12",
+  "freeze_note": "Source cards and excerpts were frozen before Agent curation. This generator contains no candidate answer table, evidence-to-term links or revision plan.",
+  "domain": {
+    "zh": "单细胞转录组数据整合与细胞类型注释",
+    "en": "Single-cell transcriptome data integration and cell type annotation"
+  },
+  "target_collected_term_count": 1,
+  "network_condition": "Online paper_search/web_search/web_fetch collection occurred before freezing; public replay is offline against embedded short excerpts.",
+  "scope_note": "仅用于空目录只读安装冒烟测试，使用一条真实摘要短引；不计入正式积累成果。",
+  "sources": [
+    {
+      "source_id": "SRC-HAGHVERDI-2018",
+      "title": "Batch effects in single-cell RNA-sequencing data are corrected by matching mutual nearest neighbors",
+      "authors": [
+        "Laleh Haghverdi",
+        "Aaron T. L. Lun",
+        "Michael D. Morgan",
+        "John C. Marioni"
+      ],
+      "year": 2018,
+      "journal": "Nature Biotechnology",
+      "doi": "10.1038/nbt.4091",
+      "doi_url": "https://doi.org/10.1038/nbt.4091",
+      "url": "https://www.nature.com/articles/nbt.4091",
+      "source_type": "original_research",
+      "access_status": "read",
+      "retrieval_date": "2026-12-12",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch"
+      ],
+      "read_scope": "Nature landing page Abstract sentences 1–6, citation metadata and reference list; full article text was not read.",
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "excerpts": [
+        {
+          "excerpt_id": "HAGH-ABS-S1",
+          "locator": "Abstract, sentence 1",
+          "text": "Large-scale single-cell RNA sequencing (scRNA-seq) data sets that are produced in different laboratories and at different times contain batch effects that may compromise the integration and interpretation of the data."
+        },
+        {
+          "excerpt_id": "HAGH-ABS-S4",
+          "locator": "Abstract, sentence 4",
+          "text": "Our approach does not rely on predefined or equal population compositions across batches; instead, it requires only that a subset of the population be shared between batches."
+        }
+      ]
+    }
+  ],
+  "concept_themes": [
+    {
+      "theme_id": "SCTI-T001",
+      "topic_en": "batch effect"
+    }
+  ],
+  "answer_table_provided": false,
+  "curation_provided": false,
+  "revision_plan_provided": false,
+  "raw_output_path": null
+}

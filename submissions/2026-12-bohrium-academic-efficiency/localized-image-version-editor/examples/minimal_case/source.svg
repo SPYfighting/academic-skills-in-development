@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240">
+  <rect id="background" x="0" y="0" width="640" height="240" fill="#ffffff"/>
+  <rect id="object-a" x="80" y="70" width="150" height="90" rx="8" fill="#3366cc"/>
+  <circle id="object-b" cx="450" cy="115" r="55" fill="#2d9d78"/>
+  <g id="labels" fill="#222222" font-family="sans-serif" font-size="24" text-anchor="middle">
+    <text id="label-a" x="155" y="200">A</text>
+    <text id="label-b" x="450" y="200">B</text>
+  </g>
+</svg>

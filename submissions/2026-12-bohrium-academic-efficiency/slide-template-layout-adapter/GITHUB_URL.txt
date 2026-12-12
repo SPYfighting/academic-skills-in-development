@@ -1,0 +1,2 @@
+https://github.com/SPYfighting/academic-skills-in-development/tree/slide-template-layout-adapter-v1.0.0/skills/slide-template-layout-adapter
+SKILL.md

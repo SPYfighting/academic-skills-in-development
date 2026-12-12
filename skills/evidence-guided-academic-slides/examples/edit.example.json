@@ -1,0 +1,7 @@
+{
+  "target_page": "p3",
+  "operation": "Copy deck_plan.example.json to an edited plan, then change only p3 title, claim, bullets, or notes.",
+  "example_title": "Observed result: response increased 25 percent after 10 days",
+  "required_preservation": ["EV3", "EV4", "FIG1", "figure1.png", "all non-target pages"],
+  "output": "Use a new output directory; edit_deck.py appends versions.json and writes edit_report.json."
+}

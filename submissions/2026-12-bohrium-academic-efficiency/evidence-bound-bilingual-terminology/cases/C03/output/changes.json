@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C03-maintain-single-cell-library-v1",
+  "library_version": "1.1.0",
+  "domain": {
+    "zh": "单细胞转录组数据整合与细胞类型注释",
+    "en": "Single-cell transcriptome data integration and cell type annotation"
+  },
+  "changes": [
+    {
+      "action": "merge",
+      "old_term_id": "SCTI-T003-OLD",
+      "target_term_id": "SCTI-T003",
+      "old_value": {
+        "zh": "锚点",
+        "en": "anchors"
+      },
+      "new_value": {
+        "target_term_id": "SCTI-T003",
+        "aliases": [
+          "anchor",
+          "anchors",
+          "锚点"
+        ]
+      },
+      "reason": "两条旧记录都指 Stuart/Seurat 语境中的跨数据集成对对应关系；保留 SCTI-T003 为主 ID，把 anchors/锚点归入别名，不删除历史 ID。",
+      "evidence_ids": [
+        "E003A",
+        "E003C"
+      ]
+    },
+    {
+      "action": "merge_source",
+      "old_source_id": "SRC-STUART-2019-PMC",
+      "target_source_id": "SRC-STUART-2019",
+      "old_value": {
+        "source_id": "SRC-STUART-2019-PMC",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6687398/"
+      },
+      "new_value": {
+        "source_id": "SRC-STUART-2019",
+        "entry_aliases": [
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC6687398/"
+        ]
+      },
+      "reason": "PMC 与既有 Stuart 记录具有相同 DOI 10.1016/j.cell.2019.05.031；保留为入口别名，不重复计算独立证据。"
+    },
+    {
+      "action": "retain",
+      "term_id": "SCTI-T001",
+      "new_value": {
+        "zh": "批次效应",
+        "en": "batch effect",
+        "status": "collected"
+      },
+      "reason": "candidate conserved in the curated output"
+    },
+    {
+      "action": "retain",
+      "term_id": "SCTI-T002",
+      "new_value": {
+        "zh": "数据整合",
+        "en": "data integration",
+        "status": "collected"
+      },
+      "reason": "candidate conserved in the curated output"
+    },
+    {
+      "action": "retain",
+      "term_id": "SCTI-T003",
+      "new_value": {
+        "zh": "整合锚点",
+        "en": "integration anchor",
+        "status": "collected"
+      },
+      "reason": "candidate conserved in the curated output"
+    },
+    {
+      "action": "retain",
+      "term_id": "SCTI-T004",
+      "new_value": {
+        "zh": "细胞聚类",
+        "en": "cell clustering",
+        "status": "collected"
+      },
+      "reason": "candidate conserved in the curated output"
+    },
+    {
+      "action": "retain",
+      "term_id": "SCTI-T005",
+      "new_value": {
+        "zh": "标记基因",
+        "en": "marker gene",
+        "status": "collected"
+      },
+      "reason": "candidate conserved in the curated output"
+    },
+    {
+      "action": "retain",
+      "term_id": "SCTI-T006",
+      "new_value": {
+        "zh": "细胞类型注释",
+        "en": "cell type annotation",
+        "status": "collected"
+      },
+      "reason": "candidate conserved in the curated output"
+    },
+    {
+      "action": "retain_pending",
+      "term_id": "SCTI-T007",
+      "new_value": {
+        "zh": "细胞类型本体标识符",
+        "en": "cell type ontology identifier",
+        "status": "pending"
+      },
+      "reason": "已读文献支持细胞类型注释，但没有提供细胞类型本体标识符的定义、标识映射或它与标签迁移的边界；不能从 annotation 推断 ontology identifier。"
+    },
+    {
+      "action": "revise",
+      "revision_id": "REV-C03-001",
+      "term_id": "SCTI-T001",
+      "fields": [
+        {
+          "field": "aliases",
+          "old_value": [
+            "batch effects",
+            "批次偏差"
+          ],
+          "new_value": [
+            "batch effects",
+            "批次偏差",
+            "批次影响"
+          ]
+        }
+      ],
+      "reason": "维护请求要求保留旧笔记中的‘批次影响’词形；作为别名加入而不新建概念。",
+      "reviewer": "curating agent maintenance review",
+      "reviewed_at": "2026-12-12"
+    },
+    {
+      "action": "request_review",
+      "request_id": "CR03-01",
+      "target_id": "SCTI-T001",
+      "outcome": "将‘批次影响’加入 SCTI-T001 别名，稳定 ID 不变。",
+      "reason": "保留旧笔记词形并避免新建重复概念。",
+      "evidence_ids": [
+        "E001A",
+        "E001C"
+      ]
+    },
+    {
+      "action": "request_review",
+      "request_id": "CR03-02",
+      "target_id": "SCTI-T003-OLD",
+      "outcome": "合并到 SCTI-T003，并在 merged_term_ids 和 changes 中保留旧 ID。",
+      "reason": "旧表重复行与 SCTI-T003 的概念和证据相同。",
+      "evidence_ids": [
+        "E003A",
+        "E003C"
+      ]
+    },
+    {
+      "action": "request_review",
+      "request_id": "CR03-03",
+      "target_id": "SRC-STUART-2019-PMC",
+      "outcome": "并入 SRC-STUART-2019 的 entry_aliases；canonical source count 保持 5。",
+      "reason": "同 DOI 的第二个 PMC 入口不能增加独立来源数。",
+      "evidence_ids": [
+        "E002A",
+        "E003A"
+      ]
+    },
+    {
+      "action": "request_review",
+      "request_id": "CR03-04",
+      "target_id": "SCTI-T005",
+      "outcome": "维持方法特定边界，不作普遍阈值主张；无需字段修订。",
+      "reason": "复查 SC3 阈值是否可泛化。",
+      "evidence_ids": [
+        "E005B",
+        "E005C"
+      ]
+    },
+    {
+      "action": "request_review",
+      "request_id": "CR03-05",
+      "target_id": "SCTI-T007",
+      "outcome": "保留 pending/missing，不为了扩表而收录。",
+      "reason": "尝试新增本体标识符，但现有材料没有定义或映射证据。",
+      "evidence_ids": []
+    },
+    {
+      "action": "request_review",
+      "request_id": "CR03-06",
+      "target_id": "SRC-HAGHVERDI-2018",
+      "outcome": "保留 abstract_direct 证据和摘要阅读范围，不补造全文细节。",
+      "reason": "来源页只实际读取摘要与元数据，未读全文。",
+      "evidence_ids": [
+        "E001A",
+        "E001B"
+      ]
+    }
+  ],
+  "change_count": 16,
+  "revision_policy": "applied",
+  "conservation": {
+    "input_candidate_count": 8,
+    "collected_count": 6,
+    "pending_count": 1,
+    "merged_away_count": 1,
+    "accounted_count": 8,
+    "input_source_record_count": 6,
+    "canonical_source_count": 5,
+    "merged_source_entrance_count": 1,
+    "ok": true
+  }
+}

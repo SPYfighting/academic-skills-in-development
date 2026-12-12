@@ -1,0 +1,33 @@
+{
+  "case_id": "replace-with-actual-case-id",
+  "title": "Presentation title",
+  "audience": "Target audience",
+  "duration_min": 10,
+  "slide_limit": 8,
+  "pages": [
+    {
+      "page_id": "p1",
+      "slide_role": "result",
+      "claim": "One source-bounded scientific claim",
+      "title": "Slide title consistent with the claim",
+      "bullets": ["Supporting point with exact values/units", "Figure 1 reference only when cited below"],
+      "evidence_ids": ["EV1"],
+      "figure_ids": [],
+      "figure_path": null,
+      "uncertainty": "Source conditions, limitations, and unresolved ambiguity",
+      "notes": "Transition, emphasis, conditions, and backup evidence; do not repeat the slide text.",
+      "layout_index": 1
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV1",
+      "source": "paper.pdf",
+      "page": 1,
+      "locator": "Results, paragraph 1 or Figure 1 caption",
+      "type": "text",
+      "quote": "Exact quote from the indexed PDF page",
+      "uncertainty": "Optional source qualification"
+    }
+  ]
+}

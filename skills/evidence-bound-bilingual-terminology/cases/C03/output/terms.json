@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C03-maintain-single-cell-library-v1",
+  "library_version": "1.1.0",
+  "domain": {
+    "zh": "单细胞转录组数据整合与细胞类型注释",
+    "en": "Single-cell transcriptome data integration and cell type annotation"
+  },
+  "terms": [
+    {
+      "term_id": "SCTI-T001",
+      "zh": "批次效应",
+      "en": "batch effect",
+      "subfield": "跨实验数据整合",
+      "definition": "不同实验室、时间、平台或其他数据来源的 scRNA-seq 数据集中，可能妨碍联合分析与数据解释的系统差异。",
+      "usage_boundary": "用于讨论跨批次非目标变异；不能把真实生物差异一概当作批次效应，也不能默认各批次细胞组成已知或相同。",
+      "aliases": [
+        "batch effects",
+        "批次偏差",
+        "批次影响"
+      ],
+      "evidence_ids": [
+        "E001A",
+        "E001B",
+        "E001C"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "direct Chinese usage in SRC-PAN-2021",
+      "origin": "legacy_C02_v1",
+      "merged_term_ids": []
+    },
+    {
+      "term_id": "SCTI-T002",
+      "zh": "数据整合",
+      "en": "data integration",
+      "subfield": "跨实验与跨模态整合",
+      "definition": "将不同实验、技术或模态的单细胞数据协调到可联合分析的参考或共享表示中，并可支持跨数据集的信息迁移。",
+      "usage_boundary": "不是简单拼接；须注明输出是校正表达矩阵、低维嵌入还是联合图。低维嵌入和联合图未改变原始表达值，不应直接当作基因层面差异表达分析的校正矩阵。",
+      "aliases": [
+        "single-cell data integration",
+        "单细胞数据整合"
+      ],
+      "evidence_ids": [
+        "E002A",
+        "E002B",
+        "E002C"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "direct Chinese usage in SRC-PAN-2021",
+      "origin": "legacy_C02_v1",
+      "merged_term_ids": []
+    },
+    {
+      "term_id": "SCTI-T003",
+      "zh": "整合锚点",
+      "en": "integration anchor",
+      "subfield": "锚点式数据整合",
+      "definition": "Seurat v3 语境中，跨数据集、被预期代表共享生物状态的单细胞成对对应关系；通常由共享低维空间中的相互最近邻识别，用于后续整合或信息迁移。",
+      "usage_boundary": "这是特定锚点式整合框架中的跨数据集细胞对对应关系，不是所有整合方法或样本配准任务的泛称；非重叠生物群体的细胞不应参与锚点。",
+      "aliases": [
+        "anchor",
+        "anchors",
+        "锚点"
+      ],
+      "evidence_ids": [
+        "E003A",
+        "E003B",
+        "E003C",
+        "E003D"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "direct Chinese usage in SRC-PAN-2021",
+      "origin": "legacy_C02_v1",
+      "merged_term_ids": [
+        "SCTI-T003-OLD"
+      ]
+    },
+    {
+      "term_id": "SCTI-T004",
+      "zh": "细胞聚类",
+      "en": "cell clustering",
+      "subfield": "无监督细胞分群",
+      "definition": "依据转录组表达谱等特征将细胞划分为相似细胞组的计算过程；SC3 是组合多个聚类解形成共识的一种具体实现。",
+      "usage_boundary": "聚类得到的是计算分组，不自动等于经过验证的细胞类型；须说明算法、特征和参数。SC3 默认不执行归一化或批次校正，不能把 SC3 聚类本身称为批次校正。",
+      "aliases": [
+        "single-cell clustering",
+        "细胞分群"
+      ],
+      "evidence_ids": [
+        "E004A",
+        "E004B",
+        "E004C",
+        "E004D"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "Chinese clustering usage in SRC-PAN-2021 plus curated compositional translation",
+      "origin": "legacy_C02_v1",
+      "merged_term_ids": []
+    },
+    {
+      "term_id": "SCTI-T005",
+      "zh": "标记基因",
+      "en": "marker gene",
+      "subfield": "聚类解释与注释",
+      "definition": "在 SC3 的聚类标记语境中，仅在一个聚类中高表达并能将该聚类与其余聚类区分开的基因。",
+      "usage_boundary": "这是依赖数据集、聚类和统计判定的候选标记，不自动等于跨组织或跨数据集通用的谱系特异基因。AUROC > 0.85、p < 0.01 是 SC3 论文的方法设定而非通用阈值；该文建议聚类后差异表达 p 值仅用于基因排序。",
+      "aliases": [
+        "marker genes",
+        "cluster marker",
+        "标志基因"
+      ],
+      "evidence_ids": [
+        "E005A",
+        "E005B",
+        "E005C"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "curated translation; 标志基因 retained as an alias; no direct bilingual definition claimed",
+      "origin": "legacy_C02_v1",
+      "merged_term_ids": []
+    },
+    {
+      "term_id": "SCTI-T006",
+      "zh": "细胞类型注释",
+      "en": "cell type annotation",
+      "subfield": "参考映射与细胞身份判定",
+      "definition": "为单细胞或细胞群赋予细胞类型身份的过程；在 SingleR 中，通过查询细胞与纯细胞类型参考转录组的相关性及迭代细化完成逐细胞判定。",
+      "usage_boundary": "不同于只产生无标签分组的聚类；参考方法的结果依赖参考数据集覆盖和特性，不应把参考中未代表的类型强行归入已知标签。",
+      "aliases": [
+        "cell-type annotation",
+        "细胞注释"
+      ],
+      "evidence_ids": [
+        "E006A",
+        "E006B",
+        "E006C",
+        "E006D"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "curated compositional translation; English method usage is directly sourced",
+      "origin": "legacy_C02_v1",
+      "merged_term_ids": []
+    }
+  ],
+  "term_count": 6,
+  "status_note": "collected is the curator's collection state, not an external review verdict"
+}

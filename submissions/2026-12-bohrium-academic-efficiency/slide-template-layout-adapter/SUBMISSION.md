@@ -1,0 +1,17 @@
+# Submission: slide-template-layout-adapter v1.0.0
+
+## 好任务
+
+Existing academic decks often only receive a visual skin: the real master/layout relationship remains unchanged, placeholders are simulated with text boxes, and later slides are left in the old format. This Skill addresses that specific editing and audit problem while preserving scientific text, figure captions, sources, uncertainty, and speaker notes from cover through the final slide.
+
+## 好作品
+
+The runtime reads the actual case and two real PPTX files, inventories every target master/layout/placeholder, writes a page-by-page map, and applies each source slide to an existing target layout. Compatible content is assigned by placeholder `idx/type`. Missing slots become explicitly recorded editable fallbacks. Placeholder and fallback images are contained from native pixel dimensions without forced `add_picture` stretching; save/reopen QA fails relative native/display aspect-ratio error above 1% or nonzero crop. Before adaptation, the current output directory's stale final/candidate PPTX files are removed; exceptions and core failures clean them again without deleting the source/template or parent versions. The saved PPTX is reopened to verify the full inheritance chain and content preservation, then LibreOffice produces actual PDF/PNG previews. Dynamic result assembly preserves all runtime `output_contract` fields, lists only actual artifacts, and propagates every adaptation-report limitation into result `limitations` and `uncertainties`.
+
+Both `/skills/weekly-skill` and `/app/submission` are supported. The only preflight entry is `scripts/preflight.py --smoke`. Synthetic source-deck and target-template generators are included as code, not binary answers. Version: `slide-template-layout-adapter-v1.0.0`.
+
+## 好效果
+
+Local validation uses only authorized synthetic fixtures; it is not an official three-case evaluation, baseline-Agent comparison, score, or scientific claim. Final `work/run_selftest_v1.py` result: **11/11 tests passed**. The positive six-slide fixture produced a reopened editable PPTX, a real six-page PDF, and six nonblank PNGs with LibreOffice 26.2.4.2; the missing-placeholder fallback also produced six real previews. All **12 positive/fallback previews** were visually opened and checked. Native 1000×560 source images passed placeholder/fallback aspect QA within 1%; intentional 25% width distortion produced core `failed`. The wrong-idx/type regression preseeded stale final and both candidate PPTX names: adaptation returned failure, all three were absent afterward, source bytes were unchanged, and `result.json.outputs` contained no `presentation.pptx`. The suite also exercised unresolved overflow, content mismatch, renderer/core failure, nested dynamic contracts, both install paths, limitation propagation, and binary-package rejection. The final trace has **138/138 usable events** (user 1 / assistant 80 / tool 57, all `reused:false`) and passed `playground trace validate`; package smoke/audit reports **0 errors, 18 files, 105858 bytes**. Exact artifact sizes and inspected-preview limits are recorded in `work/v1-验证记录.md`. No official effectiveness or improvement is claimed.
+
+Known boundaries include complex OLE/SmartArt/animation relationships, renderer/font differences, conservative text-fit estimates, and the need for human visual and scientific review. Missing renderers produce honest `partial`; missing/corrupt core outputs or failed inheritance/content checks produce `failed`.
