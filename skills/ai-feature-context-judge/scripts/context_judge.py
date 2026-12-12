@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Callable
 import xml.etree.ElementTree as ET
 
-VERSION = '1.0.1'
+VERSION = '1.1.0'
 TEXT_SUFFIXES = {'.md', '.txt', '.json', '.yaml', '.yml', '.toml', '.csv', '.tex'}
 W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 VERDICTS = {'应修改', '应保留'}
@@ -628,7 +628,131 @@ def command_build(args: argparse.Namespace) -> int:
     }
     (output / 'qa.json').write_text(json.dumps(qa, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'case_id': case_id, 'status': result['status'], 'candidate_count': len(candidates), 'output': str(output), 'warnings': len(warnings)}, ensure_ascii=False))
-    return 3 if result['status'] == 'failed' else 0
+    return 0
+
+
+def command_build_failure(args: argparse.Namespace, exc: Exception) -> int:
+    """Export preserved raw judgments after a build-processing failure.
+
+    Preparation is deliberately best-effort.  The write boundary is outside all
+    recovery handlers: an actual output I/O failure propagates and stays nonzero.
+    """
+    errors = [f'{type(exc).__name__}: {exc}']
+    uncertainties = [f'Build could not be fully validated: {type(exc).__name__}: {exc}']
+    case: dict[str, object] = {}
+    try:
+        case = require_object(read_json(Path(args.case)), 'case JSON')
+    except (InputError, OSError) as case_exc:
+        errors.append(f'case recovery: {case_exc}')
+    case_id: str | None = None
+    if case:
+        try:
+            case_id = case_id_from(case)
+        except InputError as case_exc:
+            errors.append(str(case_exc))
+
+    rows: list[dict[str, object]] = []
+    try:
+        raw_payload = require_object(read_json(Path(args.judgments)), 'judgments JSON')
+        raw_judgments = raw_payload.get('judgments')
+        if isinstance(raw_judgments, list):
+            for index, raw in enumerate(raw_judgments):
+                if not isinstance(raw, dict):
+                    uncertainties.append(f'judgments[{index}] was {type(raw).__name__}; no object was available to preserve')
+                    continue
+                rows.append({key: value for key, value in raw.items() if key in ALLOWED_JUDGMENT_KEYS})
+                dropped = sorted(str(key) for key in raw if key not in ALLOWED_JUDGMENT_KEYS)
+                if dropped:
+                    uncertainties.append(f'judgments[{index}] non-deliverable fields omitted: {", ".join(dropped)}')
+        else:
+            uncertainties.append('judgments was not a list; no candidate rows could be preserved')
+    except (InputError, OSError) as judgment_exc:
+        errors.append(f'judgment recovery: {judgment_exc}')
+
+    materials = Path(args.materials)
+    material_names: set[str] = set()
+    try:
+        material_names = {path.relative_to(materials).as_posix() for path in material_files(materials)}
+    except InputError as material_exc:
+        uncertainties.append(f'Material inventory unavailable during failure export: {material_exc}')
+    contract = case.get('output_contract', case.get('output_contract_fields')) if case else None
+    contract_source = 'case.json' if contract is not None else None
+    if case and material_names:
+        try:
+            contract, contract_source, contract_warnings = discover_output_contract(case, materials, material_names)
+            uncertainties.extend(contract_warnings)
+        except Exception as contract_exc:
+            uncertainties.append(f'Output contract recovery failed: {type(contract_exc).__name__}: {contract_exc}')
+
+    evidence: list[dict[str, object]] = []
+    for row in rows:
+        raw_evidence = row.get('evidence')
+        if isinstance(raw_evidence, list):
+            evidence.extend({
+                'candidate_id': row.get('candidate_id'), 'locator': locator, 'valid': None,
+            } for locator in raw_evidence)
+    result: dict[str, object] = {
+        'case_id': case_id,
+        'result': rows,
+        'evidence': evidence,
+        'status': 'failed',
+        'uncertainties': uncertainties,
+        'limitations': list(uncertainties),
+        'metadata': {
+            'skill_version': VERSION,
+            'output_contract': contract,
+            'output_contract_source': contract_source,
+            'note': 'Failure export preserves existing allowed judgment fields without assigning or correcting verdicts; checks are incomplete.',
+        },
+    }
+    missing_contract_fields: list[str] = []
+    for field in output_contract_fields(contract):
+        if field_exists(result, field):
+            continue
+        missing_contract_fields.append(field)
+        populated, conflict = set_missing_field(result, field, output_contract_default(contract, field))
+        if conflict:
+            uncertainties.append(f'Could not populate output_contract field {field}: {conflict}')
+    if missing_contract_fields:
+        uncertainties.append('Fields unavailable after build failure: ' + ', '.join(missing_contract_fields))
+
+    lines = ['# Best-available candidate judgments — FAILED VALIDATION', '']
+    for index, row in enumerate(rows):
+        lines.append(f"## Row {index + 1}: {row.get('candidate_id', 'candidate id unavailable')}")
+        lines.append('')
+        for key, value in row.items():
+            lines.append(f'- {key}: {json.dumps(value, ensure_ascii=False)}')
+        lines.append('')
+    lines.extend(['# Errors', ''] + [f'- {message}' for message in errors])
+    markdown = '\n'.join(lines).rstrip() + '\n'
+    qa = {
+        'passed': False,
+        'checks': {
+            'candidate_coverage_exact': None,
+            'candidate_order_preserved': None,
+            'candidate_ids_unique': None,
+            'verdicts_strict_binary': None,
+            'anchors_match_original': None,
+            'evidence_sources_supplied': None,
+            'evidence_anchors_valid': None,
+            'no_rewrite_or_unknown_judgment_fields': None,
+            'locked_spans_valid': None,
+            'locked_spans_not_marked_for_revision': None,
+            'output_contract_fields_present': not missing_contract_fields,
+        },
+        'errors': errors,
+        'warnings': [],
+        'limitations': uncertainties,
+        'output_contract_missing_fields': missing_contract_fields,
+    }
+
+    output = Path(args.output)
+    output.mkdir(parents=True, exist_ok=True)
+    (output / 'judgments.md').write_text(markdown, encoding='utf-8')
+    (output / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (output / 'qa.json').write_text(json.dumps(qa, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps({'case_id': case_id, 'status': 'failed', 'candidate_rows_preserved': len(rows), 'output': str(output)}, ensure_ascii=False))
+    return 0
 
 
 def command_render(args: argparse.Namespace) -> int:
@@ -676,11 +800,17 @@ def main() -> int:
     try:
         return int(args.func(args))
     except InputError as exc:
+        if args.command == 'build':
+            return command_build_failure(args, exc)
         print(json.dumps({'status': 'failed', 'error': str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
     except (UnicodeDecodeError, OSError) as exc:
         print(json.dumps({'status': 'failed', 'error': f'UTF-8/IO failure: {exc}'}, ensure_ascii=False), file=sys.stderr)
         return 2
+    except Exception as exc:
+        if args.command == 'build':
+            return command_build_failure(args, exc)
+        raise
 
 
 if __name__ == '__main__':

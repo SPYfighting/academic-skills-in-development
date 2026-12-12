@@ -1,4 +1,4 @@
-# ai-feature-context-judge v1.0.0
+# ai-feature-context-judge v1.1.0
 
 A context-bound Skill for deciding whether each script-flagged expression in a scientific manuscript is an editing problem or a normal academic expression that must be kept.
 
@@ -10,11 +10,19 @@ A context-bound Skill for deciding whether each script-flagged expression in a s
 
 ## Use
 
-1. Load `SKILL.md` through the host's Skill mechanism.
+1. Load `SKILL.md` through the host's Skill mechanism. Resolve the installation explicitly:
+
+   ```bash
+   SKILL_DIR=/skills/weekly-skill
+   if [ ! -f "$SKILL_DIR/scripts/context_judge.py" ]; then
+     SKILL_DIR=/app/submission
+   fi
+   ```
+
 2. Inspect inputs:
 
    ```bash
-   python3 scripts/context_judge.py inspect \
+   python3 "$SKILL_DIR/scripts/context_judge.py" inspect \
      --case /input/case.json \
      --materials /input/materials \
      --original-material <manuscript-path>
@@ -24,7 +32,7 @@ A context-bound Skill for deciding whether each script-flagged expression in a s
 4. Validate and export:
 
    ```bash
-   python3 scripts/context_judge.py build \
+   python3 "$SKILL_DIR/scripts/context_judge.py" build \
      --case /input/case.json \
      --materials /input/materials \
      --judgments /app/work/judgments.json \
@@ -35,7 +43,7 @@ A context-bound Skill for deciding whether each script-flagged expression in a s
 5. Read `qa.json`, then render the judgment list:
 
    ```bash
-   python3 scripts/context_judge.py render --result /app/output/result.json
+   python3 "$SKILL_DIR/scripts/context_judge.py" render --result /app/output/result.json
    ```
 
 ## Outputs
@@ -43,6 +51,8 @@ A context-bound Skill for deciding whether each script-flagged expression in a s
 - `judgments.md`: per-candidate observations, functions, evidence, and handling directions.
 - `result.json`: `case_id`, `result` list, `evidence`, `status`, `uncertainties`, and input hashes.
 - `qa.json`: deterministic validation and output hashes.
+
+After a handled build-processing error, the tool still writes all three outputs with `status: failed`, preserves existing allowed judgment fields without inventing verdicts, and returns 0 only after the writes succeed. Output I/O failures remain nonzero. The `examples/` inputs are synthetic local smoke fixtures, not P01/M02 records or prepared formal answers.
 
 ## Limits
 

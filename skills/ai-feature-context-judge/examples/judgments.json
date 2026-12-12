@@ -1,0 +1,24 @@
+{
+  "judgments": [
+    {
+      "candidate_id": "LOCAL-1",
+      "original_span": "本研究将概念界定为可重复观察的关系。",
+      "observed_feature": "正式定义句式",
+      "verdict": "应保留",
+      "contextual_function": "界定研究概念与观察边界",
+      "evidence": ["original.md#L1-L1"],
+      "handling_direction": "保护定义内容及其可观察边界，不作改写"
+    },
+    {
+      "candidate_id": "LOCAL-2",
+      "original_span": "综上所述，这一表述非常重要。",
+      "observed_feature": "无具体信息的重要性强调",
+      "verdict": "应修改",
+      "contextual_function": "当前语境中未承担证据或结论边界功能",
+      "evidence": ["original.md#L2-L2"],
+      "handling_direction": "仅清理空泛强调，不补写新的结论或证据"
+    }
+  ],
+  "status": "success",
+  "uncertainties": []
+}

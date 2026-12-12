@@ -2,6 +2,13 @@
 
 本仓库记录 Bohrium Playground 比赛技能与提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## AI 特征语境判别 v1.1.0（v2）— 2026-12-12 16:14
+
+- 从 65 分 v1 分支，唯一功能变量为安装路径锚定与处理失败时的 best-available 非阻断交付；语境判断、二元标签与保护规则不变。
+- 失败导出逐行浅过滤已有允许字段，不补造 verdict；状态保持 failed，未执行 QA 为 null，动态 output_contract 保留；实际写盘失败仍非零。
+- 两轮独立审核完成，功能复核无 blocker/high；26/26 合成回归通过，正常路径 v1/v2 科学结果一致。统一 preflight 与原生包审计均为 12 文件、58,669 bytes、0 error；空目录只读 Skill 冒烟通过。
+- 发布 `skills/ai-feature-context-judge`，tag `ai-feature-context-judge-v1.1.0`；提交前须核验匿名公开链接、真实 trace 与 dry-run。
+
 ## 文献筛选 v1.1.0（v2）— 2026-12-12 15:46
 
 - 从 67 分 v1 分支，唯一功能变量为可恢复校验/输入异常的非阻断完整交付；容器路径显式锚定 `/skills/weekly-skill` 并回退 `/app/submission`。筛选、证据、去重与排序算法不变。

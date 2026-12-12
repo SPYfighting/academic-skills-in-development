@@ -1,2 +1,2 @@
-https://github.com/SPYfighting/academic-skills-in-development/tree/ai-feature-context-judge-v1.0.0/skills/ai-feature-context-judge
+https://github.com/SPYfighting/academic-skills-in-development/tree/ai-feature-context-judge-v1.1.0/skills/ai-feature-context-judge
 SKILL.md

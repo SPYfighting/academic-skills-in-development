@@ -48,4 +48,4 @@ A pattern is actionable only when it performs no needed function in the supplied
 - `result.json`: `case_id`, `result` list, `evidence`, `status`, `uncertainties`, and input hashes.
 - `qa.json`: deterministic scope, anchor, field, binary, lock, and hash checks.
 
-No output file contains a rewritten manuscript.
+No output file contains a rewritten manuscript. If validation fails, the failure export retains only existing allowed fields from each raw judgment row, preserves row order, and uses `status: failed`; missing verdicts remain missing and all unexecuted QA checks are null.
