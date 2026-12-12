@@ -1,0 +1,61 @@
+{
+  "_example": true,
+  "case_id": "synthetic-multi-source-001",
+  "output_contract": ["case_id", "status", "merged_records", "coverage", "reference_graph", "incremental_import"],
+  "queries": [
+    {"id": "q1", "source_id": "crossref", "query": "condition X intervention A", "fields": ["title", "abstract"], "limit": 10},
+    {"id": "q2", "source_id": "europepmc", "query": "\"condition X\" AND intervention A", "fields": ["TITLE_ABS"], "limit": 10}
+  ],
+  "source_priority": {"crossref": 90, "europepmc": 100, "publisher": 80},
+  "fuzzy_threshold": 0.92,
+  "graph_max_depth": 2,
+  "sources": [
+    {
+      "id": "crossref",
+      "type": "crossref",
+      "query_id": "q1",
+      "response": {
+        "message": {
+          "items": [
+            {"DOI": "10.0000/alpha", "title": ["Intervention A in adults with condition X"], "author": [{"given": "Alice", "family": "Example"}], "container-title": ["Journal X"], "published": {"date-parts": [[2024]]}, "type": "journal-article", "URL": "https://doi.org/10.0000/alpha"},
+            {"DOI": "10.0000/beta", "title": ["Methods for condition X"], "author": [{"given": "Bob", "family": "Sample"}], "container-title": ["Journal Y"], "published": {"date-parts": [[2023]]}, "type": "journal-article"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "europepmc",
+      "type": "europepmc",
+      "query_id": "q2",
+      "response": {
+        "resultList": {
+          "result": [
+            {"id": "111", "source": "MED", "pmid": "111", "doi": "10.0000/ALPHA", "title": "Intervention A in adults with condition X", "authorString": "Example A", "journalInfo": {"journal": {"title": "Journal X"}, "yearOfPublication": 2024}, "pubYear": "2024", "pubTypeList": {"pubType": ["Journal Article"]}},
+            {"id": "222", "source": "MED", "pmid": "222", "doi": "10.0000/gamma", "title": "A review of condition X", "authorString": "Carol Demo", "journalInfo": {"journal": {"title": "Journal Z"}, "yearOfPublication": 2022}, "pubYear": "2022"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "publisher",
+      "type": "publisher",
+      "query_id": "q1",
+      "field_map": {"title": "headline", "doi": "doi", "year": "publication_year", "authors": "creators"},
+      "response": {
+        "records": [
+          {"headline": "Intervention A in adults with condition X", "doi": "10.0000/alpha", "publication_year": 2024, "creators": ["Alice Example"], "publisher": "Example Press"}
+        ]
+      }
+    }
+  ],
+  "reference_graph": {
+    "nodes": [{"id": "10.0000/alpha"}, {"id": "10.0000/beta"}, {"id": "10.0000/gamma"}, {"id": "missing-node"}],
+    "edges": [{"source": "10.0000/alpha", "target": "10.0000/beta"}, {"source": "10.0000/beta", "target": "10.0000/gamma"}, {"source": "10.0000/gamma", "target": "10.0000/alpha"}, {"source": "10.0000/gamma", "target": "absent-node"}]
+  },
+  "incremental_states": [
+    {"action": "add", "record_id": "10.0000/alpha", "payload": {"doi": "10.0000/alpha", "title": "Intervention A in adults with condition X"}},
+    {"action": "add", "record_id": "10.0000/alpha", "payload": {"doi": "10.0000/alpha", "title": "Intervention A in adults with condition X"}},
+    {"action": "update", "record_id": "10.0000/alpha", "payload": {"doi": "10.0000/alpha", "title": "Intervention A in adults with condition X", "year": 2024}},
+    {"action": "add", "record_id": "10.0000/gamma", "payload": {"doi": "10.0000/gamma"}}
+  ]
+}

@@ -1,0 +1,44 @@
+# Measurement rules
+
+## TIFF
+
+- Format: Pillow `Image.format`.
+- Pixel dimensions: `Image.size`.
+- DPI: TIFF resolution tags via Pillow `info["dpi"]`.
+- Physical size: pixels divided by measured DPI; convert inches to mm only when required.
+- Color mode: `Image.mode`.
+- Compression: TIFF `Compression` tag.
+- Transparency: alpha band or transparency info.
+- File size: filesystem byte count.
+- Render: Pillow decode plus nonblank preview when required.
+
+## PDF
+
+- Format: `%PDF-` header.
+- Page size: `/MediaBox` points divided by 72.
+- Color: `/DeviceRGB`, `/DeviceCMYK`, `/DeviceGray` operators.
+- Compression: `/Filter` entries.
+- Fonts: `/BaseFont` and `/FontFile*` entries; PyMuPDF font details when available.
+- Transparency: `/ExtGState` alpha entries.
+- Vector/image: PyMuPDF drawings and image XObjects when available; `/Subtype /Image` fallback.
+- Line width: PyMuPDF drawing widths when available.
+- Render: PyMuPDF page pixmap when required and available.
+
+## EPS
+
+- Format: `%!PS-Adobe` header.
+- Page size: `%%BoundingBox` points divided by 72.
+- Color: PostScript device color operators.
+- Encoding/compression: ASCII85/binary/ascii markers.
+- Fonts: `%%DocumentSuppliedResources` and font operators.
+- Line width: `setlinewidth`/`w` operators.
+- Transparency: EPS has no native alpha; requested transparency must be flattened and recorded.
+- Render: Ghostscript only when actually installed and run.
+
+## Truthfulness
+
+- A requirement value is never a measurement.
+- `measured: null` means the probe was unavailable or inconclusive.
+- `pass: false` is required when a required metric cannot be verified.
+- Tool versions and renderer names come from the actual runtime.
+- A successful structural parse does not certify scientific meaning or visual quality; the Agent must still inspect the rendered image when possible.

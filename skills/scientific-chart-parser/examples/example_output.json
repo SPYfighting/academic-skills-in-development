@@ -1,0 +1,23 @@
+{
+  "case_id": "synthetic-chart-example",
+  "status": "success",
+  "summary": "Synthetic example only: a blue line rises from 10 mV to 60 mV over 10 s.",
+  "charts": [
+    {
+      "id": "synthetic-figure-1",
+      "kind": "xy",
+      "series": [{"name": "synthetic-series", "point_count": 3}],
+      "points": [
+        {"x": 0, "y": 10, "x_unit": "s", "y_unit": "mV", "pixel": [50, 230], "reading_type": "estimated_from_pixels"},
+        {"x": 5, "y": 35, "x_unit": "s", "y_unit": "mV", "pixel": [200, 140], "reading_type": "estimated_from_pixels"},
+        {"x": 10, "y": 60, "x_unit": "s", "y_unit": "mV", "pixel": [350, 50], "reading_type": "estimated_from_pixels"}
+      ]
+    }
+  ],
+  "tables": [{"id": "synthetic-table", "row_count": 3, "headers": ["time_s", "signal_mv"]}],
+  "evidence": [{"figure": "Synthetic Figure 1", "panel": "A", "reading_type": "estimated_from_pixels"}],
+  "uncertainties": [],
+  "qa": {"status": "passed", "note": "Illustrative only"},
+  "output_contract": {"status": "success", "charts": "see charts", "tables": "see tables", "summary": "synthetic", "qa_report": "see qa", "evidence": "see evidence"},
+  "unresolved_output_contract_fields": []
+}

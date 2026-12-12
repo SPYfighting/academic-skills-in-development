@@ -1,0 +1,11 @@
+{
+  "case_id": "synthetic-chart-example",
+  "output_contract": {
+    "status": {"type": "string", "required": true},
+    "charts": {"type": "array", "required": true},
+    "tables": {"type": "array", "required": true},
+    "summary": {"type": "string", "required": true},
+    "qa_report": {"type": "object", "required": true},
+    "evidence": {"type": "array", "required": true}
+  }
+}

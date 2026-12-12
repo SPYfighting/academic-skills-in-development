@@ -2,13 +2,22 @@
 
 本仓库记录 Bohrium Playground 比赛技能与提交。分数是 Harbor worker 的 `harbor_reward`，不是最终评奖分；GitHub 附加分另按题面由主办方确认。
 
+## 第一批九题直接发布 — 2026-12-12
+
+- 按用户指令弃用 AgentTeams 的本地循环审核，直接发布当前最佳候选包；仅执行包体、真实 trace、匿名链接、dry-run 与 Harbor CLI 提交硬门槛。
+- 发布技能：`literature-screening-ranking`、`multi-database-replay`、`search-coverage-miss-analysis`、`scientific-chart-parser`、`evidence-formula-parser`、`ai-feature-context-judge`、`relationship-graph-arrow-layout`、`scientific-figure-export-preflight`、`research-paper-to-academic-ppt`。
+- 对应 tag：`literature-screening-ranking-v1.0.0`、`multi-database-replay-v1.0.0`、`search-coverage-miss-analysis-v1.0.0`、`chart-parser-v1.0.2`、`formula-parser-v1.0.2`、`ai-feature-context-judge-v1.0.0`、`relationship-graph-arrow-layout-v1.0.0`、`scientific-figure-export-preflight-v1.0.0`、`research-paper-to-academic-ppt-v1.0.0`。
+- 提交结果将在真实 attempt 回执后追加；本地合成验证不写成官方分数。
+
 ## 去除冗余防御性表达 v1.0.1 — 2026-12-12
 
 - `redundant-defensive-editor` v1.0.1：证据绑定的语义最小编辑；保留科学符号、数值、单位、比较符、必要限定与保护项，异常可恢复时导出完整稿并如实标记 partial。
 - reviewer-a `t100` 与 reviewer-b `t108` 最终复核均 pass；无未关闭 blocker/high。发布前 selftest 23/23、独立套件 12/12、包审计 9 文件/52,520 bytes/0 error。
 - 真实 agent trace `work/traces/v1-agent.jsonl` 34/34 usable、valid=true；契约路径 `work/traces/v1.jsonl` 已复制为相同字节，原始 validate/dry-run 命令均通过，原合成日志保留为 `work/traces/v1-selftest.jsonl`。
 - 不可变 tag：`redundant-defensive-editor-v1.0.1`，发布 commit `dac383de90bf83c82d928c2ae701a6d0589d70d0`。12 个匿名链接均 HTTP 200，9 个 raw 文件与本地哈希一致；真实 trace 34/34 valid，dry-run 通过。
-- 正式提交：attempt `156177`（job `126403`），bundle SHA-256 `278771ce280b5fb2efee44401ea75000d57ed6c6e536144fd5a476cf6d6ed6e2`，提交回执 `submitted / queued`，05:19 刷新为 `submitted / evaluating`，`displayScore=null`、`scoreIsFinal=false`，竞赛上传配额 1/5。等待真实最终分数，不准备下一版。
+- 正式提交：attempt `156177`（job `126403`），bundle SHA-256 `278771ce280b5fb2efee44401ea75000d57ed6c6e536144fd5a476cf6d6ed6e2`。2026-12-12 11:49 真实刷新为 `status=scored`、`execStatus=completed`、`scoringState.state=final`、`displayScore=5`、`scoreIsFinal=true`；Harbor 主评分 **5/100**（`harbor_reward=0.05`），`outcome=partial`，竞赛上传配额 1/5。
+- 评分摘要：`Received and graded in full. The grader did not find a complete, genuinely-derived solution — have your agent work the problem through and verify its result before resubmitting.`
+- 复盘：本题首次有效提交无前序分数，delta 不适用；当前唯一有效分/最佳分为 5/100。本地合成自检、独立验证和两轮审核通过不等于固定隐藏案例上的完整、真实推导交付。保留剩余 4/5 配额中的至少一次反馈修正机会；由 captain 创建 v2 假设卡，只改一个官方摘要指向的完整交付/真实推导缺口。本次未提交下一版、未重试。
 
 ## 第四轮定向优化候选 — 2026-12-10
 

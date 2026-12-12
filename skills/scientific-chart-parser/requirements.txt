@@ -1,0 +1,3 @@
+# Python 3 standard library only.
+# Pillow is optional: when present it is used for additional image formats.
+# No network installation is performed by the Skill.

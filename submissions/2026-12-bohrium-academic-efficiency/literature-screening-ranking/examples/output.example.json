@@ -1,0 +1,338 @@
+{
+  "budget_usage": {
+    "model_requests_by_script": 0,
+    "network_requests_by_script": 0
+  },
+  "canonical_count": 3,
+  "case_id": "synthetic-example-001",
+  "change_log": [
+    {
+      "action": "validated assessments, grouped duplicates, ranked canonical records",
+      "version": "1.0.0"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "terms": [],
+      "text": "Study population is adults with condition X.",
+      "type": "hard"
+    },
+    {
+      "id": "C2",
+      "terms": [],
+      "text": "Study evaluates intervention A for outcome Y.",
+      "type": "hard"
+    },
+    {
+      "id": "S1",
+      "terms": [],
+      "text": "Randomized or controlled design.",
+      "type": "soft"
+    }
+  ],
+  "duplicate_groups": [],
+  "example": true,
+  "input_count": 3,
+  "k": 2,
+  "label_schema": {
+    "exclude": 3,
+    "include_direct": 0,
+    "include_indirect": 1,
+    "uncertain": 2
+  },
+  "output_record_count": 3,
+  "qa": {
+    "assessed_count": 3,
+    "canonical_count": 3,
+    "duplicate_group_count": 0,
+    "errors": [],
+    "input_count": 3,
+    "invalid_evidence_count": 0,
+    "missing_contract_fields": [],
+    "ranking_count": 3,
+    "warnings": []
+  },
+  "ranking": [
+    {
+      "label": "include_direct",
+      "rank": 1,
+      "record_id": "demo-1",
+      "score": 139.75,
+      "score_components": {
+        "confidence": 0.95,
+        "evidence_completeness": 1.0,
+        "hard_coverage": 1.0,
+        "soft_coverage": 1.0,
+        "tier": 0
+      },
+      "tie_group": "70292451db15"
+    },
+    {
+      "label": "include_indirect",
+      "rank": 2,
+      "record_id": "demo-2",
+      "score": 99.0,
+      "score_components": {
+        "confidence": 0.8,
+        "evidence_completeness": 1.0,
+        "hard_coverage": 0.5,
+        "soft_coverage": 0.0,
+        "tier": 1
+      },
+      "tie_group": "26d4a3284897"
+    },
+    {
+      "label": "exclude",
+      "rank": 3,
+      "record_id": "demo-3",
+      "score": 49.9,
+      "score_components": {
+        "confidence": 0.98,
+        "evidence_completeness": 1.0,
+        "hard_coverage": 0.5,
+        "soft_coverage": 0.0,
+        "tier": 3
+      },
+      "tie_group": "580ab95ec7e6"
+    }
+  ],
+  "records": [
+    {
+      "abstract": "We enrolled adults with condition X and measured outcome Y after intervention A.",
+      "authors": [
+        "Example Alice"
+      ],
+      "canonical": true,
+      "confidence": 0.95,
+      "criteria": [
+        {
+          "criterion_id": "C1",
+          "evidence": {
+            "field": "abstract",
+            "quote": "adults with condition X",
+            "valid": true
+          },
+          "note": "",
+          "status": "met",
+          "type": "hard"
+        },
+        {
+          "criterion_id": "C2",
+          "evidence": {
+            "field": "abstract",
+            "quote": "outcome Y after intervention A",
+            "valid": true
+          },
+          "note": "",
+          "status": "met",
+          "type": "hard"
+        },
+        {
+          "criterion_id": "S1",
+          "evidence": {
+            "field": "title",
+            "quote": "controlled study",
+            "valid": true
+          },
+          "note": "",
+          "status": "met",
+          "type": "soft"
+        }
+      ],
+      "doi": "10.0000/demo1",
+      "evidence_completeness": 1.0,
+      "hard_coverage": 1.0,
+      "input_index": 1,
+      "label": "include_direct",
+      "reason": "Meets population and intervention criteria in a controlled adult study.",
+      "record_id": "demo-1",
+      "score": 139.75,
+      "score_components": {
+        "confidence": 0.95,
+        "evidence_completeness": 1.0,
+        "hard_coverage": 1.0,
+        "soft_coverage": 1.0,
+        "tier": 0
+      },
+      "soft_coverage": 1.0,
+      "source": "synthetic",
+      "tie_group": "70292451db15",
+      "tier": 0,
+      "title": "A controlled study of intervention A in adults with condition X",
+      "type": "",
+      "uncertainty": [],
+      "year": 2024
+    },
+    {
+      "abstract": "This review summarizes intervention A and other approaches for condition X.",
+      "authors": [
+        "Example Bob"
+      ],
+      "canonical": true,
+      "confidence": 0.8,
+      "criteria": [
+        {
+          "criterion_id": "C1",
+          "evidence": {
+            "field": "abstract",
+            "quote": "condition X",
+            "valid": true
+          },
+          "note": "",
+          "status": "uncertain",
+          "type": "hard"
+        },
+        {
+          "criterion_id": "C2",
+          "evidence": {
+            "field": "abstract",
+            "quote": "intervention A",
+            "valid": true
+          },
+          "note": "",
+          "status": "met",
+          "type": "hard"
+        },
+        {
+          "criterion_id": "S1",
+          "evidence": {
+            "field": "title",
+            "quote": "Review",
+            "valid": true
+          },
+          "note": "",
+          "status": "uncertain",
+          "type": "soft"
+        }
+      ],
+      "doi": "10.0000/demo2",
+      "evidence_completeness": 1.0,
+      "hard_coverage": 0.5,
+      "input_index": 2,
+      "label": "include_indirect",
+      "reason": "Relevant background review, not a primary study of the specified population.",
+      "record_id": "demo-2",
+      "score": 99.0,
+      "score_components": {
+        "confidence": 0.8,
+        "evidence_completeness": 1.0,
+        "hard_coverage": 0.5,
+        "soft_coverage": 0.0,
+        "tier": 1
+      },
+      "soft_coverage": 0.0,
+      "source": "synthetic",
+      "tie_group": "26d4a3284897",
+      "tier": 1,
+      "title": "Review of interventions for condition X",
+      "type": "",
+      "uncertainty": [],
+      "year": 2023
+    },
+    {
+      "abstract": "Neonatal animals received intervention A; outcome Y was measured.",
+      "authors": [
+        "Example Carol"
+      ],
+      "canonical": true,
+      "confidence": 0.98,
+      "criteria": [
+        {
+          "criterion_id": "C1",
+          "evidence": {
+            "field": "abstract",
+            "quote": "Neonatal animals",
+            "valid": true
+          },
+          "note": "",
+          "status": "not_met",
+          "type": "hard"
+        },
+        {
+          "criterion_id": "C2",
+          "evidence": {
+            "field": "abstract",
+            "quote": "intervention A",
+            "valid": true
+          },
+          "note": "",
+          "status": "met",
+          "type": "hard"
+        },
+        {
+          "criterion_id": "S1",
+          "evidence": {
+            "field": "title",
+            "quote": "neonatal animals",
+            "valid": true
+          },
+          "note": "",
+          "status": "uncertain",
+          "type": "soft"
+        }
+      ],
+      "doi": "10.0000/demo3",
+      "evidence_completeness": 1.0,
+      "hard_coverage": 0.5,
+      "input_index": 3,
+      "label": "exclude",
+      "reason": "Population is neonatal animals, not adults with condition X.",
+      "record_id": "demo-3",
+      "score": 49.9,
+      "score_components": {
+        "confidence": 0.98,
+        "evidence_completeness": 1.0,
+        "hard_coverage": 0.5,
+        "soft_coverage": 0.0,
+        "tier": 3
+      },
+      "soft_coverage": 0.0,
+      "source": "synthetic",
+      "tie_group": "580ab95ec7e6",
+      "tier": 3,
+      "title": "Intervention A in neonatal animals",
+      "type": "",
+      "uncertainty": [],
+      "year": 2024
+    }
+  ],
+  "research_question": "In adults with condition X, does intervention A improve outcome Y?",
+  "schema_version": "literature-screening-result-v1",
+  "skill_version": "1.0.0",
+  "sources": [
+    "synthetic"
+  ],
+  "status": "success",
+  "top_k": [
+    {
+      "label": "include_direct",
+      "rank": 1,
+      "record_id": "demo-1",
+      "score": 139.75,
+      "score_components": {
+        "confidence": 0.95,
+        "evidence_completeness": 1.0,
+        "hard_coverage": 1.0,
+        "soft_coverage": 1.0,
+        "tier": 0
+      },
+      "tie_group": "70292451db15"
+    },
+    {
+      "label": "include_indirect",
+      "rank": 2,
+      "record_id": "demo-2",
+      "score": 99.0,
+      "score_components": {
+        "confidence": 0.8,
+        "evidence_completeness": 1.0,
+        "hard_coverage": 0.5,
+        "soft_coverage": 0.0,
+        "tier": 1
+      },
+      "tie_group": "26d4a3284897"
+    }
+  ],
+  "uncertainty": []
+}

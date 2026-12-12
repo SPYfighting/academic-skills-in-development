@@ -1,0 +1,19 @@
+{
+  "case_id": "synthetic-minimal-001",
+  "source_image": "source.svg",
+  "target_layout": {"orientation": "TB"},
+  "allowed_changes": ["correct_edge_endpoints", "correct_arrow_direction", "reposition_nodes_and_labels"],
+  "nodes": [
+    {"id": "A", "label": "INPUT"},
+    {"id": "B", "label": "PROCESS"},
+    {"id": "C", "label": "OUTPUT"}
+  ],
+  "edges": [
+    {"id": "E1", "source": "A", "target": "B", "arrow_type": "arrow", "label": "feeds"},
+    {"id": "E2", "source": "B", "target": "C", "arrow_type": "arrow", "label": "produces"}
+  ],
+  "output_contract": {
+    "required_files": ["relationship.png", "relationship.svg", "modification_notes.md", "graph_manifest.json", "layout_plan.json", "visual_review.json", "qa.json", "result.json"],
+    "required_result_fields": ["case_id", "status", "image_file", "outputs", "graph_manifest", "limitations", "custom_required_field"]
+  }
+}

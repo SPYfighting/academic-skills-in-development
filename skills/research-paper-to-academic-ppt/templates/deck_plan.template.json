@@ -1,0 +1,29 @@
+{
+  "case_id": "replace-with-case-id",
+  "title": "Presentation title",
+  "audience": "Target audience",
+  "duration_min": 10,
+  "slide_limit": 8,
+  "pages": [
+    {
+      "page_id": "p1",
+      "claim": "One sentence claim",
+      "title": "Slide title",
+      "bullets": ["Supporting point", "Supporting point"],
+      "evidence_ids": ["EV1"],
+      "figure_ids": [],
+      "notes": "Transition, emphasis, conditions, and backup evidence; do not repeat the slide text.",
+      "layout_index": 1
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV1",
+      "source": "paper.pdf",
+      "page": 1,
+      "locator": "Abstract, paragraph 1",
+      "type": "text",
+      "quote": "Exact quote from the indexed PDF page"
+    }
+  ]
+}

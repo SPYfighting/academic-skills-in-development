@@ -1,0 +1,11 @@
+{
+  "case_id": "synthetic-paper-to-ppt-001",
+  "audience": "Research group",
+  "duration_min": 10,
+  "slide_limit": 6,
+  "template": "template.pptx",
+  "output_contract": {
+    "required_files": ["presentation.pptx", "presentation.pdf", "evidence_map.json", "evidence_map.md", "changes.json", "render_report.json", "result.json"],
+    "required_result_fields": ["case_id", "status", "presentation", "outputs", "evidence_map", "render_report", "changes", "sources", "limitations", "custom_required_field"]
+  }
+}

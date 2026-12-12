@@ -1,0 +1,721 @@
+{
+  "baseline_matches": {
+    "r1": {
+      "candidate_id": "c1",
+      "confidence": 1.0,
+      "evidence": "exact normalized doi",
+      "hit": true,
+      "query_id": "q1",
+      "rank": 4,
+      "reference_id": "r1",
+      "source": "crossref",
+      "tier": "doi"
+    },
+    "r2": {
+      "candidate_id": "c2",
+      "confidence": 1.0,
+      "evidence": "exact normalized pmid",
+      "hit": true,
+      "query_id": "q2",
+      "rank": 8,
+      "reference_id": "r2",
+      "source": "europepmc",
+      "tier": "pmid"
+    }
+  },
+  "budget_usage": {
+    "model_requests_by_script": 0,
+    "network_requests_by_script": 0
+  },
+  "candidates": [
+    {
+      "authors": [
+        "Alice Example"
+      ],
+      "availability": "available",
+      "doi": "10.0000/alpha",
+      "id": "c1",
+      "inclusion_reason": "",
+      "input_index": 1,
+      "pmcid": "",
+      "pmid": "",
+      "query_id": "q1",
+      "rank": 4,
+      "raw": {
+        "authors": [
+          "Alice Example"
+        ],
+        "doi": "10.0000/ALPHA",
+        "id": "c1",
+        "query_id": "q1",
+        "rank": 4,
+        "source": "crossref",
+        "title": "Intervention A in adults with condition X",
+        "year": 2024
+      },
+      "source": "crossref",
+      "title": "Intervention A in adults with condition X",
+      "year": 2024
+    },
+    {
+      "authors": [
+        "Bob Sample"
+      ],
+      "availability": "available",
+      "doi": "",
+      "id": "c2",
+      "inclusion_reason": "",
+      "input_index": 2,
+      "pmcid": "",
+      "pmid": "222",
+      "query_id": "q2",
+      "rank": 8,
+      "raw": {
+        "authors": [
+          "Bob Sample"
+        ],
+        "id": "c2",
+        "pmid": "222",
+        "query_id": "q2",
+        "rank": 8,
+        "source": "europepmc",
+        "title": "Methods for condition X",
+        "year": 2023
+      },
+      "source": "europepmc",
+      "title": "Methods for condition X",
+      "year": 2023
+    },
+    {
+      "authors": [
+        "Other Person"
+      ],
+      "availability": "available",
+      "doi": "10.0000/other",
+      "id": "c3",
+      "inclusion_reason": "",
+      "input_index": 3,
+      "pmcid": "",
+      "pmid": "",
+      "query_id": "q1",
+      "rank": 1,
+      "raw": {
+        "authors": [
+          "Other Person"
+        ],
+        "doi": "10.0000/other",
+        "id": "c3",
+        "query_id": "q1",
+        "rank": 1,
+        "source": "crossref",
+        "title": "Unrelated editorial",
+        "year": 2024
+      },
+      "source": "crossref",
+      "title": "Unrelated editorial",
+      "year": 2024
+    }
+  ],
+  "case_id": "synthetic-coverage-001",
+  "change_log": [
+    {
+      "action": "froze reference set, matched candidates, classified misses, evaluated supplemental searches",
+      "version": "1.0.0"
+    }
+  ],
+  "coverage_baseline": {
+    "denominator_policy": "all canonical known-relevant reference records; unavailable/retracted retained",
+    "matched_count": 2,
+    "micro_recall": 0.3333333333333333,
+    "miss_count": 4,
+    "miss_rate": 0.6666666666666666,
+    "recall_at_k": {
+      "10": 0.3333333333333333,
+      "20": 0.3333333333333333,
+      "50": 0.3333333333333333
+    },
+    "reference_count": 6,
+    "scope": "frozen reference set and provided snapshot only; not global recall",
+    "sensitivity_excluding_unavailable": {
+      "denominator": 5,
+      "matched": 2,
+      "recall": 0.4
+    }
+  },
+  "coverage_final": {
+    "denominator_policy": "all canonical known-relevant reference records; unavailable/retracted retained",
+    "matched_count": 3,
+    "micro_recall": 0.5,
+    "miss_count": 3,
+    "miss_rate": 0.5,
+    "recall_at_k": {
+      "10": 0.5,
+      "20": 0.5,
+      "50": 0.5
+    },
+    "reference_count": 6,
+    "scope": "frozen reference set and provided snapshot only; not global recall",
+    "sensitivity_excluding_unavailable": {
+      "denominator": 5,
+      "matched": 3,
+      "recall": 0.6
+    }
+  },
+  "example": true,
+  "final_matches": {
+    "r1": {
+      "candidate_id": "c1",
+      "confidence": 1.0,
+      "evidence": "exact normalized doi",
+      "hit": true,
+      "query_id": "q1",
+      "rank": 4,
+      "reference_id": "r1",
+      "source": "crossref",
+      "tier": "doi"
+    },
+    "r2": {
+      "candidate_id": "c2",
+      "confidence": 1.0,
+      "evidence": "exact normalized pmid",
+      "hit": true,
+      "query_id": "q2",
+      "rank": 8,
+      "reference_id": "r2",
+      "source": "europepmc",
+      "tier": "pmid"
+    },
+    "r3": {
+      "candidate_id": "sc1",
+      "confidence": 1.0,
+      "evidence": "exact normalized doi",
+      "hit": true,
+      "query_id": "s1",
+      "rank": 2,
+      "reference_id": "r3",
+      "source": "europepmc",
+      "tier": "doi"
+    }
+  },
+  "incremental_import": {
+    "changes": [
+      {
+        "action": "add",
+        "record_id": "r1"
+      },
+      {
+        "action": "noop",
+        "record_id": "r1"
+      },
+      {
+        "action": "update",
+        "record_id": "r1"
+      }
+    ],
+    "errors": [],
+    "final_record_count": 1,
+    "state": {
+      "r1": {
+        "doi": "10.0000/alpha",
+        "year": 2024
+      }
+    },
+    "state_sha256": "e2b675de400752d0fe0dbf616db2a0ce1c142d6950d08deeb4120526f216c93a"
+  },
+  "initial_misses": [
+    {
+      "category": "unknown",
+      "confidence": 0.0,
+      "evidence": [],
+      "reference_id": "r3",
+      "suggested_action": "manual investigation"
+    },
+    {
+      "category": "time_window",
+      "confidence": 0.9,
+      "evidence": [
+        "reference year 2010 below q1 min_year 2020"
+      ],
+      "reference_id": "r4",
+      "suggested_action": "review supplemental query"
+    },
+    {
+      "category": "input_unavailable",
+      "confidence": 1.0,
+      "evidence": [
+        "input availability=withdrawn"
+      ],
+      "reference_id": "r5",
+      "suggested_action": "review supplemental query"
+    },
+    {
+      "category": "unknown",
+      "confidence": 0.0,
+      "evidence": [],
+      "reference_id": "r6",
+      "suggested_action": "manual investigation"
+    }
+  ],
+  "match_matrix": [
+    {
+      "query_id": "q1",
+      "query_status": "ok",
+      "reference_id": "r1",
+      "source": "crossref",
+      "status": "hit"
+    },
+    {
+      "query_id": "q2",
+      "query_status": "ok",
+      "reference_id": "r1",
+      "source": "europepmc",
+      "status": "miss"
+    },
+    {
+      "query_id": "q1",
+      "query_status": "ok",
+      "reference_id": "r2",
+      "source": "crossref",
+      "status": "miss"
+    },
+    {
+      "query_id": "q2",
+      "query_status": "ok",
+      "reference_id": "r2",
+      "source": "europepmc",
+      "status": "hit"
+    },
+    {
+      "query_id": "q1",
+      "query_status": "ok",
+      "reference_id": "r3",
+      "source": "crossref",
+      "status": "miss"
+    },
+    {
+      "query_id": "q2",
+      "query_status": "ok",
+      "reference_id": "r3",
+      "source": "europepmc",
+      "status": "miss"
+    },
+    {
+      "query_id": "q1",
+      "query_status": "ok",
+      "reference_id": "r4",
+      "source": "crossref",
+      "status": "miss"
+    },
+    {
+      "query_id": "q2",
+      "query_status": "ok",
+      "reference_id": "r4",
+      "source": "europepmc",
+      "status": "miss"
+    },
+    {
+      "query_id": "q1",
+      "query_status": "ok",
+      "reference_id": "r5",
+      "source": "crossref",
+      "status": "miss"
+    },
+    {
+      "query_id": "q2",
+      "query_status": "ok",
+      "reference_id": "r5",
+      "source": "europepmc",
+      "status": "miss"
+    },
+    {
+      "query_id": "q1",
+      "query_status": "ok",
+      "reference_id": "r6",
+      "source": "crossref",
+      "status": "miss"
+    },
+    {
+      "query_id": "q2",
+      "query_status": "ok",
+      "reference_id": "r6",
+      "source": "europepmc",
+      "status": "miss"
+    }
+  ],
+  "qa": {
+    "candidate_count": 3,
+    "errors": [],
+    "missing_contract_fields": [],
+    "one_credit_per_reference": true,
+    "reference_canonical_count": 6,
+    "reference_input_count": 6,
+    "warnings": []
+  },
+  "queries": [
+    {
+      "fields": [
+        "title",
+        "abstract"
+      ],
+      "id": "q1",
+      "query": "condition X intervention A",
+      "source_id": "crossref",
+      "status": "ok",
+      "time_window": {
+        "max_year": 2024,
+        "min_year": 2020
+      }
+    },
+    {
+      "fields": [
+        "TITLE_ABS"
+      ],
+      "id": "q2",
+      "query": "condition X",
+      "source_id": "europepmc",
+      "status": "ok"
+    }
+  ],
+  "reference_graph": {
+    "edge_count": 4,
+    "edges": [
+      {
+        "source": "r1",
+        "target": "r2"
+      },
+      {
+        "source": "r2",
+        "target": "r3"
+      },
+      {
+        "source": "r3",
+        "target": "r1"
+      },
+      {
+        "source": "r3",
+        "target": "missing"
+      }
+    ],
+    "isolated_nodes": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "max_depth": 2,
+    "missing_endpoint_nodes": [
+      "missing",
+      "r3"
+    ],
+    "node_count": 6,
+    "note": "retained input edges only; references are not automatically included",
+    "traversal": [
+      {
+        "depth": 1,
+        "source": "r1",
+        "target": "r2"
+      },
+      {
+        "depth": 2,
+        "source": "r2",
+        "target": "r3"
+      }
+    ]
+  },
+  "reference_set": {
+    "denominator_policy": "all canonical known-relevant references; unavailable/retracted retained",
+    "duplicate_groups": [],
+    "records": [
+      {
+        "authors": [
+          "Alice Example"
+        ],
+        "availability": "available",
+        "doi": "10.0000/alpha",
+        "id": "r1",
+        "inclusion_reason": "Known direct study",
+        "inclusion_reasons": [
+          "Known direct study"
+        ],
+        "input_index": 1,
+        "member_ids": [
+          "r1"
+        ],
+        "pmcid": "",
+        "pmid": "",
+        "query_id": "unspecified",
+        "rank": null,
+        "raw": {
+          "authors": [
+            "Alice Example"
+          ],
+          "availability": "available",
+          "doi": "10.0000/alpha",
+          "id": "r1",
+          "inclusion_reason": "Known direct study",
+          "source": "curated-list",
+          "title": "Intervention A in adults with condition X",
+          "year": 2024
+        },
+        "source": "curated-list",
+        "title": "Intervention A in adults with condition X",
+        "year": 2024
+      },
+      {
+        "authors": [
+          "Bob Sample"
+        ],
+        "availability": "available",
+        "doi": "",
+        "id": "r2",
+        "inclusion_reason": "Known methods paper",
+        "inclusion_reasons": [
+          "Known methods paper"
+        ],
+        "input_index": 2,
+        "member_ids": [
+          "r2"
+        ],
+        "pmcid": "",
+        "pmid": "222",
+        "query_id": "unspecified",
+        "rank": null,
+        "raw": {
+          "authors": [
+            "Bob Sample"
+          ],
+          "availability": "available",
+          "id": "r2",
+          "inclusion_reason": "Known methods paper",
+          "pmid": "222",
+          "source": "curated-list",
+          "title": "Methods for condition X",
+          "year": 2023
+        },
+        "source": "curated-list",
+        "title": "Methods for condition X",
+        "year": 2023
+      },
+      {
+        "authors": [
+          "Carol Demo"
+        ],
+        "availability": "available",
+        "doi": "10.0000/gamma",
+        "id": "r3",
+        "inclusion_reason": "Known background review",
+        "inclusion_reasons": [
+          "Known background review"
+        ],
+        "input_index": 3,
+        "member_ids": [
+          "r3"
+        ],
+        "pmcid": "",
+        "pmid": "",
+        "query_id": "unspecified",
+        "rank": null,
+        "raw": {
+          "authors": [
+            "Carol Demo"
+          ],
+          "availability": "available",
+          "doi": "10.0000/gamma",
+          "id": "r3",
+          "inclusion_reason": "Known background review",
+          "source": "curated-list",
+          "title": "A review of condition X",
+          "year": 2022
+        },
+        "source": "curated-list",
+        "title": "A review of condition X",
+        "year": 2022
+      },
+      {
+        "authors": [
+          "Dan Historical"
+        ],
+        "availability": "available",
+        "doi": "10.0000/delta",
+        "id": "r4",
+        "inclusion_reason": "Known foundational paper",
+        "inclusion_reasons": [
+          "Known foundational paper"
+        ],
+        "input_index": 4,
+        "member_ids": [
+          "r4"
+        ],
+        "pmcid": "",
+        "pmid": "",
+        "query_id": "unspecified",
+        "rank": null,
+        "raw": {
+          "authors": [
+            "Dan Historical"
+          ],
+          "availability": "available",
+          "doi": "10.0000/delta",
+          "id": "r4",
+          "inclusion_reason": "Known foundational paper",
+          "source": "curated-list",
+          "title": "Early evidence for condition X",
+          "year": 2010
+        },
+        "source": "curated-list",
+        "title": "Early evidence for condition X",
+        "year": 2010
+      },
+      {
+        "authors": [
+          "Eve Withdrawn"
+        ],
+        "availability": "withdrawn",
+        "doi": "10.0000/epsilon",
+        "id": "r5",
+        "inclusion_reason": "Known record retained for audit",
+        "inclusion_reasons": [
+          "Known record retained for audit"
+        ],
+        "input_index": 5,
+        "member_ids": [
+          "r5"
+        ],
+        "pmcid": "",
+        "pmid": "",
+        "query_id": "unspecified",
+        "rank": null,
+        "raw": {
+          "authors": [
+            "Eve Withdrawn"
+          ],
+          "availability": "withdrawn",
+          "doi": "10.0000/epsilon",
+          "id": "r5",
+          "inclusion_reason": "Known record retained for audit",
+          "source": "curated-list",
+          "title": "Withdrawn report on condition X",
+          "year": 2021
+        },
+        "source": "curated-list",
+        "title": "Withdrawn report on condition X",
+        "year": 2021
+      },
+      {
+        "authors": [
+          "Frank Unknown"
+        ],
+        "availability": "available",
+        "doi": "10.0000/zeta",
+        "id": "r6",
+        "inclusion_reason": "Known record requiring investigation",
+        "inclusion_reasons": [
+          "Known record requiring investigation"
+        ],
+        "input_index": 6,
+        "member_ids": [
+          "r6"
+        ],
+        "pmcid": "",
+        "pmid": "",
+        "query_id": "unspecified",
+        "rank": null,
+        "raw": {
+          "authors": [
+            "Frank Unknown"
+          ],
+          "availability": "available",
+          "doi": "10.0000/zeta",
+          "id": "r6",
+          "inclusion_reason": "Known record requiring investigation",
+          "source": "curated-list",
+          "title": "Unclear record for condition X",
+          "year": 2024
+        },
+        "source": "curated-list",
+        "title": "Unclear record for condition X",
+        "year": 2024
+      }
+    ],
+    "sha256": "8ce442c8c3b7610cc55008d57de20ce8a2df5809ec013dec4ff17c75850453dd",
+    "version": "frozen-v1"
+  },
+  "residual_misses": [
+    {
+      "category": "time_window",
+      "confidence": 0.9,
+      "evidence": [
+        "reference year 2010 below q1 min_year 2020"
+      ],
+      "reference_id": "r4",
+      "suggested_action": "review supplemental query"
+    },
+    {
+      "category": "input_unavailable",
+      "confidence": 1.0,
+      "evidence": [
+        "input availability=withdrawn"
+      ],
+      "reference_id": "r5",
+      "suggested_action": "review supplemental query"
+    },
+    {
+      "category": "unknown",
+      "confidence": 0.0,
+      "evidence": [],
+      "reference_id": "r6",
+      "suggested_action": "manual investigation"
+    }
+  ],
+  "review_audit": [
+    {
+      "human_review": false,
+      "performed": true,
+      "type": "automated_deterministic_recheck"
+    }
+  ],
+  "schema_version": "coverage-analysis-result-v1",
+  "scope": {
+    "global_recall_claim": false,
+    "human_review_claim": false,
+    "live_network_requests": 0,
+    "mode": "snapshot_only"
+  },
+  "skill_version": "1.0.0",
+  "status": "success",
+  "supplemental_searches": [
+    {
+      "category": "term_variant",
+      "fields": [
+        "TITLE_ABS"
+      ],
+      "marginal_gain": 1,
+      "new_hits": [
+        "r3"
+      ],
+      "query": "\"condition X\" AND review",
+      "query_sha256": "da1f025b5df9b212e976ba0289b90e68f041b44c69c7919e3c06b3396763670c",
+      "round": 1,
+      "search_id": "s1",
+      "source": "europepmc",
+      "time_window": null,
+      "uncertain": []
+    },
+    {
+      "category": "term_variant",
+      "fields": [
+        "title"
+      ],
+      "marginal_gain": 0,
+      "new_hits": [],
+      "query": "\"condition X\" AND foundational",
+      "query_sha256": "5346e83643c0bd53a7e7efed431ae138f986a412bcc2471d0fe3a32728cbd5d0",
+      "round": 2,
+      "search_id": "s2",
+      "source": "crossref",
+      "time_window": null,
+      "uncertain": []
+    }
+  ],
+  "supplemental_stop_reason": "no_new_hits",
+  "uncertainty": []
+}

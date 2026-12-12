@@ -1,0 +1,26 @@
+# QA checklist
+
+- [ ] Real `case.json`, `task.md`, XML/MathML and `output_contract` were discovered.
+- [ ] Formula source IDs are unique or have stable file-qualified conflict keys; unsupported nodes do not drop supported siblings.
+- [ ] `case_id` comes from case.json/profile; a mismatching plan is partial.
+- [ ] Variable definitions include source and evidence; empty ranges are explicitly annotated `not_applicable` with a reason (auto-annotated when omitted) and are never inferred.
+- [ ] Duplicate variable symbols and derivation step IDs are marked as conflicts and force partial.
+- [ ] Evidence sources exist in the input manifest; `xml_id` and text `locator` resolve to real source content, and page locators are positive.
+- [ ] `expected_unit` is explicitly supplied for every numeric check.
+- [ ] Duplicate formula semantics ids are diagnosed and force partial.
+- [ ] `fields` / `required_fields` / `result_fields` / `required_result_fields` wrappers are expanded without placeholder fields.
+- [ ] `tolerance_type` is only `absolute` or `relative`.
+- [ ] Malformed JSON/UTF-8 plans still write a partial result with discovered MathML and QA.
+- [ ] Every formula comes from an actual source node; no formula was reverse-engineered.
+- [ ] Source IDs and file paths are preserved.
+- [ ] Fractions, subscripts, superscripts, matrices, roots, fences and operators survive conversion.
+- [ ] Variable definitions are labelled `source_defined`, `context_inferred`, `common_knowledge` or `unspecified`.
+- [ ] Units, ranges and first-definition locations are recorded when supported.
+- [ ] Derivation steps include reason, assumptions, approximations, boundaries and valid dependencies.
+- [ ] Numeric expressions use only the restricted safe AST.
+- [ ] Input values are converted to SI before evaluation.
+- [ ] Dimensional mismatches, division by zero, non-finite results and tolerance failures are reported.
+- [ ] Intermediate values and evidence locations are retained.
+- [ ] Missing formulas/data are not filled with zero or guessed.
+- [ ] `result.json` contains `case_id` and every real `output_contract` field.
+- [ ] QA passed for `success`; otherwise status is `partial` with reasons.

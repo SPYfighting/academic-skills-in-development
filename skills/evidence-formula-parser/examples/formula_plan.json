@@ -1,0 +1,22 @@
+{
+  "case_id": "synthetic-formula-example",
+  "summary": "Synthetic example only: Ohm's law gives 2 V for 2 mA through 1000 ohm.",
+  "formula_semantics": [
+    {"id": "eq-ohm", "evidence": {"page": 1, "xml_id": "eq-ohm"}, "notes": []},
+    {"id": "eq-power", "evidence": {"page": 1, "xml_id": "eq-power"}, "notes": []}
+  ],
+  "variables": [
+    {"symbol": "V", "definition": "Voltage", "unit": "V", "range": "", "range_status": "not_applicable", "range_reason": "No bounded range is stated in the synthetic source.", "first_definition": "Synthetic text", "source": "source-formulas.xml", "definition_type": "source_defined", "evidence": {"page": 1, "xml_id": "eq-ohm"}},
+    {"symbol": "I", "definition": "Current", "unit": "A", "range": "", "range_status": "not_applicable", "range_reason": "No bounded range is stated in the synthetic source.", "first_definition": "Synthetic text", "source": "source-formulas.xml", "definition_type": "source_defined", "evidence": {"page": 1, "xml_id": "eq-ohm"}},
+    {"symbol": "R", "definition": "Resistance", "unit": "ohm", "range": "R > 0", "first_definition": "Synthetic text", "source": "source-formulas.xml", "definition_type": "source_defined", "evidence": {"page": 1, "xml_id": "eq-ohm"}}
+  ],
+  "derivations": [
+    {"id": "step-1", "statement": "Use V = I R to compute voltage.", "reason": "Direct substitution into Ohm's law.", "assumptions": [], "approximations": [], "boundary_conditions": ["R > 0"], "depends_on": ["eq-ohm"], "evidence": {"page": 1}}
+  ],
+  "numeric_checks": [
+    {"id": "numeric-1", "expression": "i * r", "variables": {"i": {"value": 2, "unit": "mA"}, "r": {"value": 1000, "unit": "ohm"}}, "expected_value": 2, "expected_unit": "V", "tolerance": 1e-9, "tolerance_type": "absolute", "evidence": {"page": 1}}
+  ],
+  "claims": [],
+  "contract_values": {},
+  "uncertainties": []
+}

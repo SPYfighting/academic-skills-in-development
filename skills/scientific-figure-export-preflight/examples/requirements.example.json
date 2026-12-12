@@ -1,0 +1,16 @@
+{
+  "case_id": "synthetic-export-001",
+  "file_name": "example.tiff",
+  "format": "TIFF",
+  "physical_size": {"width": 6.4, "height": 3.6, "unit": "in"},
+  "dpi": 300,
+  "color_mode": "RGB",
+  "compression": "lzw",
+  "font_family": "DejaVu Sans",
+  "transparency": false,
+  "require_render": true,
+  "max_file_size_bytes": 2000000,
+  "output_contract": {
+    "required_result_fields": ["case_id", "status", "output_file", "outputs", "preflight", "all_pass", "limitations", "custom_required_field"]
+  }
+}

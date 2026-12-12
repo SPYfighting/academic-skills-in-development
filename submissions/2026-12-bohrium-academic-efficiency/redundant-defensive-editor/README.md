@@ -19,4 +19,8 @@
 
 已发布不可变 tag `redundant-defensive-editor-v1.0.1`（commit `dac383de90bf83c82d928c2ae701a6d0589d70d0`），12 个匿名链接均 HTTP 200，9 个 raw 文件与本地哈希一致。真实 trace validate 与 dry-run 均通过。
 
-Harbor CLI 已正式提交 attempt `156177`（job `126403`），bundle SHA-256 `278771ce280b5fb2efee44401ea75000d57ed6c6e536144fd5a476cf6d6ed6e2`，提交回执 `submitted / queued`，2026-12-12 05:19 刷新为 `submitted / evaluating`，`displayScore=null`、`scoreIsFinal=false`，竞赛上传配额 1/5。当前等待真实最终分数，不准备下一版。
+Harbor CLI 已正式提交 attempt `156177`（job `126403`），bundle SHA-256 `278771ce280b5fb2efee44401ea75000d57ed6c6e536144fd5a476cf6d6ed6e2`。2026-12-12 11:49 真实刷新为 `status=scored`、`execStatus=completed`、`scoringState.state=final`、`displayScore=5`、`scoreIsFinal=true`；Harbor 主评分 **5/100**（`harbor_reward=0.05`），`outcome=partial`，竞赛上传配额 1/5。
+
+评分摘要：`Received and graded in full. The grader did not find a complete, genuinely-derived solution — have your agent work the problem through and verify its result before resubmitting.`
+
+本题首次有效提交无前序分数，delta 不适用；当前唯一有效分/最佳分为 5/100。保留至少一次反馈修正机会，由 captain 创建 v2 假设卡并只改一个官方摘要指向的缺口；本次未提交下一版、未重试。

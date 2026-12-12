@@ -1,0 +1,28 @@
+---
+name: ai-feature-context-judge
+description: Judge each script-flagged candidate in a scientific manuscript as 应修改 or 应保留 by reading its anchor and surrounding context, while preserving definitions, method order, conditions, negation, evidence limits, conclusion boundaries, and locked scope. Use when a candidate list, complete manuscript, editorial scope, and supporting research notes are supplied and the task is contextual review rather than rewriting or authorship detection.
+---
+
+# AI Feature Context Judge
+
+Separate a formal pattern match from an editorial conclusion. Work only on the supplied candidate list and never rewrite the manuscript.
+
+## Workflow
+
+1. Run `scripts/context_judge.py inspect --case /input/case.json --materials /input/materials --original-material <manuscript-path>` to list files, hashes, extracted text, and normalized candidates. Discover the real schema rather than assuming field names.
+2. Read the complete manuscript, candidate list, author scope, locked requirements, terminology, and research-design notes. Build a context packet for every candidate: exact span, sentence, paragraph, neighbors, section role, and any concrete cross-section dependency.
+3. Treat the script trigger as a candidate signal only. Record the observed expression feature separately from its contextual function.
+4. Decide exactly one verdict per candidate: `应修改` or `应保留`. Use `应保留` for definitions, method order, applicable conditions, negation, evidence limits, conclusion boundaries, ethical conditions, and legitimate comparisons. Use `应修改` for empty packaging or unsupported rhetorical moves in this specific context.
+5. Provide traceable evidence from the candidate sentence, adjacent paragraph, or designated anchor. Explain what must be protected. For a revision verdict, name only the object to clean and the information that must survive; do not provide replacement prose.
+6. Write `/app/work/judgments.json` using `references/judgment-schema.md`. Cover every candidate exactly once, in input order. Put unresolved material conflicts in `uncertainties`; do not add a third verdict.
+7. Run `scripts/context_judge.py build --case /input/case.json --materials /input/materials --judgments /app/work/judgments.json --original-material <manuscript-path> --output /app/output`.
+8. Read `/app/output/qa.json` and `/app/output/judgments.md`. Preserve the complete best available judgment list if a recoverable issue remains, and mark `status` truthfully.
+9. The final response reports the per-candidate judgments. `/app/output/result.json` must contain `case_id`, a `result` list, `evidence`, `status`, and `uncertainties`; it must not contain rewritten manuscript text.
+
+## Boundaries
+
+- Use only supplied materials; no network, personal credentials, or unsupplied resources.
+- Do not infer whether the author used AI, run an authorship detector, or treat a detector score as an editorial verdict.
+- Do not add candidates, comment on unlisted sentences as processing targets, or output replacement text.
+- Do not mark a candidate inside a supplied locked span as `应修改`.
+- Do not claim official scores, hidden-case results, P01/M02 completion, or checks that were not run.

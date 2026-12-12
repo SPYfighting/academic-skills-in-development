@@ -1,0 +1,39 @@
+{
+  "_example": true,
+  "case_id": "synthetic-coverage-001",
+  "output_contract": ["case_id", "status", "reference_set", "coverage_baseline", "coverage_final", "residual_misses", "reference_graph", "incremental_import"],
+  "cutoffs": [10, 20, 50],
+  "fuzzy_threshold": 0.92,
+  "max_supplemental_rounds": 3,
+  "graph_max_depth": 2,
+  "queries": [
+    {"id": "q1", "source_id": "crossref", "query": "condition X intervention A", "fields": ["title", "abstract"], "time_window": {"min_year": 2020, "max_year": 2024}, "status": "ok"},
+    {"id": "q2", "source_id": "europepmc", "query": "condition X", "fields": ["TITLE_ABS"], "status": "ok"}
+  ],
+  "reference_set": [
+    {"id": "r1", "title": "Intervention A in adults with condition X", "authors": ["Alice Example"], "year": 2024, "doi": "10.0000/alpha", "source": "curated-list", "inclusion_reason": "Known direct study", "availability": "available"},
+    {"id": "r2", "title": "Methods for condition X", "authors": ["Bob Sample"], "year": 2023, "pmid": "222", "source": "curated-list", "inclusion_reason": "Known methods paper", "availability": "available"},
+    {"id": "r3", "title": "A review of condition X", "authors": ["Carol Demo"], "year": 2022, "doi": "10.0000/gamma", "source": "curated-list", "inclusion_reason": "Known background review", "availability": "available"},
+    {"id": "r4", "title": "Early evidence for condition X", "authors": ["Dan Historical"], "year": 2010, "doi": "10.0000/delta", "source": "curated-list", "inclusion_reason": "Known foundational paper", "availability": "available"},
+    {"id": "r5", "title": "Withdrawn report on condition X", "authors": ["Eve Withdrawn"], "year": 2021, "doi": "10.0000/epsilon", "source": "curated-list", "inclusion_reason": "Known record retained for audit", "availability": "withdrawn"},
+    {"id": "r6", "title": "Unclear record for condition X", "authors": ["Frank Unknown"], "year": 2024, "doi": "10.0000/zeta", "source": "curated-list", "inclusion_reason": "Known record requiring investigation", "availability": "available"}
+  ],
+  "candidates": [
+    {"id": "c1", "title": "Intervention A in adults with condition X", "authors": ["Alice Example"], "year": 2024, "doi": "10.0000/ALPHA", "source": "crossref", "query_id": "q1", "rank": 4},
+    {"id": "c2", "title": "Methods for condition X", "authors": ["Bob Sample"], "year": 2023, "pmid": "222", "source": "europepmc", "query_id": "q2", "rank": 8},
+    {"id": "c3", "title": "Unrelated editorial", "authors": ["Other Person"], "year": 2024, "doi": "10.0000/other", "source": "crossref", "query_id": "q1", "rank": 1}
+  ],
+  "supplemental_searches": [
+    {"id": "s1", "miss_category": "term_variant", "query": "\"condition X\" AND review", "source": "europepmc", "fields": ["TITLE_ABS"], "candidates": [{"id": "sc1", "title": "A review of condition X", "authors": ["Carol Demo"], "year": 2022, "doi": "10.0000/gamma", "source": "europepmc", "query_id": "s1", "rank": 2}]},
+    {"id": "s2", "miss_category": "term_variant", "query": "\"condition X\" AND foundational", "source": "crossref", "fields": ["title"], "candidates": []}
+  ],
+  "reference_graph": {
+    "nodes": [{"id": "r1"}, {"id": "r2"}, {"id": "r3"}, {"id": "r4"}, {"id": "r5"}, {"id": "r6"}],
+    "edges": [{"source": "r1", "target": "r2"}, {"source": "r2", "target": "r3"}, {"source": "r3", "target": "r1"}, {"source": "r3", "target": "missing"}]
+  },
+  "incremental_states": [
+    {"action": "add", "record_id": "r1", "payload": {"doi": "10.0000/alpha"}},
+    {"action": "add", "record_id": "r1", "payload": {"doi": "10.0000/alpha"}},
+    {"action": "update", "record_id": "r1", "payload": {"doi": "10.0000/alpha", "year": 2024}}
+  ]
+}

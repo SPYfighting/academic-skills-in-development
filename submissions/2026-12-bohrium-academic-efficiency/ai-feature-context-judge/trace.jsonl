@@ -1,0 +1,7 @@
+{"role":"user","content":"完成第一阶段 ai-53cb5f80 AI 特征语境判别题的 Skill、本地验证与提交准备。"}
+{"role":"assistant","content":"先读取 HANDOFF、根 AGENTS、STATUS、first-stage 清单与题目 API 原文，建立独立题目档案；确认 Harbor CLI、0/5、GitHub +5、R/V/S 与 P01/M02 要求。"}
+{"role":"tool","name":"requirements_research","content":"完成题面/评分/官方资源/3 个固定 commit 开源参考/4 方案族比较与 v1 假设卡；63/63 调研核验通过。P01/M02 因无 Vouch 会话未获得，未伪造。"}
+{"role":"tool","name":"implementation","content":"实现 context_judge.py：DOCX/文本抽取、候选白名单、锚点匹配、严格二元判断、证据来源、锁定 span、result.json/QA/导出；不做语义判定或改写。"}
+{"role":"tool","name":"selftest","content":"指定 selftest 23/23 通过；包审计 9 个 UTF-8 文本文件、48,844 bytes、0 error。"}
+{"role":"tool","name":"independent_verification","content":"t95 修复后独立套件 15/15 通过；dotted output_contract 不再覆盖主 result，契约冲突保留列表并记录 partial/limitations。"}
+{"role":"assistant","content":"当前候选包已准备提交；保留 P01/M02 材料缺口记录，按真实 trace、dry-run 与 Harbor CLI 提交，不把本地合成验证写成官方分数。"}

@@ -1,0 +1,41 @@
+{
+  "_example": true,
+  "case_id": "synthetic-example-001",
+  "research_question": "In adults with condition X, does intervention A improve outcome Y?",
+  "criteria": [
+    {"id": "C1", "type": "hard", "text": "Study population is adults with condition X."},
+    {"id": "C2", "type": "hard", "text": "Study evaluates intervention A for outcome Y."},
+    {"id": "S1", "type": "soft", "text": "Randomized or controlled design."}
+  ],
+  "k": 2,
+  "output_contract": ["case_id", "status", "records", "ranking"],
+  "candidates": [
+    {
+      "id": "demo-1",
+      "title": "A controlled study of intervention A in adults with condition X",
+      "abstract": "We enrolled adults with condition X and measured outcome Y after intervention A.",
+      "year": 2024,
+      "doi": "10.0000/demo1",
+      "authors": ["Example Alice"],
+      "source": "synthetic"
+    },
+    {
+      "id": "demo-2",
+      "title": "Review of interventions for condition X",
+      "abstract": "This review summarizes intervention A and other approaches for condition X.",
+      "year": 2023,
+      "doi": "10.0000/demo2",
+      "authors": ["Example Bob"],
+      "source": "synthetic"
+    },
+    {
+      "id": "demo-3",
+      "title": "Intervention A in neonatal animals",
+      "abstract": "Neonatal animals received intervention A; outcome Y was measured.",
+      "year": 2024,
+      "doi": "10.0000/demo3",
+      "authors": ["Example Carol"],
+      "source": "synthetic"
+    }
+  ]
+}

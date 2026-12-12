@@ -1,0 +1,1281 @@
+{
+  "budget_usage": {
+    "model_requests_by_script": 0,
+    "network_requests_by_script": 0
+  },
+  "canonical_record_count": 3,
+  "case_id": "synthetic-multi-source-001",
+  "change_log": [
+    {
+      "action": "replayed snapshots, normalized fields, merged identities, audited coverage/graph/incremental state",
+      "version": "1.0.0"
+    }
+  ],
+  "coverage": {
+    "field_conflict_records": 1,
+    "merged_records": 3,
+    "multi_source_records": 1,
+    "scope": "provided snapshot only; not global recall",
+    "single_source_records": 2,
+    "sources": {
+      "crossref": {
+        "fields_present": {
+          "abstract": 0,
+          "authors": 2,
+          "doi": 2,
+          "journal": 2,
+          "pmcid": 0,
+          "pmid": 0,
+          "references": 0,
+          "title": 2,
+          "type": 2,
+          "url": 1,
+          "year": 2
+        },
+        "queries": {
+          "q1": 2
+        },
+        "raw_records": 2,
+        "status": "ok",
+        "warnings": []
+      },
+      "europepmc": {
+        "fields_present": {
+          "abstract": 0,
+          "authors": 2,
+          "doi": 2,
+          "journal": 2,
+          "pmcid": 0,
+          "pmid": 2,
+          "references": 0,
+          "title": 2,
+          "type": 1,
+          "url": 0,
+          "year": 2
+        },
+        "queries": {
+          "q2": 2
+        },
+        "raw_records": 2,
+        "status": "ok",
+        "warnings": []
+      },
+      "publisher": {
+        "fields_present": {
+          "abstract": 0,
+          "authors": 1,
+          "doi": 1,
+          "journal": 0,
+          "pmcid": 0,
+          "pmid": 0,
+          "references": 0,
+          "title": 1,
+          "type": 0,
+          "url": 0,
+          "year": 1
+        },
+        "queries": {
+          "q1": 1
+        },
+        "raw_records": 1,
+        "status": "ok",
+        "warnings": []
+      }
+    }
+  },
+  "duplicate_groups": [
+    {
+      "auto_merged": true,
+      "canonical_record_id": "10.0000/alpha",
+      "evidence": "shared normalized DOI/PMID/PMCID",
+      "group_id": "id-76a0117ef07f",
+      "members": [
+        "10.0000/alpha",
+        "10.0000/alpha",
+        "111"
+      ],
+      "needs_review": false,
+      "relation": "exact_identifier"
+    }
+  ],
+  "example": true,
+  "identifier_conflicts": [],
+  "incremental_import": {
+    "changes": [
+      {
+        "action": "add",
+        "record_id": "10.0000/alpha"
+      },
+      {
+        "action": "noop",
+        "reason": "already present",
+        "record_id": "10.0000/alpha"
+      },
+      {
+        "action": "update",
+        "record_id": "10.0000/alpha"
+      },
+      {
+        "action": "add",
+        "record_id": "10.0000/gamma"
+      }
+    ],
+    "errors": [],
+    "final_record_count": 2,
+    "state": {
+      "10.0000/alpha": {
+        "doi": "10.0000/alpha",
+        "title": "Intervention A in adults with condition X",
+        "year": 2024
+      },
+      "10.0000/gamma": {
+        "doi": "10.0000/gamma"
+      }
+    },
+    "state_sha256": "33220899e2cb1336098b27e375dfb2549245cdcc17a6865f5fadff3b74c8832d"
+  },
+  "merged_record_count": 3,
+  "merged_records": [
+    {
+      "canonical_record_id": "111",
+      "field_conflicts": {
+        "abstract": [],
+        "authors": [
+          [
+            "Alice Example"
+          ]
+        ],
+        "doi": [],
+        "journal": [],
+        "pmcid": [],
+        "pmid": [],
+        "references": [],
+        "title": [],
+        "type": [
+          "journal-article"
+        ],
+        "url": [],
+        "year": []
+      },
+      "field_provenance": {
+        "abstract": null,
+        "authors": {
+          "normalized_value": [
+            "Example A"
+          ],
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "Example A",
+          "source_field": "authorString",
+          "source_id": "europepmc"
+        },
+        "doi": {
+          "normalized_value": "10.0000/alpha",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "10.0000/ALPHA",
+          "source_field": "doi",
+          "source_id": "europepmc"
+        },
+        "journal": {
+          "normalized_value": "Journal X",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "Journal X",
+          "source_field": "journalInfo.journal.title",
+          "source_id": "europepmc"
+        },
+        "pmcid": null,
+        "pmid": {
+          "normalized_value": "111",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "111",
+          "source_field": "pmid",
+          "source_id": "europepmc"
+        },
+        "references": null,
+        "title": {
+          "normalized_value": "Intervention A in adults with condition X",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "Intervention A in adults with condition X",
+          "source_field": "title",
+          "source_id": "europepmc"
+        },
+        "type": {
+          "normalized_value": "[\"Journal Article\"]",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": [
+            "Journal Article"
+          ],
+          "source_field": "pubTypeList.pubType",
+          "source_id": "europepmc"
+        },
+        "url": {
+          "normalized_value": "https://doi.org/10.0000/alpha",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": "https://doi.org/10.0000/alpha",
+          "source_field": "URL",
+          "source_id": "crossref"
+        },
+        "year": {
+          "normalized_value": 2024,
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "2024",
+          "source_field": "pubYear",
+          "source_id": "europepmc"
+        }
+      },
+      "fields": {
+        "abstract": null,
+        "authors": [
+          "Example A"
+        ],
+        "doi": "10.0000/alpha",
+        "journal": "Journal X",
+        "pmcid": null,
+        "pmid": "111",
+        "references": [],
+        "title": "Intervention A in adults with condition X",
+        "type": "[\"Journal Article\"]",
+        "url": "https://doi.org/10.0000/alpha",
+        "year": 2024
+      },
+      "member_record_ids": [
+        "10.0000/alpha",
+        "10.0000/alpha",
+        "111"
+      ],
+      "merged_id": "merged-76a0117ef07f",
+      "query_ids": [
+        "q1",
+        "q2"
+      ],
+      "source_ids": [
+        "crossref",
+        "europepmc",
+        "publisher"
+      ]
+    },
+    {
+      "canonical_record_id": "10.0000/beta",
+      "field_conflicts": {
+        "abstract": [],
+        "authors": [],
+        "doi": [],
+        "journal": [],
+        "pmcid": [],
+        "pmid": [],
+        "references": [],
+        "title": [],
+        "type": [],
+        "url": [],
+        "year": []
+      },
+      "field_provenance": {
+        "abstract": null,
+        "authors": {
+          "normalized_value": [
+            "Bob Sample"
+          ],
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": [
+            {
+              "family": "Sample",
+              "given": "Bob"
+            }
+          ],
+          "source_field": "author",
+          "source_id": "crossref"
+        },
+        "doi": {
+          "normalized_value": "10.0000/beta",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": "10.0000/beta",
+          "source_field": "DOI",
+          "source_id": "crossref"
+        },
+        "journal": {
+          "normalized_value": "Journal Y",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": [
+            "Journal Y"
+          ],
+          "source_field": "container-title",
+          "source_id": "crossref"
+        },
+        "pmcid": null,
+        "pmid": null,
+        "references": null,
+        "title": {
+          "normalized_value": "Methods for condition X",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": [
+            "Methods for condition X"
+          ],
+          "source_field": "title",
+          "source_id": "crossref"
+        },
+        "type": {
+          "normalized_value": "journal-article",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": "journal-article",
+          "source_field": "type",
+          "source_id": "crossref"
+        },
+        "url": null,
+        "year": {
+          "normalized_value": 2023,
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": {
+            "date-parts": [
+              [
+                2023
+              ]
+            ]
+          },
+          "source_field": "published",
+          "source_id": "crossref"
+        }
+      },
+      "fields": {
+        "abstract": null,
+        "authors": [
+          "Bob Sample"
+        ],
+        "doi": "10.0000/beta",
+        "journal": "Journal Y",
+        "pmcid": null,
+        "pmid": null,
+        "references": [],
+        "title": "Methods for condition X",
+        "type": "journal-article",
+        "url": null,
+        "year": 2023
+      },
+      "member_record_ids": [
+        "10.0000/beta"
+      ],
+      "merged_id": "merged-bfd6829b213b",
+      "query_ids": [
+        "q1"
+      ],
+      "source_ids": [
+        "crossref"
+      ]
+    },
+    {
+      "canonical_record_id": "222",
+      "field_conflicts": {
+        "abstract": [],
+        "authors": [],
+        "doi": [],
+        "journal": [],
+        "pmcid": [],
+        "pmid": [],
+        "references": [],
+        "title": [],
+        "type": [],
+        "url": [],
+        "year": []
+      },
+      "field_provenance": {
+        "abstract": null,
+        "authors": {
+          "normalized_value": [
+            "Carol Demo"
+          ],
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "Carol Demo",
+          "source_field": "authorString",
+          "source_id": "europepmc"
+        },
+        "doi": {
+          "normalized_value": "10.0000/gamma",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "10.0000/gamma",
+          "source_field": "doi",
+          "source_id": "europepmc"
+        },
+        "journal": {
+          "normalized_value": "Journal Z",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "Journal Z",
+          "source_field": "journalInfo.journal.title",
+          "source_id": "europepmc"
+        },
+        "pmcid": null,
+        "pmid": {
+          "normalized_value": "222",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "222",
+          "source_field": "pmid",
+          "source_id": "europepmc"
+        },
+        "references": null,
+        "title": {
+          "normalized_value": "A review of condition X",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "A review of condition X",
+          "source_field": "title",
+          "source_id": "europepmc"
+        },
+        "type": null,
+        "url": null,
+        "year": {
+          "normalized_value": 2022,
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "2022",
+          "source_field": "pubYear",
+          "source_id": "europepmc"
+        }
+      },
+      "fields": {
+        "abstract": null,
+        "authors": [
+          "Carol Demo"
+        ],
+        "doi": "10.0000/gamma",
+        "journal": "Journal Z",
+        "pmcid": null,
+        "pmid": "222",
+        "references": [],
+        "title": "A review of condition X",
+        "type": null,
+        "url": null,
+        "year": 2022
+      },
+      "member_record_ids": [
+        "222"
+      ],
+      "merged_id": "merged-9b871512327c",
+      "query_ids": [
+        "q2"
+      ],
+      "source_ids": [
+        "europepmc"
+      ]
+    }
+  ],
+  "qa": {
+    "errors": [],
+    "missing_contract_fields": [],
+    "raw_equals_member_count": true,
+    "warnings": []
+  },
+  "queries": [
+    {
+      "fields": [
+        "title",
+        "abstract"
+      ],
+      "id": "q1",
+      "limit": 10,
+      "query": "condition X intervention A",
+      "source_id": "crossref"
+    },
+    {
+      "fields": [
+        "TITLE_ABS"
+      ],
+      "id": "q2",
+      "limit": 10,
+      "query": "\"condition X\" AND intervention A",
+      "source_id": "europepmc"
+    }
+  ],
+  "raw_record_count": 5,
+  "raw_records": [
+    {
+      "fields": {
+        "abstract": "",
+        "authors": [
+          "Alice Example"
+        ],
+        "doi": "10.0000/alpha",
+        "journal": "Journal X",
+        "pmcid": "",
+        "pmid": "",
+        "references": [],
+        "title": "Intervention A in adults with condition X",
+        "type": "journal-article",
+        "url": "https://doi.org/10.0000/alpha",
+        "year": 2024
+      },
+      "provenance": {
+        "abstract": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": null,
+          "source_field": "abstract",
+          "source_id": "crossref"
+        },
+        "authors": {
+          "normalized_value": [
+            "Alice Example"
+          ],
+          "present": true,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": [
+            {
+              "family": "Example",
+              "given": "Alice"
+            }
+          ],
+          "source_field": "author",
+          "source_id": "crossref"
+        },
+        "doi": {
+          "normalized_value": "10.0000/alpha",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": "10.0000/alpha",
+          "source_field": "DOI",
+          "source_id": "crossref"
+        },
+        "journal": {
+          "normalized_value": "Journal X",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": [
+            "Journal X"
+          ],
+          "source_field": "container-title",
+          "source_id": "crossref"
+        },
+        "pmcid": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": null,
+          "source_field": "pmcid",
+          "source_id": "crossref"
+        },
+        "pmid": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": null,
+          "source_field": "pmid",
+          "source_id": "crossref"
+        },
+        "references": {
+          "normalized_value": [],
+          "present": false,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": null,
+          "source_field": "reference",
+          "source_id": "crossref"
+        },
+        "title": {
+          "normalized_value": "Intervention A in adults with condition X",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": [
+            "Intervention A in adults with condition X"
+          ],
+          "source_field": "title",
+          "source_id": "crossref"
+        },
+        "type": {
+          "normalized_value": "journal-article",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": "journal-article",
+          "source_field": "type",
+          "source_id": "crossref"
+        },
+        "url": {
+          "normalized_value": "https://doi.org/10.0000/alpha",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": "https://doi.org/10.0000/alpha",
+          "source_field": "URL",
+          "source_id": "crossref"
+        },
+        "year": {
+          "normalized_value": 2024,
+          "present": true,
+          "raw_pointer": "crossref:q1:records[0]",
+          "raw_value": {
+            "date-parts": [
+              [
+                2024
+              ]
+            ]
+          },
+          "source_field": "published",
+          "source_id": "crossref"
+        }
+      },
+      "query_id": "q1",
+      "raw": {
+        "DOI": "10.0000/alpha",
+        "URL": "https://doi.org/10.0000/alpha",
+        "author": [
+          {
+            "family": "Example",
+            "given": "Alice"
+          }
+        ],
+        "container-title": [
+          "Journal X"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2024
+            ]
+          ]
+        },
+        "title": [
+          "Intervention A in adults with condition X"
+        ],
+        "type": "journal-article"
+      },
+      "raw_pointer": "crossref:q1:records[0]",
+      "record_id": "10.0000/alpha",
+      "source_id": "crossref",
+      "source_type": "crossref"
+    },
+    {
+      "fields": {
+        "abstract": "",
+        "authors": [
+          "Bob Sample"
+        ],
+        "doi": "10.0000/beta",
+        "journal": "Journal Y",
+        "pmcid": "",
+        "pmid": "",
+        "references": [],
+        "title": "Methods for condition X",
+        "type": "journal-article",
+        "url": "",
+        "year": 2023
+      },
+      "provenance": {
+        "abstract": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": null,
+          "source_field": "abstract",
+          "source_id": "crossref"
+        },
+        "authors": {
+          "normalized_value": [
+            "Bob Sample"
+          ],
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": [
+            {
+              "family": "Sample",
+              "given": "Bob"
+            }
+          ],
+          "source_field": "author",
+          "source_id": "crossref"
+        },
+        "doi": {
+          "normalized_value": "10.0000/beta",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": "10.0000/beta",
+          "source_field": "DOI",
+          "source_id": "crossref"
+        },
+        "journal": {
+          "normalized_value": "Journal Y",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": [
+            "Journal Y"
+          ],
+          "source_field": "container-title",
+          "source_id": "crossref"
+        },
+        "pmcid": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": null,
+          "source_field": "pmcid",
+          "source_id": "crossref"
+        },
+        "pmid": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": null,
+          "source_field": "pmid",
+          "source_id": "crossref"
+        },
+        "references": {
+          "normalized_value": [],
+          "present": false,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": null,
+          "source_field": "reference",
+          "source_id": "crossref"
+        },
+        "title": {
+          "normalized_value": "Methods for condition X",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": [
+            "Methods for condition X"
+          ],
+          "source_field": "title",
+          "source_id": "crossref"
+        },
+        "type": {
+          "normalized_value": "journal-article",
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": "journal-article",
+          "source_field": "type",
+          "source_id": "crossref"
+        },
+        "url": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": null,
+          "source_field": "URL",
+          "source_id": "crossref"
+        },
+        "year": {
+          "normalized_value": 2023,
+          "present": true,
+          "raw_pointer": "crossref:q1:records[1]",
+          "raw_value": {
+            "date-parts": [
+              [
+                2023
+              ]
+            ]
+          },
+          "source_field": "published",
+          "source_id": "crossref"
+        }
+      },
+      "query_id": "q1",
+      "raw": {
+        "DOI": "10.0000/beta",
+        "author": [
+          {
+            "family": "Sample",
+            "given": "Bob"
+          }
+        ],
+        "container-title": [
+          "Journal Y"
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2023
+            ]
+          ]
+        },
+        "title": [
+          "Methods for condition X"
+        ],
+        "type": "journal-article"
+      },
+      "raw_pointer": "crossref:q1:records[1]",
+      "record_id": "10.0000/beta",
+      "source_id": "crossref",
+      "source_type": "crossref"
+    },
+    {
+      "fields": {
+        "abstract": "",
+        "authors": [
+          "Example A"
+        ],
+        "doi": "10.0000/alpha",
+        "journal": "Journal X",
+        "pmcid": "",
+        "pmid": "111",
+        "references": [],
+        "title": "Intervention A in adults with condition X",
+        "type": "[\"Journal Article\"]",
+        "url": "",
+        "year": 2024
+      },
+      "provenance": {
+        "abstract": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": null,
+          "source_field": "abstractText",
+          "source_id": "europepmc"
+        },
+        "authors": {
+          "normalized_value": [
+            "Example A"
+          ],
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "Example A",
+          "source_field": "authorString",
+          "source_id": "europepmc"
+        },
+        "doi": {
+          "normalized_value": "10.0000/alpha",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "10.0000/ALPHA",
+          "source_field": "doi",
+          "source_id": "europepmc"
+        },
+        "journal": {
+          "normalized_value": "Journal X",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "Journal X",
+          "source_field": "journalInfo.journal.title",
+          "source_id": "europepmc"
+        },
+        "pmcid": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": null,
+          "source_field": "pmcid",
+          "source_id": "europepmc"
+        },
+        "pmid": {
+          "normalized_value": "111",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "111",
+          "source_field": "pmid",
+          "source_id": "europepmc"
+        },
+        "references": {
+          "normalized_value": [],
+          "present": false,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": null,
+          "source_field": "references",
+          "source_id": "europepmc"
+        },
+        "title": {
+          "normalized_value": "Intervention A in adults with condition X",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "Intervention A in adults with condition X",
+          "source_field": "title",
+          "source_id": "europepmc"
+        },
+        "type": {
+          "normalized_value": "[\"Journal Article\"]",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": [
+            "Journal Article"
+          ],
+          "source_field": "pubTypeList.pubType",
+          "source_id": "europepmc"
+        },
+        "url": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": null,
+          "source_field": "url",
+          "source_id": "europepmc"
+        },
+        "year": {
+          "normalized_value": 2024,
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[0]",
+          "raw_value": "2024",
+          "source_field": "pubYear",
+          "source_id": "europepmc"
+        }
+      },
+      "query_id": "q2",
+      "raw": {
+        "authorString": "Example A",
+        "doi": "10.0000/ALPHA",
+        "id": "111",
+        "journalInfo": {
+          "journal": {
+            "title": "Journal X"
+          },
+          "yearOfPublication": 2024
+        },
+        "pmid": "111",
+        "pubTypeList": {
+          "pubType": [
+            "Journal Article"
+          ]
+        },
+        "pubYear": "2024",
+        "source": "MED",
+        "title": "Intervention A in adults with condition X"
+      },
+      "raw_pointer": "europepmc:q2:records[0]",
+      "record_id": "111",
+      "source_id": "europepmc",
+      "source_type": "europepmc"
+    },
+    {
+      "fields": {
+        "abstract": "",
+        "authors": [
+          "Carol Demo"
+        ],
+        "doi": "10.0000/gamma",
+        "journal": "Journal Z",
+        "pmcid": "",
+        "pmid": "222",
+        "references": [],
+        "title": "A review of condition X",
+        "type": "",
+        "url": "",
+        "year": 2022
+      },
+      "provenance": {
+        "abstract": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": null,
+          "source_field": "abstractText",
+          "source_id": "europepmc"
+        },
+        "authors": {
+          "normalized_value": [
+            "Carol Demo"
+          ],
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "Carol Demo",
+          "source_field": "authorString",
+          "source_id": "europepmc"
+        },
+        "doi": {
+          "normalized_value": "10.0000/gamma",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "10.0000/gamma",
+          "source_field": "doi",
+          "source_id": "europepmc"
+        },
+        "journal": {
+          "normalized_value": "Journal Z",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "Journal Z",
+          "source_field": "journalInfo.journal.title",
+          "source_id": "europepmc"
+        },
+        "pmcid": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": null,
+          "source_field": "pmcid",
+          "source_id": "europepmc"
+        },
+        "pmid": {
+          "normalized_value": "222",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "222",
+          "source_field": "pmid",
+          "source_id": "europepmc"
+        },
+        "references": {
+          "normalized_value": [],
+          "present": false,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": null,
+          "source_field": "references",
+          "source_id": "europepmc"
+        },
+        "title": {
+          "normalized_value": "A review of condition X",
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "A review of condition X",
+          "source_field": "title",
+          "source_id": "europepmc"
+        },
+        "type": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": null,
+          "source_field": "pubTypeList.pubType",
+          "source_id": "europepmc"
+        },
+        "url": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": null,
+          "source_field": "url",
+          "source_id": "europepmc"
+        },
+        "year": {
+          "normalized_value": 2022,
+          "present": true,
+          "raw_pointer": "europepmc:q2:records[1]",
+          "raw_value": "2022",
+          "source_field": "pubYear",
+          "source_id": "europepmc"
+        }
+      },
+      "query_id": "q2",
+      "raw": {
+        "authorString": "Carol Demo",
+        "doi": "10.0000/gamma",
+        "id": "222",
+        "journalInfo": {
+          "journal": {
+            "title": "Journal Z"
+          },
+          "yearOfPublication": 2022
+        },
+        "pmid": "222",
+        "pubYear": "2022",
+        "source": "MED",
+        "title": "A review of condition X"
+      },
+      "raw_pointer": "europepmc:q2:records[1]",
+      "record_id": "222",
+      "source_id": "europepmc",
+      "source_type": "europepmc"
+    },
+    {
+      "fields": {
+        "abstract": "",
+        "authors": [
+          "Alice Example"
+        ],
+        "doi": "10.0000/alpha",
+        "journal": "",
+        "pmcid": "",
+        "pmid": "",
+        "references": [],
+        "title": "Intervention A in adults with condition X",
+        "type": "",
+        "url": "",
+        "year": 2024
+      },
+      "provenance": {
+        "abstract": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": null,
+          "source_field": "abstract",
+          "source_id": "publisher"
+        },
+        "authors": {
+          "normalized_value": [
+            "Alice Example"
+          ],
+          "present": true,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": [
+            "Alice Example"
+          ],
+          "source_field": "creators",
+          "source_id": "publisher"
+        },
+        "doi": {
+          "normalized_value": "10.0000/alpha",
+          "present": true,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": "10.0000/alpha",
+          "source_field": "doi",
+          "source_id": "publisher"
+        },
+        "journal": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": null,
+          "source_field": "journal",
+          "source_id": "publisher"
+        },
+        "pmcid": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": null,
+          "source_field": "pmcid",
+          "source_id": "publisher"
+        },
+        "pmid": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": null,
+          "source_field": "pmid",
+          "source_id": "publisher"
+        },
+        "references": {
+          "normalized_value": [],
+          "present": false,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": null,
+          "source_field": "references",
+          "source_id": "publisher"
+        },
+        "title": {
+          "normalized_value": "Intervention A in adults with condition X",
+          "present": true,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": "Intervention A in adults with condition X",
+          "source_field": "headline",
+          "source_id": "publisher"
+        },
+        "type": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": null,
+          "source_field": "type",
+          "source_id": "publisher"
+        },
+        "url": {
+          "normalized_value": "",
+          "present": false,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": null,
+          "source_field": "url",
+          "source_id": "publisher"
+        },
+        "year": {
+          "normalized_value": 2024,
+          "present": true,
+          "raw_pointer": "publisher:q1:records[0]",
+          "raw_value": 2024,
+          "source_field": "publication_year",
+          "source_id": "publisher"
+        }
+      },
+      "query_id": "q1",
+      "raw": {
+        "creators": [
+          "Alice Example"
+        ],
+        "doi": "10.0000/alpha",
+        "headline": "Intervention A in adults with condition X",
+        "publication_year": 2024,
+        "publisher": "Example Press"
+      },
+      "raw_pointer": "publisher:q1:records[0]",
+      "record_id": "10.0000/alpha",
+      "source_id": "publisher",
+      "source_type": "publisher"
+    }
+  ],
+  "reference_graph": {
+    "edge_count": 4,
+    "edges": [
+      {
+        "source": "10.0000/alpha",
+        "target": "10.0000/beta"
+      },
+      {
+        "source": "10.0000/beta",
+        "target": "10.0000/gamma"
+      },
+      {
+        "source": "10.0000/gamma",
+        "target": "10.0000/alpha"
+      },
+      {
+        "source": "10.0000/gamma",
+        "target": "absent-node"
+      }
+    ],
+    "isolated_nodes": [
+      "missing-node"
+    ],
+    "max_depth": 2,
+    "missing_endpoint_nodes": [
+      "absent-node"
+    ],
+    "node_count": 4,
+    "note": "only supplied retained edges; no live citation claim",
+    "traversal": [
+      {
+        "depth": 1,
+        "source": "10.0000/alpha",
+        "target": "10.0000/beta"
+      },
+      {
+        "depth": 2,
+        "source": "10.0000/beta",
+        "target": "10.0000/gamma"
+      }
+    ]
+  },
+  "schema_version": "multi-source-replay-result-v1",
+  "scope": {
+    "global_recall_claim": false,
+    "live_network_requests": 0,
+    "mode": "snapshot_replay"
+  },
+  "skill_version": "1.0.0",
+  "sources": [
+    {
+      "parsed_count": 2,
+      "query_id": "q1",
+      "raw_count": 2,
+      "source_id": "crossref",
+      "status": "ok",
+      "type": "crossref",
+      "warnings": []
+    },
+    {
+      "parsed_count": 2,
+      "query_id": "q2",
+      "raw_count": 2,
+      "source_id": "europepmc",
+      "status": "ok",
+      "type": "europepmc",
+      "warnings": []
+    },
+    {
+      "parsed_count": 1,
+      "query_id": "q1",
+      "raw_count": 1,
+      "source_id": "publisher",
+      "status": "ok",
+      "type": "publisher",
+      "warnings": []
+    }
+  ],
+  "status": "success",
+  "uncertainty": []
+}
