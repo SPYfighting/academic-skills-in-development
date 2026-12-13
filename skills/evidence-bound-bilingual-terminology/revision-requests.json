@@ -12,7 +12,10 @@
   "review_observations": [
     "raw SCTI-T003 says the cell correspondence can be generalized to all integration methods, but E003A/E003C describe the Stuart/Seurat anchor framework and E003B explicitly excludes non-overlapping populations.",
     "raw SCTI-T005 promotes SC3's AUROC/p-value settings to universal necessary thresholds and claims cross-dataset stability; neither generalization is supported by E005A-E005C.",
-    "raw SCTI-T006 omits 'type' from both display names although E006D and the SingleR assignment excerpt specifically concern cell type annotation."
+    "raw SCTI-T006 omits 'type' from both display names although E006D and the SingleR assignment excerpt specifically concern cell type annotation.",
+    "v3: 潘多综述只直接支持规范名批次效应和数据整合；其锚点短引只支持别名，图聚类短引不单独冒充规范名证据。",
+    "v3: 李春雨等、蒋维康等、许涛等、袁佳欣和刘宏德的中文论文分别直接支持整合锚点、细胞聚类、标记基因和细胞类型注释。",
+    "v3: 6个collected中文名均为direct_chinese_usage；无工作译名，SCTI-T007仍pending/missing；没有A/B或分数增益声明。"
   ],
   "revisions": [
     {
@@ -24,7 +27,11 @@
       "set": {
         "zh": "整合锚点",
         "en": "integration anchor",
-        "aliases": ["anchor", "anchors", "锚点"],
+        "aliases": [
+          "anchor",
+          "anchors",
+          "锚点"
+        ],
         "usage_boundary": "这是特定锚点式整合框架中的跨数据集细胞对对应关系，不是所有整合方法或样本配准任务的泛称；非重叠生物群体的细胞不应参与锚点。",
         "chinese_name_basis": "整合锚点 is a curated disambiguating label; 锚点 is directly used for Seurat V3 in SRC-PAN-2021"
       }
@@ -48,8 +55,365 @@
       "set": {
         "zh": "细胞类型注释",
         "en": "cell type annotation",
-        "aliases": ["cell-type annotation", "细胞注释"]
+        "aliases": [
+          "cell-type annotation",
+          "细胞注释"
+        ]
+      }
+    },
+    {
+      "revision_id": "REV-C02-V3-001",
+      "term_id": "SCTI-T001",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "set": {
+        "chinese_name_status": "direct_chinese_usage",
+        "chinese_name_basis": "直接中文用法：批次效应见 E001C（SRC-PAN-2021，§1.1）。",
+        "evidence_ids": [
+          "E001A",
+          "E001B",
+          "E001C"
+        ]
+      }
+    },
+    {
+      "revision_id": "REV-C02-V3-002",
+      "term_id": "SCTI-T002",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "set": {
+        "chinese_name_status": "direct_chinese_usage",
+        "chinese_name_basis": "直接中文用法：数据整合见 E002B（SRC-PAN-2021，引言）。",
+        "evidence_ids": [
+          "E002A",
+          "E002B",
+          "E002C"
+        ]
+      }
+    },
+    {
+      "revision_id": "REV-C02-V3-003",
+      "term_id": "SCTI-T003",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "set": {
+        "chinese_name_status": "direct_chinese_usage",
+        "chinese_name_basis": "直接中文用法：整合锚点见 E003E（SRC-LI-2025，§1.3）；锚点为别名，E003C仅支持别名。",
+        "evidence_ids": [
+          "E003A",
+          "E003B",
+          "E003C",
+          "E003D",
+          "E003E"
+        ]
+      }
+    },
+    {
+      "revision_id": "REV-C02-V3-004",
+      "term_id": "SCTI-T004",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "set": {
+        "chinese_name_status": "direct_chinese_usage",
+        "chinese_name_basis": "直接中文用法：细胞聚类见 E004E（SRC-JIANG-2024，中文摘要）；E004C仅保留中文语境支持。",
+        "evidence_ids": [
+          "E004A",
+          "E004B",
+          "E004C",
+          "E004D",
+          "E004E"
+        ]
+      }
+    },
+    {
+      "revision_id": "REV-C02-V3-005",
+      "term_id": "SCTI-T005",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "set": {
+        "chinese_name_status": "direct_chinese_usage",
+        "chinese_name_basis": "直接中文用法：标记基因见 E005D（SRC-XU-2020，中文摘要），不再标为仅整理者翻译。",
+        "evidence_ids": [
+          "E005A",
+          "E005B",
+          "E005C",
+          "E005D"
+        ]
+      }
+    },
+    {
+      "revision_id": "REV-C02-V3-006",
+      "term_id": "SCTI-T006",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "set": {
+        "chinese_name_status": "direct_chinese_usage",
+        "chinese_name_basis": "直接中文用法：细胞类型注释见 E006E（SRC-YUAN-2025，中文摘要及关键词）。",
+        "evidence_ids": [
+          "E006A",
+          "E006B",
+          "E006C",
+          "E006D",
+          "E006E"
+        ]
       }
     }
-  ]
+  ],
+  "source_additions": [
+    {
+      "source_type": "original_research",
+      "access_status": "read",
+      "retrieval_date": "2026-12-13",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch",
+        "read",
+        "grep"
+      ],
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "language": "zh",
+      "source_id": "SRC-LI-2025",
+      "title": "基于免疫细胞微环境分析不同心肌病的异质性 / Identification of heterogeneity in different cardiomyopathies based on immune cell microenvironment",
+      "authors": [
+        "李春雨",
+        "何思宇",
+        "胡桑宇",
+        "彭鲁英",
+        "李丽"
+      ],
+      "year": 2025,
+      "journal": "同济大学学报（医学版） / Journal of Tongji University (Medical Science)",
+      "volume_issue_pages": "46(2):174-184",
+      "doi": "10.12289/j.issn.2097-4345.24290",
+      "doi_url": "https://doi.org/10.12289/j.issn.2097-4345.24290",
+      "url": "https://tjyxxb.ijournals.cn/tjyxxb/article/html/20250204",
+      "read_scope": "Publisher Chinese HTML Abstract, Introduction, Materials and Methods §1.1–1.7, Results, Discussion and references; journal issue metadata and DOI landing Abstract. Relevant stored excerpt is §1.3; no claim of PDF reading.",
+      "excerpts": [
+        {
+          "excerpt_id": "LI-1.3-ANCHOR",
+          "locator": "§1.3 ScRNA-seq数据整合, paragraph 1",
+          "text": "使用“FindIn-tegrationAnchors”功能在不同样本之间找到整合锚点,将“dims”参数设置为30。"
+        }
+      ]
+    },
+    {
+      "source_type": "original_research",
+      "access_status": "read",
+      "retrieval_date": "2026-12-13",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch",
+        "read",
+        "grep"
+      ],
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "language": "zh",
+      "source_id": "SRC-JIANG-2024",
+      "title": "联合对比学习与图神经网络的自优化单细胞聚类 / Self-optimizing Single-cell Clustering with Contrastive Learning and Graph Neural Network",
+      "authors": [
+        "蒋维康 / Wei-Kang Jiang",
+        "王劲贤 / Jin-Xian Wang"
+      ],
+      "year": 2024,
+      "journal": "计算机系统应用 / Computer Systems & Applications",
+      "volume_issue_pages": "33(9):1-13",
+      "doi": "10.15888/j.cnki.csa.009638",
+      "doi_url": "https://doi.org/10.15888/j.cnki.csa.009638",
+      "url": "https://www.c-s-a.org.cn/csa/article/issue/2024_9",
+      "read_scope": "Official journal 2024 issue 9 table of contents: title, authors, volume/issue/pages, DOI and complete Chinese Abstract; DOI landing title/authors/DOI. Abstract only for the stored Chinese-name quotation; full article was not read through web_fetch.",
+      "excerpts": [
+        {
+          "excerpt_id": "JIANG-ABS-CLUSTER",
+          "locator": "中文摘要, sentence 1",
+          "text": "单细胞 RNA测序技术(single-cell RNA sequencing, scRNA-seq)在单个细胞的水平上对转录组进行高通量测序分析, 其核心应用是识别具有不同功能的细胞亚群, 通常基于细胞聚类来完成."
+        }
+      ]
+    },
+    {
+      "source_type": "original_research",
+      "access_status": "read",
+      "retrieval_date": "2026-12-13",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch",
+        "read",
+        "grep"
+      ],
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "language": "zh",
+      "source_id": "SRC-XU-2020",
+      "title": "基于单细胞测序分析三阴性乳腺癌中巨噬细胞标记基因及其功能 / Analysis of macrophage marker genes and their functions in triple negative breast cancer based on single cell sequencing",
+      "authors": [
+        "许涛",
+        "杨军",
+        "韩咏",
+        "祝佩瑶",
+        "杨勇",
+        "韩亚东",
+        "庄磊",
+        "王人颢",
+        "宋军",
+        "张斌"
+      ],
+      "year": 2020,
+      "journal": "医学研究生学报 / Journal of Medical Postgraduates",
+      "volume_issue_pages": "33(7):715-719",
+      "doi": "10.16571/j.cnki.1008-8199.2020.07.008",
+      "doi_url": "https://doi.org/10.16571/j.cnki.1008-8199.2020.07.008",
+      "url": "https://search.napstic.cn/literature/periodical/010yxyjsxb202007008",
+      "read_scope": "National Science and Technology Journal Platform / National Academic Search title, authors, complete Chinese Abstract and citation metadata; DOI landing title/authors/DOI. Abstract only for the stored Chinese-name quotation; full article was not read.",
+      "excerpts": [
+        {
+          "excerpt_id": "XU-ABS-MARKER",
+          "locator": "中文摘要, 方法, sentence 1",
+          "text": "运用GEO数据库下载数据集GSE118389获得所需的单细胞数据,并利用PCA和t-SNE的降维,获得15个亚群细胞,进而获得不同亚群细胞的标记基因."
+        }
+      ]
+    },
+    {
+      "source_type": "original_research",
+      "access_status": "read",
+      "retrieval_date": "2026-12-13",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch",
+        "read",
+        "grep"
+      ],
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "language": "zh",
+      "source_id": "SRC-YUAN-2025",
+      "title": "scTransformer:一种基于深度学习的单细胞类型识别方法 / scTransformer: A deep learning based method for single cell type annotation",
+      "authors": [
+        "袁佳欣 / Jiaxin Yuan",
+        "刘宏德 / Hongde Liu"
+      ],
+      "year": 2025,
+      "journal": "生物信息学 / Chinese Journal of Bioinformatics",
+      "volume_issue_pages": "23(2):96-110",
+      "doi": "10.12113/202402008",
+      "doi_url": "https://doi.org/10.12113/202402008",
+      "url": "https://doi.org/10.12113/202402008",
+      "read_scope": "DOI landing complete Chinese/English citation metadata, Chinese Abstract, Chinese keywords, English Abstract and English keywords; National Science and Technology Journal Platform and Wanfang records cross-checked. Abstract/keywords only for the stored Chinese-name quotation; full article was not read.",
+      "excerpts": [
+        {
+          "excerpt_id": "YUAN-ABS-ANNOTATION",
+          "locator": "中文摘要, sentence 1; 关键词",
+          "text": "细胞类型注释是单细胞RNA测序(scRNA-Seq)分析的基本任务。"
+        }
+      ]
+    }
+  ],
+  "evidence_additions": [
+    {
+      "evidence_id": "E003E",
+      "term_ids": [
+        "SCTI-T003"
+      ],
+      "source_id": "SRC-LI-2025",
+      "excerpt_id": "LI-1.3-ANCHOR",
+      "quote": "在不同样本之间找到整合锚点",
+      "locator": "§1.3 ScRNA-seq数据整合, paragraph 1",
+      "read_scope": "Publisher Chinese HTML §1.3 read in full within Materials and Methods; Abstract, Introduction, Results and Discussion also read.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "zh_name"
+      ]
+    },
+    {
+      "evidence_id": "E004E",
+      "term_ids": [
+        "SCTI-T004"
+      ],
+      "source_id": "SRC-JIANG-2024",
+      "excerpt_id": "JIANG-ABS-CLUSTER",
+      "quote": "通常基于细胞聚类来完成",
+      "locator": "中文摘要, sentence 1",
+      "read_scope": "Official journal complete Chinese Abstract and citation metadata read; full article not read through web_fetch.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "zh_name"
+      ]
+    },
+    {
+      "evidence_id": "E005D",
+      "term_ids": [
+        "SCTI-T005"
+      ],
+      "source_id": "SRC-XU-2020",
+      "excerpt_id": "XU-ABS-MARKER",
+      "quote": "获得15个亚群细胞,进而获得不同亚群细胞的标记基因",
+      "locator": "中文摘要, 方法, sentence 1",
+      "read_scope": "National Academic Search complete Chinese Abstract and citation metadata read; full article not read.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "zh_name"
+      ]
+    },
+    {
+      "evidence_id": "E006E",
+      "term_ids": [
+        "SCTI-T006"
+      ],
+      "source_id": "SRC-YUAN-2025",
+      "excerpt_id": "YUAN-ABS-ANNOTATION",
+      "quote": "细胞类型注释是单细胞RNA测序(scRNA-Seq)分析的基本任务",
+      "locator": "中文摘要, sentence 1; 关键词 also lists 细胞类型注释",
+      "read_scope": "DOI landing Chinese Abstract and keywords read in full; English citation and Abstract also read; full article not read.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "zh_name"
+      ]
+    }
+  ],
+  "evidence_revisions": [
+    {
+      "evidence_id": "E003C",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "set": {
+        "supports": [
+          "zh_alias",
+          "definition"
+        ]
+      },
+      "reason": "潘多短引直接出现的是别名‘锚点’，不是完整规范名‘整合锚点’；规范名由新增 E003E 独立支持。"
+    },
+    {
+      "evidence_id": "E004C",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "set": {
+        "supports": [
+          "zh_context",
+          "definition"
+        ]
+      },
+      "reason": "潘多短引中的‘细胞聚类在一起’是谓词性语境串，不单独冒充规范名证据；规范名由新增 E004E 的‘基于细胞聚类’支持。"
+    }
+  ],
+  "v3_augmentation": {
+    "created_on": "2026-12-13",
+    "created_after": "Actual web research, reading of saved source extracts, and review of v2 final against the first preserved C02 raw chain",
+    "variable": "independent Chinese-literature evidence coverage for the six existing canonical Chinese names only",
+    "evidence_summary": "work/中文证据摘要.md",
+    "source_additions": 4,
+    "evidence_additions": 4,
+    "evidence_revisions": 2,
+    "term_revisions": 6,
+    "terms_added": 0,
+    "chinese_names_changed": 0,
+    "definitions_or_boundaries_changed": 0,
+    "fair_ab": false
+  }
 }

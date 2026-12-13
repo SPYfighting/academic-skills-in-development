@@ -68,6 +68,98 @@
       "reason": "candidate conserved in the curated output"
     },
     {
+      "action": "add_evidence",
+      "evidence_id": "E003E",
+      "new_value": {
+        "term_ids": [
+          "SCTI-T003"
+        ],
+        "source_id": "SRC-LI-2025",
+        "supports": [
+          "zh_name"
+        ]
+      },
+      "reason": "direct Chinese usage actually read and recorded with quote/locator/read_scope"
+    },
+    {
+      "action": "add_evidence",
+      "evidence_id": "E004E",
+      "new_value": {
+        "term_ids": [
+          "SCTI-T004"
+        ],
+        "source_id": "SRC-JIANG-2024",
+        "supports": [
+          "zh_name"
+        ]
+      },
+      "reason": "direct Chinese usage actually read and recorded with quote/locator/read_scope"
+    },
+    {
+      "action": "add_evidence",
+      "evidence_id": "E005D",
+      "new_value": {
+        "term_ids": [
+          "SCTI-T005"
+        ],
+        "source_id": "SRC-XU-2020",
+        "supports": [
+          "zh_name"
+        ]
+      },
+      "reason": "direct Chinese usage actually read and recorded with quote/locator/read_scope"
+    },
+    {
+      "action": "add_evidence",
+      "evidence_id": "E006E",
+      "new_value": {
+        "term_ids": [
+          "SCTI-T006"
+        ],
+        "source_id": "SRC-YUAN-2025",
+        "supports": [
+          "zh_name"
+        ]
+      },
+      "reason": "direct Chinese usage actually read and recorded with quote/locator/read_scope"
+    },
+    {
+      "action": "add_source",
+      "source_id": "SRC-LI-2025",
+      "new_value": {
+        "doi": "10.12289/j.issn.2097-4345.24290",
+        "title": "基于免疫细胞微环境分析不同心肌病的异质性 / Identification of heterogeneity in different cardiomyopathies based on immune cell microenvironment"
+      },
+      "reason": "post-raw direct Chinese-name evidence augmentation"
+    },
+    {
+      "action": "add_source",
+      "source_id": "SRC-JIANG-2024",
+      "new_value": {
+        "doi": "10.15888/j.cnki.csa.009638",
+        "title": "联合对比学习与图神经网络的自优化单细胞聚类 / Self-optimizing Single-cell Clustering with Contrastive Learning and Graph Neural Network"
+      },
+      "reason": "post-raw direct Chinese-name evidence augmentation"
+    },
+    {
+      "action": "add_source",
+      "source_id": "SRC-XU-2020",
+      "new_value": {
+        "doi": "10.16571/j.cnki.1008-8199.2020.07.008",
+        "title": "基于单细胞测序分析三阴性乳腺癌中巨噬细胞标记基因及其功能 / Analysis of macrophage marker genes and their functions in triple negative breast cancer based on single cell sequencing"
+      },
+      "reason": "post-raw direct Chinese-name evidence augmentation"
+    },
+    {
+      "action": "add_source",
+      "source_id": "SRC-YUAN-2025",
+      "new_value": {
+        "doi": "10.12113/202402008",
+        "title": "scTransformer:一种基于深度学习的单细胞类型识别方法 / scTransformer: A deep learning based method for single cell type annotation"
+      },
+      "reason": "post-raw direct Chinese-name evidence augmentation"
+    },
+    {
       "action": "retain_pending",
       "term_id": "SCTI-T007",
       "new_value": {
@@ -76,6 +168,46 @@
         "status": "pending"
       },
       "reason": "五个来源卡中的短摘录支持细胞类型注释，但没有定义细胞类型本体标识符、给出本体标识映射或说明其与标签迁移的边界；不能从 annotation 推断 ontology identifier。"
+    },
+    {
+      "action": "revise",
+      "revision_id": "REV-C02-V3-001",
+      "term_id": "SCTI-T001",
+      "fields": [
+        {
+          "field": "chinese_name_status",
+          "old_value": null,
+          "new_value": "direct_chinese_usage"
+        },
+        {
+          "field": "chinese_name_basis",
+          "old_value": "direct Chinese usage in SRC-PAN-2021",
+          "new_value": "直接中文用法：批次效应见 E001C（SRC-PAN-2021，§1.1）。"
+        }
+      ],
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reviewed_at": "2026-12-13"
+    },
+    {
+      "action": "revise",
+      "revision_id": "REV-C02-V3-002",
+      "term_id": "SCTI-T002",
+      "fields": [
+        {
+          "field": "chinese_name_status",
+          "old_value": null,
+          "new_value": "direct_chinese_usage"
+        },
+        {
+          "field": "chinese_name_basis",
+          "old_value": "direct Chinese usage and definition in SRC-PAN-2021",
+          "new_value": "直接中文用法：数据整合见 E002B（SRC-PAN-2021，引言）。"
+        }
+      ],
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reviewed_at": "2026-12-13"
     },
     {
       "action": "revise",
@@ -118,6 +250,78 @@
     },
     {
       "action": "revise",
+      "revision_id": "REV-C02-V3-003",
+      "term_id": "SCTI-T003",
+      "fields": [
+        {
+          "field": "chinese_name_status",
+          "old_value": null,
+          "new_value": "direct_chinese_usage"
+        },
+        {
+          "field": "chinese_name_basis",
+          "old_value": "整合锚点 is a curated disambiguating label; 锚点 is directly used for Seurat V3 in SRC-PAN-2021",
+          "new_value": "直接中文用法：整合锚点见 E003E（SRC-LI-2025，§1.3）；锚点为别名，E003C仅支持别名。"
+        },
+        {
+          "field": "evidence_ids",
+          "old_value": [
+            "E003A",
+            "E003B",
+            "E003C",
+            "E003D"
+          ],
+          "new_value": [
+            "E003A",
+            "E003B",
+            "E003C",
+            "E003D",
+            "E003E"
+          ]
+        }
+      ],
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reviewed_at": "2026-12-13"
+    },
+    {
+      "action": "revise",
+      "revision_id": "REV-C02-V3-004",
+      "term_id": "SCTI-T004",
+      "fields": [
+        {
+          "field": "chinese_name_status",
+          "old_value": null,
+          "new_value": "direct_chinese_usage"
+        },
+        {
+          "field": "chinese_name_basis",
+          "old_value": "curated compositional label informed by Chinese graph-clustering usage in SRC-PAN-2021",
+          "new_value": "直接中文用法：细胞聚类见 E004E（SRC-JIANG-2024，中文摘要）；E004C仅保留中文语境支持。"
+        },
+        {
+          "field": "evidence_ids",
+          "old_value": [
+            "E004A",
+            "E004B",
+            "E004C",
+            "E004D"
+          ],
+          "new_value": [
+            "E004A",
+            "E004B",
+            "E004C",
+            "E004D",
+            "E004E"
+          ]
+        }
+      ],
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reviewed_at": "2026-12-13"
+    },
+    {
+      "action": "revise",
       "revision_id": "REV-C02-002",
       "term_id": "SCTI-T005",
       "fields": [
@@ -129,6 +333,40 @@
       ],
       "reason": "首轮raw把SC3论文的方法阈值外推为通用必要条件并断言跨数据集稳定性；E005B只报告SC3设定，E005C还提示聚类后差异表达p值仅用于排序。",
       "reviewer": "Kimi delegated curating agent post-raw semantic review",
+      "reviewed_at": "2026-12-13"
+    },
+    {
+      "action": "revise",
+      "revision_id": "REV-C02-V3-005",
+      "term_id": "SCTI-T005",
+      "fields": [
+        {
+          "field": "chinese_name_status",
+          "old_value": null,
+          "new_value": "direct_chinese_usage"
+        },
+        {
+          "field": "chinese_name_basis",
+          "old_value": "curated translation; 标志基因 retained as an alias; no direct bilingual wording claimed",
+          "new_value": "直接中文用法：标记基因见 E005D（SRC-XU-2020，中文摘要），不再标为仅整理者翻译。"
+        },
+        {
+          "field": "evidence_ids",
+          "old_value": [
+            "E005A",
+            "E005B",
+            "E005C"
+          ],
+          "new_value": [
+            "E005A",
+            "E005B",
+            "E005C",
+            "E005D"
+          ]
+        }
+      ],
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
       "reviewed_at": "2026-12-13"
     },
     {
@@ -158,9 +396,85 @@
       "reason": "首轮raw规范名省略‘类型’，比E006D及SingleR赋型证据更宽；规范名应准确限定为细胞类型注释，同时保留旧词形作别名。",
       "reviewer": "Kimi delegated curating agent post-raw semantic review",
       "reviewed_at": "2026-12-13"
+    },
+    {
+      "action": "revise",
+      "revision_id": "REV-C02-V3-006",
+      "term_id": "SCTI-T006",
+      "fields": [
+        {
+          "field": "chinese_name_status",
+          "old_value": null,
+          "new_value": "direct_chinese_usage"
+        },
+        {
+          "field": "chinese_name_basis",
+          "old_value": "curated compositional translation from the English SingleR method context",
+          "new_value": "直接中文用法：细胞类型注释见 E006E（SRC-YUAN-2025，中文摘要及关键词）。"
+        },
+        {
+          "field": "evidence_ids",
+          "old_value": [
+            "E006A",
+            "E006B",
+            "E006C",
+            "E006D"
+          ],
+          "new_value": [
+            "E006A",
+            "E006B",
+            "E006C",
+            "E006D",
+            "E006E"
+          ]
+        }
+      ],
+      "reason": "v3唯一变量：以实际检索和读取的中文论文逐项补充规范中文名直接用法证据；中文名、定义、边界和收录状态不变。",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reviewed_at": "2026-12-13"
+    },
+    {
+      "action": "revise_evidence",
+      "evidence_id": "E003C",
+      "fields": [
+        {
+          "field": "supports",
+          "old_value": [
+            "zh_name",
+            "definition"
+          ],
+          "new_value": [
+            "zh_alias",
+            "definition"
+          ]
+        }
+      ],
+      "reason": "潘多短引直接出现的是别名‘锚点’，不是完整规范名‘整合锚点’；规范名由新增 E003E 独立支持。",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reviewed_at": "2026-12-13"
+    },
+    {
+      "action": "revise_evidence",
+      "evidence_id": "E004C",
+      "fields": [
+        {
+          "field": "supports",
+          "old_value": [
+            "zh_name",
+            "definition"
+          ],
+          "new_value": [
+            "zh_context",
+            "definition"
+          ]
+        }
+      ],
+      "reason": "潘多短引中的‘细胞聚类在一起’是谓词性语境串，不单独冒充规范名证据；规范名由新增 E004E 的‘基于细胞聚类’支持。",
+      "reviewer": "Kimi delegated Chinese-evidence reviewer",
+      "reviewed_at": "2026-12-13"
     }
   ],
-  "change_count": 10,
+  "change_count": 26,
   "revision_policy": "applied",
   "conservation": {
     "input_candidate_count": 7,
@@ -168,8 +482,8 @@
     "pending_count": 1,
     "merged_away_count": 0,
     "accounted_count": 7,
-    "input_source_record_count": 5,
-    "canonical_source_count": 5,
+    "input_source_record_count": 9,
+    "canonical_source_count": 9,
     "merged_source_entrance_count": 0,
     "ok": true
   }

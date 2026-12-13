@@ -4,7 +4,7 @@
 
 - challenge：`challenge-f2630d48`；ARMI：`ARMI:2612.000023v1`。
 - 第一阶段未参加。
-- v1 最终 **96/100**；v2 attempt `159322`、job `129494` 已于 2026-12-13 正式提交，配额 **2/5**，当前 `submitted / queued`、`scoreIsFinal=false`。
+- v2 attempt `159322` 最终 **97/100**，较 v1=96 **+1**，`scoreIsFinal=true`，成为当前冠军；配额 2/5。无新的低风险单变量假设，本轮停止，不提交 v3。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `scientific-figure-label-layout-v1.0.0`；22/22 合成回归，trace 199/199 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `524437b038de24cc0ec2f128f262d35caeb0500916f374db530cea3a15753365`，已归档；真实 Harness 样例的非目标保护失败仅作风险证据，不是平台成绩。
 

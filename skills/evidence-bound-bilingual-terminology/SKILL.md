@@ -56,7 +56,7 @@ Declare the narrow domain, concept themes, target quantity and network condition
 
 For every candidate, separate the stable ID from its display names. Record a short verbatim quotation, `source_id`, `excerpt_id`, a specific locator such as `Abstract sentence 1` or a named Methods paragraph, and the actual reading range. Mark `abstract_direct` versus `full_text_direct`.
 
-Write definitions as source-backed paraphrases, not as quotations. State method-specific limits, input/output type, assumptions, and distinctions from neighboring concepts. A Chinese label without direct Chinese usage evidence must be marked as a curated translation.
+Write definitions as source-backed paraphrases, not as quotations. State method-specific limits, input/output type, assumptions, and distinctions from neighboring concepts. A Chinese label with an actually read Chinese quotation containing the complete canonical name may be marked `direct_chinese_usage`; otherwise mark it explicitly as `工作译名` / `working_translation` and retain the limitation or pending state. English concept evidence and alias-only/context-only Chinese quotations do not prove the canonical Chinese name.
 
 If the English concept, Chinese correspondence, definition or boundary cannot be supported, put it in `pending`; never pad the table to reach the target.
 
@@ -82,7 +82,7 @@ python3 "$SKILL_DIR/scripts/terminology.py" --input /input/input.json --curation
 python3 "$SKILL_DIR/scripts/terminology.py" --input /input/input.json --curation /input/curation.json --revision-requests /input/revision-requests.json --output /app/output
 ```
 
-The first run has `revision_policy: none_declared_initial_build`; it is not a skip flag. The final run has `revision_policy: applied`, records the external request hash, and preserves every changed field's old/new values. QA recomputes all five binding hashes and fails closed on substitution.
+The first run has `revision_policy: none_declared_initial_build`; it is not a skip flag. The final run has `revision_policy: applied`, records the external request hash, and preserves every changed field's old/new values. QA recomputes all five binding hashes and fails closed on substitution. Post-raw evidence-only augmentation may use the same request file's `source_additions`, `evidence_additions`, `evidence_revisions`, and term revisions; these are deterministically logged and do not rewrite the public input, initial curation, or raw output.
 
 C03 uses the same order with its request-only input and independent maintenance curation:
 
@@ -100,7 +100,7 @@ For C03, QA also rejects prewritten input outcomes/merges/revisions, missing ind
 python3 "$SKILL_DIR/scripts/qa.py" --case-dir /app/output --input /input/input.json --curation /input/curation.json --revision-requests /input/revision-requests.json --json /app/work/qa-report.json
 ```
 
-QA fails on dangling term/evidence/source links, malformed or duplicate stable IDs, unmerged duplicate canonical names, absent pending reasons, non-read evidence sources, non-DOI-URL citations, quotations not found in the stored excerpt, missing merge destinations, request omissions, input-hash mismatch, or broken term/source conservation.
+QA fails on dangling term/evidence/source links, malformed or duplicate stable IDs, unmerged duplicate canonical names, absent pending reasons, non-read evidence sources, non-DOI-URL citations, quotations not found in the stored excerpt, missing merge destinations, request omissions, input-hash mismatch, or broken term/source conservation. For `direct_chinese_usage`, QA additionally requires a linked `zh_name` quotation containing the complete canonical Chinese name; working translations must be explicitly marked `工作译名`.
 
 `ok: true` is structural and quotation-consistency evidence only. It is not proof of semantic correctness, full-text review, domain coverage, or quality/efficiency improvement. Pending items make the case result `partial` even when QA passes.
 
@@ -122,7 +122,7 @@ QA fails on dangling term/evidence/source links, malformed or duplicate stable I
 - `references/evidence-rules.md`: semantic review and evidence-strength rules.
 - Root source-only `input.json`: frozen public C02 task with no answer table.
 - Root `curation.json`: the Agent's independent first-pass semantic intermediate, without revisions.
-- Root `revision-requests.json`: three post-raw review requests bound to the exact input, curation and raw artifacts.
+- Root `revision-requests.json`: the original three post-raw semantic revisions plus the v3 hash-bound Chinese-evidence augmentation (four sources, four evidence records, two evidence-scope corrections and six term-status revisions), bound to the exact input, curation and raw artifacts.
 - `raw-output/`: actual first Agent C02 build with no revisions and no skip flag.
 - `cases/C01/`: frozen self-created audit input and actual output.
 - `cases/C03/input.json`: immutable legacy/sources/evidence and six requests without final answers; `cases/C03/output/`: post-review final.

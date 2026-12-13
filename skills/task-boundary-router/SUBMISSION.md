@@ -8,19 +8,19 @@
 
 # 好作品
 
-- `SKILL.md`：规定当前轮视图、逐件内部路由、忠实动作保护、局部授权和恰当澄清；将用户可见主响应的实际执行置于首位，逐件显式完成翻译、摘录、判断或局部编辑。
-- `references/route-card.md`：说明轻量路由字段、来源 ID、状态与不确定性。
+- `SKILL.md`：规定当前轮视图、逐件路由、跨轮紧凑状态继承账本、忠实动作保护、局部授权、恰当澄清和真实主响应。
+- `references/route-card.md`：说明轻量路由字段、来源 ID、状态与不确定性，以及逐件紧凑状态账本的继承、显式切换和授权边界。
 - `scripts/boundary_router.py`：仅标准库；`card` 对显式当前/历史来源求哈希并补全 Agent 路由，`finalize` 检查结构和来源身份后原样汇总真实响应，`render` 逐字输出 `result.text`。
 - `scripts/package_audit.py`：检查文本类型、UTF-8、数量/大小、根文件、frontmatter、唯一 smoke、双路径初始化与明显凭证。
 - `examples/`：公开题面同轮引文与投稿正文场景的合成 smoke，不冒充固定案例。
 - `README.md`、`CHANGELOG.md`、`LICENSE`、`NOTICE.md`、`GITHUB_URL.txt`：使用、版本、许可与拟发布信息。
 
-核心优先级是先完成当前明确请求的实际交付；路由卡仅内部辅助，不用元说明或统一清稿代替正文。当前附件显式标识与同例稳定历史用于逐项对应来源、版本和范围；历史动作不自动延续，同源忠实件和投稿件独立生成。只有动作或对象实质不唯一才提问，公开 C03 模式仅 T02 澄清，其他明确请求直接做。动态结果保留 `case_id/result/evidence/status/uncertainties`，没有独立决策通道时 `decision` 为 `null`。真实主响应必须由外部 Agent 提供，脚本不生成正文。
+核心优先级是当前明确请求，其次是当前附件显式标识与同例稳定历史。v3 新增同案例内的紧凑状态继承账本：逐交付件记录已完成动作及实际 `source/version/scope`，当前轮只覆盖明确改变的字段，未改变字段继承；回到最初源或改用新版源必须显式切换。账本仅内部辅助，不能创造编辑授权、合并同轮 sibling 交付件或消除用途歧义。同源忠实件和投稿件独立生成；只有动作或对象实质不唯一才提问，其他明确请求直接做。动态结果保留 `case_id/result/evidence/status/uncertainties`，没有独立决策通道时 `decision` 为 `null`。
 
 # 好效果
 
-v2 的本地验证使用公开题面所示场景的自备合成材料和外部手工编写的代表性自然主响应，不是官方固定案例、模型生成、模型 A/B 或平台评分。聚焦检查“只给路由/元说明”负例与“同轮引文 + 清稿/忠实翻译”正例，并复查只判断、局部授权、C03 四回合仅 T02 澄清、当前来源/版本/范围对应和未来附件不提前出现。路由负例由自检的语义断言拒绝；打包脚本仍只原样捕获，不自动修补或生成正文。
+实现后的本地验证使用公开题面所示场景的自备合成材料、手工状态转换和手工代表性自然主响应，不是官方固定案例、模型 A/B 或平台评分。聚焦覆盖 C03 T01—T04 的逐件账本、仅 T02 澄清、T03 最初源与 T04 新版源显式切换；同轮引文与投稿正文的独立状态；只判断不继承此前编辑动作；局部授权；错误旧源继承负例；以及未来 `editor-source-v2.json` 在 T04 前不可见。另核对两个脚本和其余 11 个未改文件与 v1 字节一致。
 
-最终简化回归 **6/6 通过、0 失败**；共享 `preflight_pkg.py --smoke` 静态审计 **0 error、0 warning**，17 个文本文件，空工作目录和只读 Skill 副本中的 smoke 通过；runner 生成的当前 role/content 执行 trace 经 `playground trace validate` 校验为 **16/16 usable、`valid=true`**。两个脚本与 v1 字节一致。证据见 `work/v2-验证记录.md`、`work/selftest-v2/results.json`、`work/preflight-v2.json` 与 `work/traces/v2.jsonl`。
+最终本地聚焦回归 **5/5 通过、0 失败**；共享 `preflight_pkg.py --smoke` 静态审计 **17 个文本文件、50,932 bytes、最大单文件 14,489 bytes，0 error、0 warning**，空工作目录和只读 Skill 副本中的 smoke 通过；runner 生成的 role/content 执行 trace 经 `playground trace validate` 校验为 **14/14 usable、`valid=true`**。命令和适用边界记录于题目目录 `work/v3-验证记录.md`、`work/selftest-v3/results.json`、`work/preflight-v3.json` 与 `work/traces/v3.jsonl`。这些结果只证明合成状态、软件与手工响应行为，不是 v3 官方分数。
 
-基线 v1 attempt `158511` 最终 **76.6667/100**，无分项摘要；本版不据此声称已知扣分原因、v2 官方分数或 A/B 增益。剩余限制：完整官方输入与 common 契约未获得，本地未运行真实模型同条件 A/B；脚本只能检查结构和来源身份，不能自动证明语义正确、忠实翻译质量或科学内容可靠。`GITHUB_URL.txt` 使用计划 tag `task-boundary-router-v1.1.0`，未执行 Git 发布或匿名 HTTP 验证。
+v1 attempt `158511`=**76.6667**、v2 attempt `159324`=**70** 是已有平台历史结果，v2 相对 v1 **−6.6667** 并已回退；它们不是 v3 得分或增益证据。剩余限制：完整官方输入与 common 契约未获得，本地未运行真实模型同条件 A/B；脚本只能防止结构缺项和来源哈希错配，账本继承语义由 Agent 与本地 fixture 断言核对，不能自动证明忠实翻译质量或科学内容可靠。`GITHUB_URL.txt` 使用计划 tag，未执行 Git 发布或匿名 HTTP 验证。

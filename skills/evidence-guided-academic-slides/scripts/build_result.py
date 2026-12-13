@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 from contract import field_value, get_case_id, get_output_contract, load_json, result_field_specs, write_json
 
 AUTHORITATIVE = {"case_id", "status", "outputs", "sources", "limitations", "uncertainties", "presentation",
-                 "evidence_map", "render_report", "changes", "visual_review", "versions", "edit_report"}
+                 "evidence_map", "render_report", "changes", "visual_review", "versions", "edit_report", "paper_coverage"}
 
 
 def parse_overrides(items):
@@ -121,7 +121,7 @@ def render_limitations(output_dir, render, expected_pages):
 def actual_outputs(output_dir):
     names = ["presentation.pptx", "presentation.pdf", "evidence_index.json", "figure_manifest.json", "evidence_map.json", "evidence_map.md",
              "changes.json", "versions.json", "edit_report.json", "deck_build_report.json", "plan_validation.json",
-             "render_report.json", "visual_review.json", "result.json"]
+             "paper_coverage.json", "paper_coverage.md", "render_report.json", "visual_review.json", "result.json"]
     names.extend(path.name for path in sorted(output_dir.glob("slide-*.png")))
     return [name for name in names if (output_dir / name).is_file() and (output_dir / name).stat().st_size > 0]
 
@@ -172,6 +172,10 @@ def main(argv=None):
             "sources": "evidence_index.json", "visual_review": "visual_review.json", "versions": "versions.json",
             "limitations": limitations, "uncertainties": limitations,
         }
+        if (output_dir / "paper_coverage.json").is_file():
+            result["paper_coverage"] = "paper_coverage.json"
+        else:
+            limitations.append("paper coverage checklist is unavailable; this warning does not invalidate the core PPTX")
         if edit_report is not None:
             result["edit_report"] = "edit_report.json"
         overrides = parse_overrides(args.field)

@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## evidence-bound-bilingual-terminology-v1.2.0 — 2026-12-13
+
+### Changed — independent Chinese-name evidence
+
+- 从完整保留的 v2 复制 v3；唯一变量是六个现有 collected 规范中文名的独立中文文献证据，不增术语、不改中文名、定义、边界或 C03 维护决策。用户给定基线为 v2 attempt `159328`=81、v1=80，v2 commit `63337de2ce2452c374f43e68d104814ccaa6d0f1`；本轮不重新评分。
+- 实际使用 paper_search/web_search/web_fetch 并读取保存文本。批次效应、数据整合复用并复核潘多综述；整合锚点、细胞聚类、标记基因、细胞类型注释分别新增真实 DOI `10.12289/j.issn.2097-4345.24290`、`10.15888/j.cnki.csa.009638`、`10.16571/j.cnki.1008-8199.2020.07.008`、`10.12113/202402008`。
+- 六项均标 `direct_chinese_usage`，无工作译名；每项有精确短引、locator 和实际阅读范围。新增证据只支持 `zh_name`，不冒充定义/边界证据。潘多的“锚点”改标 `zh_alias`，“细胞聚类在一起”改标 `zh_context`，完整规范名由新论文支持。
+- C02 保持 6 collected/1 pending，final 为 9 个独立来源、25 条证据、26 条变化。新增来源/证据和名称状态均置于原哈希绑定的 post-raw `revision-requests.json`，由脚本实际构建 final；公开 input、首轮 curation 和 raw 不改写。
+- QA 新增 `direct_chinese_usage` 必须有完整规范中文名的精确 `zh_name` 短引，工作译名必须显式标记；脚本版本 1.2.0。C03 raw/final 与 C01 核心输出回归通过，T007 继续 pending/missing。
+- 聚焦验证的最终数字见 `SUBMISSION.md` 和 `work/v3-验证记录.md`。未做公平 A/B，不声称分数或质量/效率/稳定性增益；未 Git、未公开发布、未平台提交。
+
 ## evidence-bound-bilingual-terminology-v1.1.0 — 2026-12-13
 
 ### Changed — C03 independent maintenance chain

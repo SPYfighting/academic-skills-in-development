@@ -1,7 +1,7 @@
 # 好任务 — Skill identity
 
 - Slug：`evidence-bound-bilingual-terminology`
-- Tag：`evidence-bound-bilingual-terminology-v1.1.0`
+- Tag：`evidence-bound-bilingual-terminology-v1.2.0`
 - Domain：单细胞转录组数据整合与细胞类型注释
 - Run：`python3 scripts/terminology.py --input <frozen-input.json> --curation <revision-free-agent-curation.json> --revision-requests <post-raw-revision-requests.json> --output <output-dir>`，再用 `scripts/qa.py` 带同样输入独立核验。C01 无需外部 curation；C02/C03 均先 raw、后复核修订，C03 使用独立 maintenance curation。安装后的完整命令见 `SKILL.md`。
 - Entry：`SKILL.md`；`scripts/terminology.py`；`scripts/qa.py`。
@@ -51,7 +51,7 @@
 
 - **收录**：名称、定义和边界必须能回到具体 excerpt/locator；定义是来源支持的改写，精确短引不可改写。证据不足时保留 pending，不从相邻概念推断。
 - **合并**：术语合并保留旧 ID 和证据；同 DOI 的来源入口合并并保留 alias，不增加独立文献数。
-- **修订**：只在 raw 之后提出；每个字段的 old_value 必须等于当前 raw，新值必须等于 final，五哈希不一致即拒绝执行。
+- **修订**：只在 raw 之后提出；每个字段的 old_value 必须等于链上当前修订前状态，新值必须等于 final，五哈希不一致即拒绝执行。证据补充使用同一哈希绑定请求，不改写公开输入、首轮 curation 或 raw。
 - **通过**：构建、独立 QA、扩展自测与 preflight 分别记录，不能以一种结构检查替代另一种检查或外部语义审核。
 
 ## 新案例复用
@@ -63,11 +63,11 @@
 
 ## 实际交付与结果
 
-- 正式 C02：6 条 collected、1 条 pending、5 篇独立文献、21 条证据、10 条变化记录。
+- 正式 C02：6 条 collected、1 条 pending、9 篇独立文献、25 条证据、26 条变化记录。六个规范中文名均为 `direct_chinese_usage`，新增 4 个真实 DOI/4 条中文名证据；没有新增术语或改动中文名、定义、边界。逐项证据见 `work/中文证据摘要.md`。
 - C01：4 条 collected、1 条 pending、4 篇独立来源、14 条证据、1 个重复旧 ID 合并。
 - C03 真实维护链：6 条 collected、1 条 pending、5 篇独立来源、21 条证据、6 项无答案原始请求、1 个术语合并和 1 个来源入口合并；独立 maintenance curation 先落盘，raw 15 条变化，raw 后 1 项别名修订，final 16 条变化。
 - C02 公开 `input.json` 真正 source-only；生成器不预置候选/答案/证据关联/修订。Agent实际阅读22条短摘录后独立写 `curation.json`（无revisions），过程见 `work/agent-curation-session.md`。
-- `raw-output/` 是首次Agent建表的实际未修订输出，无skip标志；raw复核后才形成独立 `revision-requests.json`，绑定input/curation/raw哈希，3项修订前后值保存在根 `changes.json`。
+- `raw-output/` 是首次Agent建表的实际未修订输出，无skip标志；raw复核后才形成独立 `revision-requests.json`，绑定input/curation/raw哈希。v1/v2 的3项语义修订继续保留；v3 在同一 post-raw 请求中追加4个来源、4条证据、2项证据支持范围修正和6项名称状态修订，所有前后值保存在根 `changes.json`，由脚本实际生成 final。
 - C03 公开输入 SHA-256 为 `830abe4701fea710c26cd3f8c8f1b0a0ee27a7f371760f2ffef3fa4582a7dc81`；独立 curation、首次 raw、raw 后修订及 QA 在 `work/C03-maintenance/`，逐来源判断和实际顺序在 `work/agent-maintenance-session.md`。
 - 所有七件产物由 `scripts/terminology.py` 实际执行生成；QA 报告和轨迹保存在任务 `work/`，不属于 Skill 安装包。
 
@@ -76,14 +76,14 @@
 ## 最终检查数字
 
 - 自测：`20` 项通过，`0` 项失败。
-- Shared preflight：文件数 `50`，总字节 `347784`，错误 `0`，警告 `0`。
+- Shared preflight：文件数 `50`，总字节 `397320`，错误 `0`，警告 `0`。
 - 冒烟：通过（Linux/WSL，只读包、空工作目录，`result.json` 含有效 `outputs`）。
-- Trace：本地 JSONL 验证通过（22 条记录、8 个公共构建/QA命令）；WSL 官方 `playground trace validate` 返回 `valid=true`、`jsonl_events=22`、`usable_events=22`。
+- Trace：本地 JSONL 验证通过（23 条记录、8 个公共构建/QA命令）；WSL 官方 `playground trace validate` 返回 `valid=true`、`jsonl_events=23`、`usable_events=23`。
 
 ## 限制
 
 1. `cell type ontology identifier / 细胞类型本体标识符` 缺少本体定义与映射证据，保留 pending/missing；结构 QA 通过不表示学术任务全部完成。
 2. Haghverdi 论文只实际读取摘要、元数据和参考列表；其他全文来源也只读已记录的相关章节，不声称逐字阅读全文。
-3. 中文名区分直接中文用法和整理者翻译；定义是来源支持的改写。结构 QA 不替代领域专家语义复核。
+3. 六个规范中文名均有直接中文用法，但只证明所录中文名称的实际出现，不证明定义/边界或专家译名共识；摘要与正文阅读范围分别记录。结构 QA 不替代领域专家语义复核。
 4. C01/C03 的旧表和请求是明确标注的自建流程材料，不冒充主办方未获得的固定输入；C03 的独立维护决策、raw 和 raw 后修订已真实落盘，但脚本仍不自动完成文献理解。正式真实积累是根 C02。
-5. 无公平 A/B，不声称质量、效率或稳定性增益。无官方分数；未执行 Git、匿名公开链接验证、dry-run 或平台提交（用户明确禁止 Git 和平台提交）。
+5. 无公平 A/B，不声称质量、效率或稳定性增益。v3 无官方分数；未执行 Git、匿名公开链接验证、dry-run 或平台提交（用户明确禁止 Git 和平台提交）。既有分数仅为用户给定 v2 attempt 159328=81、v1=80。

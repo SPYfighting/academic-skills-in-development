@@ -5,7 +5,7 @@
 - challenge id：`ppt-6ad93034`
 - ARMI：`ARMI:2611.000074v3`
 - 第一阶段：未参加。
-- v1 最终 **67.6667/100**；v2 attempt `159330`、job `129502` 已于 2026-12-13 正式提交，配额 **2/5**，当前 `submitted / queued`、`scoreIsFinal=false`。
+- v2 attempt `159330` 最终 **65.6667/100**，较 v1=67.6667 **−2**，`scoreIsFinal=true`；冠军保持 v1。后续版本回滚到 v1，不沿用 v2 覆盖硬门。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `evidence-guided-academic-slides-v1.0.0`；trace 260/260 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `1b3bc8d6b3e5329527b0fc4072593905d038ac402aee27f4c8f49cec505e9607`，已归档；本地真实 4 页 PPTX/PDF/PNG 不是官方三案成绩。
 

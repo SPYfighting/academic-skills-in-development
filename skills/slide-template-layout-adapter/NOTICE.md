@@ -11,7 +11,6 @@ This package is a derived implementation for the Bohrium Playground template/lay
 - Reused skeleton: dual installation-path resolution, honest real-rendering/degradation pattern, dynamic result/contract helpers, and text-package review structure.
 - Derived files: `scripts/contract.py`, `scripts/render_deck.py`, `scripts/build_result.py`, `scripts/preflight.py`, and documentation workflow structure. They were substantially narrowed or rewritten for layout adaptation. No narrative-generation, paper-answer, chart-redraw, official-case, whiteboard, or prior result files are included.
 - The reference's earlier score and local results are not this work's results.
-- For `slide-template-layout-adapter-v1.1.0`, the v1 package was copied and non-placeholder complex-object inventory, editable chart XML/relationship fingerprints, explicit partial handling, a synthetic chart fixture, and documentation were added. No third-party source file was copied.
 
 ## API/reference dependencies
 

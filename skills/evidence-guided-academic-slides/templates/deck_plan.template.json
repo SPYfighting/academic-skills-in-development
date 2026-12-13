@@ -4,12 +4,6 @@
   "audience": "Target audience",
   "duration_min": 10,
   "slide_limit": 8,
-  "paper_coverage": {
-    "question": {"status": "limited", "page_ids": [], "evidence_ids": [], "reason": "Replace after source review; no question evidence is declared in this template."},
-    "method": {"status": "limited", "page_ids": [], "evidence_ids": [], "reason": "Replace after source review; no method evidence is declared in this template."},
-    "result": {"status": "covered", "page_ids": ["p1"], "evidence_ids": ["EV1"]},
-    "limitation": {"status": "limited", "page_ids": [], "evidence_ids": [], "reason": "Replace after source review; no limitation evidence is declared in this template."}
-  },
   "pages": [
     {
       "page_id": "p1",
@@ -25,6 +19,12 @@
       "layout_index": 1
     }
   ],
+  "paper_coverage": {
+    "question": {"source_present": null, "source_evidence_ids": [], "reviewed_pages": [], "reason": "Review the actual source; replace null with true/false and retain exact evidence IDs."},
+    "method": {"source_present": null, "source_evidence_ids": [], "reviewed_pages": [], "reason": "Review the actual source; replace null with true/false and retain exact evidence IDs."},
+    "result": {"source_present": true, "source_evidence_ids": ["EV1"], "reviewed_pages": [{"source": "paper.pdf", "page": 1}]},
+    "limitation": {"source_present": null, "source_evidence_ids": [], "reviewed_pages": [], "reason": "For a genuinely absent section use false, empty source evidence/pages, all reviewed source pages, and a truthful reason; never invent a slide."}
+  },
   "evidence": [
     {
       "id": "EV1",

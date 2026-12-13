@@ -1,6 +1,6 @@
 # 数据与关联契约
 
-版本：`1.1.0`。所有文件为 UTF-8 文本；JSON 使用对象包裹列表，以保留案例和统计元数据。
+版本：`1.2.0`。所有文件为 UTF-8 文本；JSON 使用对象包裹列表，以保留案例和统计元数据。
 
 ## 输入快照
 
@@ -14,7 +14,7 @@
 | `pending.json` | `pending[]`；保留候选 ID、中英文、`reason`、`source_status`、`attempted_scope`、`required_action` 和 `status=pending`。 |
 | `sources.json` | `sources[]`；含真实题名、作者、年份、期刊、DOI、`doi_url`、实际入口、来源类型、`access_status`、检索日期/工具、`read_scope` 和带 locator 的短摘录。 |
 | `evidence.json` | `evidence[]`；含 `evidence_id`、`term_ids[]`、`source_id`、`excerpt_id`、逐字 `quote`、具体 `locator`、`read_scope`、`evidence_type` 和 `supports[]`。 |
-| `changes.json` | 新增、审核、保留、修订、术语合并、来源入口合并和维护请求结果；修订字段保留 `old_value`/`new_value`；`conservation` 记录输入与输出守恒。 |
+| `changes.json` | 新增、审核、保留、修订、术语合并、来源入口合并和维护请求结果；v3 post-raw 证据补充另记 `add_source`、`add_evidence`、`revise_evidence`；修订字段保留 `old_value`/`new_value`；`conservation` 记录组合输入与输出守恒。 |
 | `run-log.json` | 实际命令、公开输入/curation/外部修订请求 SHA-256、首轮或修订后阶段、起止时间、Python、依赖、工具、联网边界、原始输出位置、未完成 ID 和 QA 数字。 |
 | `summary.md` | 实际范围、收录/待补证/来源/证据/变化数量、逐条关联、限制和无公平 A/B 的声明。 |
 
@@ -28,7 +28,7 @@
 - 待补证 `source_status`：只允许 `missing`、`unread`、`access_failed`、`concept_mismatch`；若声称 `missing`，不得同时伪造证据链接。
 - `abstract_direct` 与 `full_text_direct` 描述实际阅读材料，不代表证据强弱排名。
 - `definition_basis=source_backed_paraphrase` 表明定义是依据来源的改写，不是原文。
-- `chinese_name_basis` 区分中文文献直接用法与整理者组合翻译。
+- `chinese_name_basis` 区分中文文献直接用法与整理者组合翻译；`chinese_name_status` 为 `direct_chinese_usage` 时，必须有链接证据以 `supports` 包含 `zh_name`，且 quote 逐字包含完整规范中文名。仅支持别名的证据标 `zh_alias`，仅支持上下文的标 `zh_context`。无直接证据时标 `working_translation`，并在 basis 明写“工作译名”、保留限制或 pending。
 
 ## 合并和守恒
 

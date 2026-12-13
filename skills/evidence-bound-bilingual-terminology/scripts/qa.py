@@ -106,6 +106,20 @@ def compose_case(input_path: str | Path, curation_path: str | Path | None = None
         if not isinstance(revisions, list) or not revisions:
             raise ValueError("revision-requests must contain a non-empty revisions list")
         combined["revisions"] = copy.deepcopy(revisions)
+        # Evidence-only augmentation belongs to the same post-raw, hash-bound
+        # request. Public source-only input and first-pass curation stay frozen.
+        for field, target in (("source_additions", "sources"),
+                              ("evidence_additions", "evidence")):
+            additions = requests.get(field, [])
+            if not isinstance(additions, list) or not all(isinstance(x, dict) for x in additions):
+                raise ValueError(f"revision-requests {field} must be a list of objects")
+            if additions:
+                combined[field] = copy.deepcopy(additions)
+                combined.setdefault(target, []).extend(copy.deepcopy(additions))
+        evidence_revisions = requests.get("evidence_revisions", [])
+        if not isinstance(evidence_revisions, list) or not all(isinstance(x, dict) for x in evidence_revisions):
+            raise ValueError("revision-requests evidence_revisions must be a list of objects")
+        combined["evidence_revisions"] = copy.deepcopy(evidence_revisions)
     return combined
 
 
@@ -234,6 +248,32 @@ def validate_case(case_dir: str | Path, input_path: str | Path,
                 term = next(x for x in terms if x["term_id"] == tid)
                 if eid not in term.get("evidence_ids", []):
                     errors.append(f"{eid}: bidirectional link missing from {tid}")
+    # A claimed direct Chinese equivalent must be visible as the complete
+    # canonical name in an actually linked Chinese-name quotation. English
+    # concept support or an alias-only/context-only quotation is insufficient.
+    for term in terms:
+        tid = term.get("term_id", "<missing>")
+        status = term.get("chinese_name_status")
+        if status is None:
+            continue
+        if status not in {"direct_chinese_usage", "working_translation"}:
+            errors.append(f"{tid}: invalid chinese_name_status {status}")
+            continue
+        basis = str(term.get("chinese_name_basis", ""))
+        if not basis.strip():
+            errors.append(f"{tid}: Chinese-name status lacks chinese_name_basis")
+        if status == "working_translation":
+            if "工作译名" not in basis:
+                errors.append(f"{tid}: working translation must be explicitly marked 工作译名")
+            continue
+        direct = []
+        for eid in term.get("evidence_ids", []):
+            item = evidence_by_id.get(eid, {})
+            if "zh_name" in item.get("supports", []) and term.get("zh", "") in item.get("quote", ""):
+                direct.append(eid)
+        if not direct:
+            errors.append(f"{tid}: direct_chinese_usage lacks an exact zh_name quotation")
+
     for eid in evidence_set:
         if not any(eid in x.get("evidence_ids", []) for x in terms + pending):
             warnings.append(f"evidence {eid} is retained but not currently referenced")

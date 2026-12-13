@@ -1,13 +1,13 @@
 # Changelog
 
-## 1.1.0 — 2026-12-13 complete paper-section coverage
+## 1.2.0 — 2026-12-13 non-blocking paper-section coverage
 
-- Baseline: v1 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`, attempt `158519`, score **67.6667**, no per-dimension summary. No official deduction cause is inferred.
-- Added the sole v2 variable: explicit `question`/`method`/`result`/`limitation` coverage. Covered sections bind exact section pages and evidence; limited sections require an honest reason and forbid fabricated pages/cards.
-- Expanded `evidence_map.json/.md`, plan validation, and build reporting with `paper_coverage` and coverage summaries. Missing declarations, detached coverage, and limited sections with content are rejected.
-- Kept renderer, template inheritance, source-image byte binding, and local-edit algorithms unchanged; updated only v2 metadata propagation in the editor.
-- Focused selftest: **7/7 passed**, with real four-page complete and three-page limited PPTX/PDF/PNG, local-edit and negative gates. Trace **84/84 usable**, CLI 0.1.61 valid. Preflight: **0 errors, 23 files, 126421 bytes**.
-- No Git, dry-run, platform submission, official three-case run, or score extrapolation.
+- Restarted from the complete v1 `outputs/v1/submission` baseline (task-recorded commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`), not from v2. Historical task record: v1 attempt `158519` scored 67.6667; v2 attempt `159330` scored 65.6667. No official deduction cause is inferred.
+- Added `paper_coverage.json/.md` for question/method/result/limitation: source presence and basis, source/reviewed pages, exact source evidence, slide pages, covered evidence, and uncovered evidence IDs.
+- Added `covered`, `limited`, and `partial` visibility states. Source-reviewed absence warns and preserves the PPTX; present-but-uncovered evidence emits `paper_section_uncovered`; unknown or malformed coverage remains a non-blocking warning.
+- Kept coverage diagnostics out of the unchanged v1 `errors` gate. Coverage alone cannot delete/reject a PPTX or turn a valid core delivery into `failed`; final warnings produce `partial` as appropriate.
+- Retained v1 page evidence cards, numeric/unit/figure/causal checks, figure manifest and actual-byte SHA-256 binding, template/render behavior, and candidate-first local editing.
+- Focused selftest: **7/7 passed** with real complete, limited, uncovered, and locally edited PPTX/PDF/PNG. Wrong-number, evidence-detachment, and image-byte negative controls remained closed. Trace **98/98 usable**, CLI 0.1.61 valid. Shared preflight: **0 errors, 24 files**. No Git operation, dry-run, official-case claim, platform submission, or score prediction was added.
 
 ## 1.0.0 — 2026-12-13 first-round verification fixes
 

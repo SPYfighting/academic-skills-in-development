@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C03-maintain-single-cell-library-v1",
+  "library_version": "1.1.0",
+  "domain": {
+    "zh": "单细胞转录组数据整合与细胞类型注释",
+    "en": "Single-cell transcriptome data integration and cell type annotation"
+  },
+  "pending": [
+    {
+      "term_id": "SCTI-T007",
+      "candidate_zh": "细胞类型本体标识符",
+      "candidate_en": "cell type ontology identifier",
+      "subfield": "注释标准化扩展",
+      "reason": "已读文献支持细胞类型注释，但没有提供细胞类型本体标识符的定义、标识映射或它与标签迁移的边界；不能从 annotation 推断 ontology identifier。",
+      "status": "pending",
+      "source_status": "missing",
+      "evidence_ids": [],
+      "attempted_scope": "核查本任务 5 个来源的实际阅读范围，均未提供细胞本体标识符的定义或映射证据。",
+      "required_action": "补充细胞本体权威原始文档及实际注释映射实例后再评估。",
+      "origin": "legacy_C02_v1"
+    }
+  ],
+  "pending_count": 1
+}

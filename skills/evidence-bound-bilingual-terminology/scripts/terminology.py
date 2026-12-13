@@ -21,7 +21,7 @@ from typing import Any
 
 from qa import compose_case, sha256, validate_case
 
-SCRIPT_VERSION = "1.1.0"
+SCRIPT_VERSION = "1.2.0"
 SLUG = "evidence-bound-bilingual-terminology"
 OUTPUT_FILES = ("terms.json", "pending.json", "sources.json", "evidence.json",
                 "changes.json", "run-log.json", "summary.md")
@@ -45,7 +45,7 @@ def unique(values: list[Any]) -> list[Any]:
 
 
 def active_term(candidate: dict[str, Any]) -> dict[str, Any]:
-    return {
+    term = {
         "term_id": candidate["term_id"], "zh": candidate["zh"], "en": candidate["en"],
         "subfield": candidate["subfield"], "definition": candidate["definition"],
         "usage_boundary": candidate["usage_boundary"], "aliases": candidate.get("aliases", []),
@@ -56,6 +56,11 @@ def active_term(candidate: dict[str, Any]) -> dict[str, Any]:
         "origin": candidate.get("origin", "new_in_this_case"),
         "merged_term_ids": candidate.get("merged_term_ids", []),
     }
+    # Add the explicit Chinese-name state only where it was actually reviewed;
+    # legacy C01/C03 fixtures retain their historical output contract.
+    if "chinese_name_status" in candidate:
+        term["chinese_name_status"] = candidate["chinese_name_status"]
+    return term
 
 
 def pending_term(candidate: dict[str, Any]) -> dict[str, Any]:
@@ -87,7 +92,14 @@ def summary_text(case: dict[str, Any], terms: list[dict[str, Any]], pending: lis
         "## 收录条目", "",
     ]
     for term in terms:
-        lines.append(f"- `{term['term_id']}`：{term['zh']} / {term['en']}；证据 {', '.join(term['evidence_ids'])}。")
+        name_state = f"；中文名证据 {term['chinese_name_status']}" if term.get("chinese_name_status") else ""
+        lines.append(f"- `{term['term_id']}`：{term['zh']} / {term['en']}{name_state}；证据 {', '.join(term['evidence_ids'])}。")
+    if any(term.get("chinese_name_status") for term in terms):
+        direct = sum(term.get("chinese_name_status") == "direct_chinese_usage" for term in terms)
+        working = sum(term.get("chinese_name_status") == "working_translation" for term in terms)
+        lines.extend(["", "## 中文等价名称证据", "",
+                      f"逐项复核后，{direct} 项为 direct_chinese_usage，{working} 项为工作译名。直接用法要求完整规范中文名出现在实际读取并保存的中文短引中；新增中文名称证据不承担英文定义或边界的证明责任。",
+                      "工作译名必须保留该标记与限制；不得为追求覆盖率改名或编造中文来源。"])
     lines.extend(["", "## 待补证与限制", ""])
     if pending:
         for item in pending:
@@ -95,7 +107,7 @@ def summary_text(case: dict[str, Any], terms: list[dict[str, Any]], pending: lis
     else:
         lines.append("- 无待补证项；这不等于完成了领域全覆盖。")
     lines.extend([
-        "- 中文规范名是整理者翻译选择；只有明确关联中文来源的条目才具有中文用法证据，其余为语义对应的整理判断。",
+        "- 中文规范名逐项区分 direct_chinese_usage 与工作译名；直接用法只证明中文名称，不自动证明定义、边界或译名偏好已获专家共识。",
         "- 本流程执行结构、关联、原文短引和记录守恒检查，不替代专家对定义和中英概念对应的语义审查。",
         "- 本次没有公平 A/B 对照，不声称质量、效率或稳定性增益。",
     ])
@@ -119,6 +131,38 @@ def build_documents(case: dict[str, Any]) -> dict[str, Any]:
     evidence = copy.deepcopy(case.get("evidence", []))
     changes: list[dict[str, Any]] = []
     by_id = {x["term_id"]: x for x in working}
+
+    # compose_case has already appended these post-raw additions to the working
+    # source/evidence collections. Record them without mutating frozen inputs.
+    for source in case.get("source_additions", []):
+        sid = source.get("source_id")
+        if sum(x.get("source_id") == sid for x in sources) != 1:
+            raise ValueError(f"source addition is absent or duplicated: {sid}")
+        changes.append({"action": "add_source", "source_id": sid,
+                        "new_value": {"doi": source.get("doi"), "title": source.get("title")},
+                        "reason": "post-raw direct Chinese-name evidence augmentation"})
+    for item in case.get("evidence_additions", []):
+        eid = item.get("evidence_id")
+        if sum(x.get("evidence_id") == eid for x in evidence) != 1:
+            raise ValueError(f"evidence addition is absent or duplicated: {eid}")
+        changes.append({"action": "add_evidence", "evidence_id": eid,
+                        "new_value": {"term_ids": item.get("term_ids"), "source_id": item.get("source_id"),
+                                      "supports": item.get("supports")},
+                        "reason": "direct Chinese usage actually read and recorded with quote/locator/read_scope"})
+
+    for revision in case.get("evidence_revisions", []):
+        target = next(x for x in evidence if x["evidence_id"] == revision["evidence_id"])
+        fields = []
+        for field, new_value in revision.get("set", {}).items():
+            old_value = copy.deepcopy(target.get(field))
+            if old_value != new_value:
+                fields.append({"field": field, "old_value": old_value, "new_value": new_value})
+                target[field] = copy.deepcopy(new_value)
+        if fields:
+            changes.append({"action": "revise_evidence", "evidence_id": revision["evidence_id"],
+                            "fields": fields, "reason": revision["reason"],
+                            "reviewer": revision.get("reviewer", "curating agent"),
+                            "reviewed_at": revision.get("reviewed_at", case["frozen_on"])})
 
     for merge in case.get("merges", []):
         old_id, target_id = merge["old_term_id"], merge["target_term_id"]
@@ -253,6 +297,16 @@ def run(case_path: Path, output_dir: Path, curation_path: Path | None = None,
                         "Pending candidates and partial source reading remain explicit."],
         "unfinished": [x["term_id"] for x in docs["_pending"]],
     }
+    if case.get("source_additions") or case.get("evidence_additions") or case.get("evidence_revisions"):
+        run_log["chinese_name_evidence_augmentation"] = {
+            "stage": "post_raw_hash_bound_evidence_augmentation",
+            "source_additions": len(case.get("source_additions", [])),
+            "evidence_additions": len(case.get("evidence_additions", [])),
+            "evidence_revisions": len(case.get("evidence_revisions", [])),
+            "evidence_summary": "work/中文证据摘要.md",
+            "note": "Online reading preceded this offline replay; additions carry no definition/boundary support unless explicitly declared."
+        }
+        run_log["limitations"].append("Direct Chinese-name evidence verifies recorded wording only, not expert consensus or preferred-translation status.")
     if case.get("mode") == "C03":
         run_log["limitations"].append("C03 uses a self-created legacy table and requests; independent Agent decisions are in the external maintenance curation, while this script only applies and audits them.")
         run_log["maintenance_session"] = "work/agent-maintenance-session.md"

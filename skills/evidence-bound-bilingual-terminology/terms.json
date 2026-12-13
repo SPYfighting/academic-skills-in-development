@@ -26,9 +26,10 @@
       "collection_status": "collected",
       "review_status": "agent_semantically_reviewed",
       "definition_basis": "source_backed_paraphrase",
-      "chinese_name_basis": "direct Chinese usage in SRC-PAN-2021",
+      "chinese_name_basis": "直接中文用法：批次效应见 E001C（SRC-PAN-2021，§1.1）。",
       "origin": "new_C02_agent_initial",
-      "merged_term_ids": []
+      "merged_term_ids": [],
+      "chinese_name_status": "direct_chinese_usage"
     },
     {
       "term_id": "SCTI-T002",
@@ -49,9 +50,10 @@
       "collection_status": "collected",
       "review_status": "agent_semantically_reviewed",
       "definition_basis": "source_backed_paraphrase",
-      "chinese_name_basis": "direct Chinese usage and definition in SRC-PAN-2021",
+      "chinese_name_basis": "直接中文用法：数据整合见 E002B（SRC-PAN-2021，引言）。",
       "origin": "new_C02_agent_initial",
-      "merged_term_ids": []
+      "merged_term_ids": [],
+      "chinese_name_status": "direct_chinese_usage"
     },
     {
       "term_id": "SCTI-T003",
@@ -69,14 +71,16 @@
         "E003A",
         "E003B",
         "E003C",
-        "E003D"
+        "E003D",
+        "E003E"
       ],
       "collection_status": "collected",
       "review_status": "agent_semantically_reviewed",
       "definition_basis": "source_backed_paraphrase",
-      "chinese_name_basis": "整合锚点 is a curated disambiguating label; 锚点 is directly used for Seurat V3 in SRC-PAN-2021",
+      "chinese_name_basis": "直接中文用法：整合锚点见 E003E（SRC-LI-2025，§1.3）；锚点为别名，E003C仅支持别名。",
       "origin": "new_C02_agent_initial",
-      "merged_term_ids": []
+      "merged_term_ids": [],
+      "chinese_name_status": "direct_chinese_usage"
     },
     {
       "term_id": "SCTI-T004",
@@ -93,14 +97,16 @@
         "E004A",
         "E004B",
         "E004C",
-        "E004D"
+        "E004D",
+        "E004E"
       ],
       "collection_status": "collected",
       "review_status": "agent_semantically_reviewed",
       "definition_basis": "source_backed_paraphrase",
-      "chinese_name_basis": "curated compositional label informed by Chinese graph-clustering usage in SRC-PAN-2021",
+      "chinese_name_basis": "直接中文用法：细胞聚类见 E004E（SRC-JIANG-2024，中文摘要）；E004C仅保留中文语境支持。",
       "origin": "new_C02_agent_initial",
-      "merged_term_ids": []
+      "merged_term_ids": [],
+      "chinese_name_status": "direct_chinese_usage"
     },
     {
       "term_id": "SCTI-T005",
@@ -117,14 +123,16 @@
       "evidence_ids": [
         "E005A",
         "E005B",
-        "E005C"
+        "E005C",
+        "E005D"
       ],
       "collection_status": "collected",
       "review_status": "agent_semantically_reviewed",
       "definition_basis": "source_backed_paraphrase",
-      "chinese_name_basis": "curated translation; 标志基因 retained as an alias; no direct bilingual wording claimed",
+      "chinese_name_basis": "直接中文用法：标记基因见 E005D（SRC-XU-2020，中文摘要），不再标为仅整理者翻译。",
       "origin": "new_C02_agent_initial",
-      "merged_term_ids": []
+      "merged_term_ids": [],
+      "chinese_name_status": "direct_chinese_usage"
     },
     {
       "term_id": "SCTI-T006",
@@ -141,14 +149,16 @@
         "E006A",
         "E006B",
         "E006C",
-        "E006D"
+        "E006D",
+        "E006E"
       ],
       "collection_status": "collected",
       "review_status": "agent_semantically_reviewed",
       "definition_basis": "source_backed_paraphrase",
-      "chinese_name_basis": "curated compositional translation from the English SingleR method context",
+      "chinese_name_basis": "直接中文用法：细胞类型注释见 E006E（SRC-YUAN-2025，中文摘要及关键词）。",
       "origin": "new_C02_agent_initial",
-      "merged_term_ids": []
+      "merged_term_ids": [],
+      "chinese_name_status": "direct_chinese_usage"
     }
   ],
   "term_count": 6,

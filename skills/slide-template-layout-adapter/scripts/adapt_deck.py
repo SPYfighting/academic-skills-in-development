@@ -21,6 +21,13 @@ from contract import load_json, sha256, write_json
 TITLE_TYPES = {"TITLE", "CENTER_TITLE"}
 BODY_TYPES = {"BODY", "OBJECT", "TEXT"}
 R_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+A_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+P_NS = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+THEME_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme"
+TEXT_PROPERTY_TAGS = {A_NS + "rPr", A_NS + "defRPr", A_NS + "endParaRPr"}
+DIRECT_TYPEFACE_TAGS = {A_NS + name for name in ("latin", "ea", "cs")}
+NONSOLID_FILL_TAGS = {A_NS + name for name in ("noFill", "gradFill", "pattFill", "blipFill", "grpFill")}
+SEMANTIC_ATTRIBUTES = ("b", "i", "u", "strike", "baseline", "cap")
 
 
 def ph_type(shape):
@@ -83,14 +90,49 @@ def remove_shape(shape):
 
 
 def source_paragraph_records(shapes):
+    """Retain source paragraph XML and its owning part for safe text transfer."""
     records = []
     for shape in shapes:
         if getattr(shape, "has_text_frame", False):
-            records.extend((p.text, int(p.level)) for p in shape.text_frame.paragraphs)
+            records.extend((shape, p) for p in shape.text_frame.paragraphs)
         elif getattr(shape, "has_table", False):
-            records.extend((p.text, int(p.level)) for row in shape.table.rows for cell in row.cells
+            records.extend((shape, p) for row in shape.table.rows for cell in row.cells
                            for p in cell.text_frame.paragraphs)
     return records
+
+
+def add_local_exception(record, kind, detail):
+    for item in record["exceptions"]:
+        if item["kind"] == kind and item["detail"] == detail:
+            item["count"] += 1
+            return
+    record["exceptions"].append({"kind": kind, "detail": detail, "count": 1})
+
+
+def copy_text_paragraph(source_shape, target_shape, source_paragraph):
+    """Copy paragraph/run semantics; rebind only unambiguous external text links."""
+    element = copy.deepcopy(source_paragraph._p)
+    exceptions = []
+    for node in list(element.iter()):
+        for attribute, old_rid in list(node.attrib.items()):
+            if not attribute.startswith(R_NS):
+                continue
+            try:
+                rel = source_shape.part.rels[old_rid]
+            except Exception:
+                rel = None
+            if rel is not None and rel.is_external:
+                node.set(attribute, target_shape.part.get_or_add_ext_rel(rel.reltype, rel.target_ref))
+                continue
+            if node.tag in {A_NS + "hlinkClick", A_NS + "hlinkMouseOver"}:
+                node.getparent().remove(node)
+                exceptions.append({"kind": "internal_or_unresolved_text_link_retained_as_text",
+                                   "detail": "Link relationship was not guessed; visible text and run semantics remain.", "count": 1})
+            else:
+                del node.attrib[attribute]
+                exceptions.append({"kind": "unresolved_text_relationship_removed",
+                                   "detail": "Only the relationship attribute was removed; visible text remains.", "count": 1})
+    return element, exceptions
 
 
 def fill_text(target, sources):
@@ -100,11 +142,129 @@ def fill_text(target, sources):
     frame = target.text_frame
     frame.clear()
     frame.word_wrap = True
-    for index, (text, level) in enumerate(records):
-        paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
-        paragraph.text = text
-        paragraph.level = min(level, 8)
-    return target
+    copy_exceptions = []
+    if records:
+        body = frame._txBody
+        first = body.p_lst[0]
+        for index, (source_shape, source_paragraph) in enumerate(records):
+            paragraph, exceptions = copy_text_paragraph(source_shape, target, source_paragraph)
+            copy_exceptions.extend(exceptions)
+            if index == 0:
+                body.replace(first, paragraph)
+            else:
+                body.append(paragraph)
+    return target, copy_exceptions
+
+
+def semantic_properties(properties):
+    if properties is None:
+        return {name: None for name in SEMANTIC_ATTRIBUTES}
+    return {name: properties.get(name) for name in SEMANTIC_ATTRIBUTES}
+
+
+def paragraph_semantics(paragraph):
+    ppr = paragraph._p.pPr
+    default = ppr.find(A_NS + "defRPr") if ppr is not None else None
+    return {"text": paragraph.text, "level": int(paragraph.level),
+            "paragraph_defaults": semantic_properties(default),
+            "runs": [{"text": run.text, "semantic": semantic_properties(run._r.rPr)} for run in paragraph.runs]}
+
+
+def semantic_signature_sources(sources):
+    paragraphs = [paragraph for _shape, paragraph in source_paragraph_records(sources)]
+    payload = [paragraph_semantics(paragraph) for paragraph in paragraphs]
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {"paragraph_count": len(payload), "run_count": sum(len(item["runs"]) for item in payload),
+            "semantic_sha256": hashlib.sha256(encoded).hexdigest()}
+
+
+def semantic_signature_shape(shape):
+    paragraphs = list(shape.text_frame.paragraphs) if getattr(shape, "has_text_frame", False) else []
+    payload = [paragraph_semantics(paragraph) for paragraph in paragraphs]
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {"paragraph_count": len(payload), "run_count": sum(len(item["runs"]) for item in payload),
+            "semantic_sha256": hashlib.sha256(encoded).hexdigest()}
+
+
+def text_inheritance_context(layout, placeholder):
+    if placeholder:
+        return {"confirmed": True, "mode": "target_placeholder_layout_master",
+                "detail": "Slide placeholder inherits through the verified target layout and master."}
+    master = layout.slide_master
+    other_style = master.element.find(".//" + P_NS + "otherStyle")
+    try:
+        theme = master.part.part_related_by(THEME_REL)
+    except Exception:
+        theme = None
+    confirmed = other_style is not None and theme is not None
+    return {"confirmed": confirmed, "mode": "target_master_other_style",
+            "detail": "Plain text boxes use the target master otherStyle and its theme." if confirmed else
+                      "Target master otherStyle/theme is unavailable; source direct font/color is retained as an explicit local exception."}
+
+
+def normalize_text_formatting(shape, layout, *, placeholder, sources, page, copy_exceptions=()):
+    """Remove direct font family/size/color while retaining local scientific semantics."""
+    context = text_inheritance_context(layout, placeholder)
+    record = {"page": page, "actual_shape_id": int(shape.shape_id), "placeholder": placeholder,
+              "inheritance": context, "removed": {"typeface": 0, "size": 0, "solid_fill": 0},
+              "exceptions": [], "expected_semantics": semantic_signature_sources(sources),
+              "policy": "Clear direct latin/ea/cs, sz and solidFill; preserve bold/italic/underline/strike/baseline/cap and disclosed exceptions."}
+    for exception in copy_exceptions:
+        add_local_exception(record, exception["kind"], exception["detail"])
+    if not context["confirmed"]:
+        record["status"] = "source_format_retained"
+        add_local_exception(record, "target_text_inheritance_unconfirmed", context["detail"])
+        return record
+    for properties in [node for node in shape._element.iter() if node.tag in TEXT_PROPERTY_TAGS]:
+        if "sz" in properties.attrib:
+            del properties.attrib["sz"]
+            record["removed"]["size"] += 1
+        for child in list(properties):
+            if child.tag in DIRECT_TYPEFACE_TAGS:
+                properties.remove(child)
+                record["removed"]["typeface"] += 1
+            elif child.tag == A_NS + "solidFill":
+                properties.remove(child)
+                record["removed"]["solid_fill"] += 1
+            elif child.tag == A_NS + "sym":
+                add_local_exception(record, "symbol_typeface_preserved",
+                                    "Symbol typeface can carry scientific meaning and was not normalized away.")
+            elif child.tag in NONSOLID_FILL_TAGS:
+                add_local_exception(record, "nonsolid_text_fill_preserved",
+                                    "Non-solid/no-fill text formatting was not guessed to be a simple source color.")
+    record["status"] = "normalized_with_local_exceptions" if record["exceptions"] else "normalized"
+    return record
+
+
+def verify_theme_normalization(shape, expected):
+    if shape is None or not getattr(shape, "has_text_frame", False):
+        return {"page": expected["page"], "actual_shape_id": expected["actual_shape_id"], "ok": False,
+                "error": "normalized text shape missing after reopen"}
+    actual_semantics = semantic_signature_shape(shape)
+    semantics_ok = actual_semantics == expected["expected_semantics"]
+    violations = []
+    if expected["inheritance"]["confirmed"]:
+        allowed_size = expected.get("allowed_font_size_pt")
+        for properties in [node for node in shape._element.iter() if node.tag in TEXT_PROPERTY_TAGS]:
+            size = properties.get("sz")
+            if size is not None and (allowed_size is None or size != str(int(round(allowed_size * 100)))):
+                violations.append("unexpected_direct_size:" + size)
+            for child in properties:
+                if child.tag in DIRECT_TYPEFACE_TAGS:
+                    violations.append("residual_direct_typeface:" + child.tag.rsplit("}", 1)[-1])
+                elif child.tag == A_NS + "solidFill":
+                    violations.append("residual_direct_solid_fill")
+                elif child.tag == A_NS + "sym" and not any(item["kind"] == "symbol_typeface_preserved" for item in expected["exceptions"]):
+                    violations.append("undisclosed_symbol_typeface")
+                elif child.tag in NONSOLID_FILL_TAGS and not any(item["kind"] == "nonsolid_text_fill_preserved" for item in expected["exceptions"]):
+                    violations.append("undisclosed_nonsolid_text_fill")
+    elif not any(item["kind"] == "target_text_inheritance_unconfirmed" for item in expected["exceptions"]):
+        violations.append("unconfirmed inheritance lacks an explicit local exception")
+    return {"page": expected["page"], "actual_shape_id": expected["actual_shape_id"],
+            "ok": semantics_ok and not violations, "semantic_format_preserved": semantics_ok,
+            "actual_semantics": actual_semantics, "direct_format_violations": violations,
+            "inheritance_mode": expected["inheritance"]["mode"],
+            "verification_scope": "Direct font family/size/color XML and local semantic run properties after save/reopen; not renderer-specific font substitution."}
 
 
 def weighted_length(text):
@@ -208,56 +368,6 @@ def clone_related_shape(source_slide, target_slide, source_shape, scale_x, scale
     return cloned
 
 
-def chart_fingerprint(shape):
-    """Hash editable chart XML and every direct chart relationship target."""
-    if not getattr(shape, "has_chart", False):
-        raise ValueError("shape has no editable chart part")
-    part = shape.chart.part
-    relationships = []
-    for rid, rel in part.rels.items():
-        item = {"rId": rid, "reltype": rel.reltype, "is_external": bool(rel.is_external)}
-        if rel.is_external:
-            item["target_ref"] = rel.target_ref
-        else:
-            target_part = rel.target_part
-            item["target_content_type"] = target_part.content_type
-            item["target_sha256"] = hashlib.sha256(target_part.blob).hexdigest()
-        relationships.append(item)
-    return {"partname": str(part.partname), "xml_sha256": hashlib.sha256(part.blob).hexdigest(),
-            "relationships": sorted(relationships, key=lambda item: item["rId"])}
-
-
-def chart_expectation(source_shape, cloned, page):
-    fingerprint = chart_fingerprint(source_shape)
-    return {"page": page, "source_shape_id": int(source_shape.shape_id),
-            "actual_shape_id": int(cloned.shape_id), "kind": "chart", "status": "pending",
-            "source_partname": fingerprint["partname"], "source_xml_sha256": fingerprint["xml_sha256"],
-            "source_relationships": fingerprint["relationships"]}
-
-
-def verify_chart(expectation, slide):
-    """A same-looking picture is not accepted: reopen editable chart XML and rels."""
-    shape = next((item for item in slide.shapes if int(item.shape_id) == expectation["actual_shape_id"]), None)
-    if shape is None:
-        expectation.update({"status": "partial", "preserved": False, "error": "cloned chart shape missing after reopen"})
-        return expectation
-    try:
-        actual = chart_fingerprint(shape)
-        xml_ok = actual["xml_sha256"] == expectation["source_xml_sha256"]
-        relationships_ok = actual["relationships"] == expectation["source_relationships"]
-        expectation.update({"status": "preserved" if xml_ok and relationships_ok else "partial",
-                            "preserved": xml_ok and relationships_ok, "editable_chart": True,
-                            "actual_partname": actual["partname"], "actual_xml_sha256": actual["xml_sha256"],
-                            "actual_relationships": actual["relationships"],
-                            "xml_equal": xml_ok, "relationships_equal": relationships_ok})
-        if not expectation["preserved"]:
-            expectation["error"] = "chart XML or direct relationship fingerprints differ; preservation is unverified"
-    except Exception as exc:
-        expectation.update({"status": "partial", "preserved": False, "editable_chart": False,
-                            "error": f"{type(exc).__name__}: {exc}"})
-    return expectation
-
-
 def output_manifest_slide(slide, page):
     paragraphs, images = [], []
     for shape in slide.shapes:
@@ -296,7 +406,7 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
     remove_all_slides(target)
     scale_x = target.slide_width / source.slide_width
     scale_y = target.slide_height / source.slide_height
-    page_records, changes, warnings, complex_expectations = [], [], [], []
+    page_records, changes, warnings = [], [], []
     used_layout_partnames = {layout.part.partname for layout in layouts}
     for index, (source_slide, page_map) in enumerate(zip(source.slides, mapping["pages"]), 1):
         if page_map["page_number"] != index:
@@ -304,8 +414,8 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
         layout = layouts[page_map["target_layout_index"]]
         slide = target.slides.add_slide(layout)
         source_by_id = {int(shape.shape_id): shape for shape in source_slide.shapes}
-        complex_kinds = {int(item["source_shape_id"]): item["kind"] for item in page_map.get("complex_objects", [])}
         used_placeholder_ids, actual_slots = set(), []
+        theme_expectations = []
         picture_fallbacks = [slot for slot in page_map["slots"] if slot["content_role"] == "picture" and slot["mode"] == "editable_fallback"]
         page_change = {"page": index, "source_slide_id": int(source_slide.slide_id), "layout": layout.name,
                        "local_overrides": [], "fallbacks": []}
@@ -334,8 +444,12 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
                                       "inherited_properties": ["layout_geometry", "theme_fonts", "theme_colors"],
                                       "local_overrides": ["picture contained without crop"]})
                 else:
-                    fill_text(target_placeholder, sources)
+                    _filled, copy_exceptions = fill_text(target_placeholder, sources)
+                    theme = normalize_text_formatting(target_placeholder, layout, placeholder=True, sources=sources,
+                                                      page=index, copy_exceptions=copy_exceptions)
+                    theme_expectations.append(theme)
                     fit = fit_text(target_placeholder, role)
+                    theme["allowed_font_size_pt"] = fit.get("size_applied")
                     if fit.get("size_applied"):
                         page_change["local_overrides"].append({"content_role": role, "font_size_pt": fit["size_applied"], "reason": "estimated text overflow; content unchanged"})
                     if not fit["fit"]:
@@ -343,7 +457,10 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
                     local.update({"mode": "placeholder", "actual_shape_id": int(target_placeholder.shape_id),
                                   "actual_placeholder_idx": ph_idx(target_placeholder), "actual_placeholder_type": ph_type(target_placeholder),
                                   "inherited_properties": ["layout_geometry", "theme_fonts", "theme_colors"],
-                                  "text_fit": fit})
+                                  "theme_normalization": theme, "text_fit": fit})
+                    page_change["local_overrides"].append({"content_role": role, "actual_shape_id": int(target_placeholder.shape_id),
+                                                           "reason": "source direct font family/size/color cleared for target layout/master inheritance",
+                                                           "theme_status": theme["status"], "local_exception_count": len(theme["exceptions"])})
             else:
                 if role == "title":
                     box = (Inches(0.55), Inches(0.3), target.slide_width - Inches(1.1), Inches(1.0))
@@ -364,11 +481,19 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
                                       "fallback_reason": slot_map["fallback_reason"], "local_overrides": ["editable picture; contained without crop"]})
                 else:
                     text_shape = slide.shapes.add_textbox(*[int(value) for value in box])
-                    fill_text(text_shape, sources)
+                    _filled, copy_exceptions = fill_text(text_shape, sources)
+                    theme = normalize_text_formatting(text_shape, layout, placeholder=False, sources=sources,
+                                                      page=index, copy_exceptions=copy_exceptions)
+                    theme_expectations.append(theme)
                     fit = fit_text(text_shape, role)
+                    theme["allowed_font_size_pt"] = fit.get("size_applied")
                     local.update({"mode": "editable_fallback", "actual_shape_id": int(text_shape.shape_id),
                                   "actual_placeholder_idx": None, "actual_placeholder_type": None,
-                                  "fallback_reason": slot_map["fallback_reason"], "local_overrides": ["editable text box geometry"], "text_fit": fit})
+                                  "fallback_reason": slot_map["fallback_reason"], "local_overrides": ["editable text box geometry"],
+                                  "theme_normalization": theme, "text_fit": fit})
+                    page_change["local_overrides"].append({"content_role": role, "actual_shape_id": int(text_shape.shape_id),
+                                                           "reason": "plain fallback text box normalized only when target master otherStyle/theme inheritance is confirmed",
+                                                           "theme_status": theme["status"], "local_exception_count": len(theme["exceptions"])})
                     if not fit["fit"]:
                         warnings.append({"page": index, "type": "text_overflow", "content_role": role, "detail": "fallback at minimum readable size still overflows"})
                 page_change["fallbacks"].append({"content_role": role, "reason": slot_map["fallback_reason"], "actual_shape_id": local["actual_shape_id"]})
@@ -390,39 +515,25 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
             if shape.shape_id not in used_placeholder_ids and not shape.text:
                 remove_shape(shape)
         for shape_id in page_map["auxiliary_source_shape_ids"]:
-            kind = complex_kinds.get(shape_id)
             try:
-                source_shape = source_by_id[shape_id]
-                cloned = clone_related_shape(source_slide, slide, source_shape, scale_x, scale_y)
-                if kind == "chart":
-                    complex_expectations.append(chart_expectation(source_shape, cloned, index))
-                    reason = "non-placeholder chart copied as editable XML with source relationships; save/reopen verification required"
-                else:
-                    if kind:
-                        complex_expectations.append({"page": index, "source_shape_id": shape_id,
-                                                     "actual_shape_id": int(cloned.shape_id), "kind": kind,
-                                                     "status": "partial", "preserved": False, "editable_xml_copied": True,
-                                                     "error": f"{kind} XML was copied best-effort, but v2 lossless verification is scoped to charts"})
-                    reason = "auxiliary/unsupported semantic slot copied as editable local shape; non-chart preservation is best-effort"
+                cloned = clone_related_shape(source_slide, slide, source_by_id[shape_id], scale_x, scale_y)
                 page_change["local_overrides"].append({"source_shape_id": shape_id, "actual_shape_id": int(cloned.shape_id),
-                                                       "reason": reason})
+                                                       "reason": "auxiliary/unsupported semantic slot copied as editable local shape"})
+                if getattr(cloned, "has_text_frame", False):
+                    theme = normalize_text_formatting(cloned, layout, placeholder=False, sources=[source_by_id[shape_id]], page=index)
+                    theme_expectations.append(theme)
+                    page_change["local_overrides"].append({"source_shape_id": shape_id, "actual_shape_id": int(cloned.shape_id),
+                                                           "reason": "auxiliary plain text box font/color normalization",
+                                                           "theme_status": theme["status"], "local_exception_count": len(theme["exceptions"])})
             except Exception as exc:
-                if kind:
-                    complex_expectations.append({"page": index, "source_shape_id": shape_id, "actual_shape_id": None,
-                                                 "kind": kind, "status": "partial", "preserved": False,
-                                                 "error": f"{kind} copy failed: {type(exc).__name__}: {exc}"})
-                warnings.append({"page": index, "type": "object_copy_failed", "source_shape_id": shape_id,
-                                 "complex_kind": kind or "other", "status": "partial",
-                                 "detail": f"{type(exc).__name__}: {exc}"})
-                page_change["fallbacks"].append({"source_shape_id": shape_id, "status": "partial",
-                                                 "reason": "object could not be copied safely; no text/image substitute fabricated"})
+                warnings.append({"page": index, "type": "object_copy_failed", "source_shape_id": shape_id, "detail": f"{type(exc).__name__}: {exc}"})
+                page_change["fallbacks"].append({"source_shape_id": shape_id, "reason": "object copy failed; see warning"})
         if source_slide.has_notes_slide:
             slide.notes_slide.notes_text_frame.text = notes_text(source_slide)
         page_records.append({"page": index, "source_slide_id": int(source_slide.slide_id), "slide_partname": None,
                              "target_layout_index": page_map["target_layout_index"], "target_layout": layout.name,
                              "target_layout_partname": str(layout.part.partname), "target_master_partname": str(layout.slide_master.part.partname),
-                             "placeholder_map": actual_slots,
-                             "complex_objects": [item for item in complex_expectations if item["page"] == index]})
+                             "placeholder_map": actual_slots, "theme_normalization": theme_expectations})
         changes.append(page_change)
     if len(target.slides) != len(source.slides) or len(page_records) != len(source.slides):
         raise ValueError("full-deck coverage failure")
@@ -436,18 +547,9 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
         if archive.testzip() is not None:
             raise ValueError("PPTX ZIP CRC failure")
     reopened = Presentation(str(temporary))
-    complex_object_checks = [verify_chart(item, reopened.slides[item["page"] - 1])
-                             if item.get("kind") == "chart" and item.get("actual_shape_id") is not None else item
-                             for item in complex_expectations]
-    for item in complex_object_checks:
-        if not item.get("preserved"):
-            warning = {"page": item["page"], "type": "complex_object_partial", "source_shape_id": item["source_shape_id"],
-                       "complex_kind": item.get("kind", "unknown"),
-                       "detail": item.get("error", "complex-object preservation was not verified")}
-            if warning not in warnings:
-                warnings.append(warning)
     expected_by_page = {slide["page"]: slide for slide in load_json(work_dir / "source_manifest.json")["slides"]}
     content_checks, chain_checks, bounds_checks, aspect_ratio_checks = [], [], [], []
+    theme_checks = []
     for page, (slide, record) in enumerate(zip(reopened.slides, page_records), 1):
         layout, master = slide.slide_layout, slide.slide_layout.slide_master
         record["slide_partname"] = str(slide.part.partname)
@@ -465,6 +567,12 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
                 continue
             shape = next((item for item in slide.shapes if item.shape_id == slot["actual_shape_id"]), None)
             slot["verified"] = bool(shape is not None and ph_idx(shape) == slot["actual_placeholder_idx"] and ph_type(shape) == slot["actual_placeholder_type"])
+        for expected_theme in record.get("theme_normalization", []):
+            theme_shape = next((item for item in slide.shapes if item.shape_id == expected_theme["actual_shape_id"]), None)
+            theme_check = verify_theme_normalization(theme_shape, expected_theme)
+            theme_checks.append(theme_check)
+            expected_theme["verified"] = theme_check["ok"]
+            expected_theme["verification"] = theme_check
         content_checks.append(compare_content(expected_by_page[page], output_manifest_slide(slide, page)))
         out_of_bounds = []
         for shape in slide.shapes:
@@ -477,11 +585,14 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
     overflows = [w for w in warnings if w["type"] == "text_overflow"]
     placeholder_ok = all(slot.get("verified", True) for page in page_records for slot in page["placeholder_map"])
     aspect_ratio_ok = all(item["ok"] for item in aspect_ratio_checks)
-    complex_objects_ok = all(item.get("preserved") for item in complex_object_checks)
+    theme_ok = all(item["ok"] for item in theme_checks)
+    theme_exceptions = [{"page": item["page"], "actual_shape_id": item["actual_shape_id"], **exception}
+                        for page in page_records for item in page.get("theme_normalization", [])
+                        for exception in item["exceptions"]]
     core_ok = (all(item["ok"] for item in chain_checks + content_checks + bounds_checks) and
-               placeholder_ok and aspect_ratio_ok)
+               placeholder_ok and aspect_ratio_ok and theme_ok and not object_errors)
     template_ok = all(item["ok"] for item in chain_checks) and not fallbacks
-    report = {"schema_version": "slide-adaptation-report/v2", "ok": core_ok,
+    report = {"schema_version": "slide-adaptation-report/v1", "ok": core_ok,
               "status": "passed" if core_ok and not warnings else "partial" if core_ok else "failed",
               "case_id": mapping["case_id"], "presentation": "presentation.pptx", "presentation_sha256": sha256(final),
               "slide_count": len(reopened.slides), "expected_slide_count": len(source.slides),
@@ -491,26 +602,29 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
               "aspect_ratio_tolerance": ASPECT_RATIO_TOLERANCE,
               "inheritance_chain_ok": all(item["ok"] for item in chain_checks),
               "placeholder_map_ok": placeholder_ok,
-              "complex_object_checks": complex_object_checks, "complex_objects_ok": complex_objects_ok,
-              "complex_objects_preserved": complex_objects_ok,
-              "complex_object_count": len(complex_object_checks), "object_copy_failure_count": len(object_errors),
+              "theme_normalization_ok": theme_ok, "theme_normalization_checks": theme_checks,
+              "theme_consistency": "normalized_with_local_exceptions" if theme_exceptions and theme_ok else
+                                   "normalized" if theme_ok else "failed",
+              "theme_local_exceptions": theme_exceptions,
               "scientific_content_unchanged": all(item["ok"] for item in content_checks),
               "shape_bounds_ok": all(item["ok"] for item in bounds_checks),
               "template_compliance": "passed" if template_ok else "partial", "fallback_count": len(fallbacks),
               "overflow_count": len(overflows), "warnings": warnings,
               "limitations": ["Geometry/text-fit checks are estimates and do not replace rendered visual review.",
-                              "Verified preservation is scoped to encountered non-placeholder charts: chart XML and direct chart relationship target bytes must match after save/reopen. OLE, SmartArt, media, animation, and unencountered chart variants remain best-effort and are not claimed lossless; failures or mismatches are explicit partial delivery."],
+                              "Theme normalization removes direct font family/size/solid color only from safely identified text placeholders/plain text boxes; disclosed symbol, non-solid-fill, link, or unconfirmed-inheritance exceptions remain.",
+                              "Complex OLE, SmartArt, animation, and chart parts are copied only when OPC relationships can be preserved; copy failures are explicit."],
               "fit_rule": "Wrap first; title 30→18 pt, body 20→14 pt only when estimated overflow; contain native image pixels without crop or stretch; relative aspect-ratio tolerance 1%."}
     mapping["pages"] = page_records
     write_json(output_dir / "adaptation_map.json", mapping)
     write_json(output_dir / "adaptation_report.json", report)
     write_json(output_dir / "source_manifest.json", load_json(work_dir / "source_manifest.json"))
     write_json(output_dir / "template_inventory.json", load_json(work_dir / "template_inventory.json"))
-    write_json(output_dir / "changes.json", {"schema_version": "slide-adaptation-changes/v2", "version": "v1.1.0",
-                                             "tag": "slide-template-layout-adapter-v1.1.0", "source_preserved_at": str(work_dir / "last_valid_source.pptx"),
+    write_json(output_dir / "changes.json", {"schema_version": "slide-adaptation-changes/v1", "version": "v1.2.0",
+                                             "tag": "slide-template-layout-adapter-v1.2.0", "source_preserved_at": str(work_dir / "last_valid_source.pptx"),
                                              "pages": changes})
     print(json.dumps({"ok": report["ok"], "status": report["status"], "slides": report["slide_count"],
                       "fallbacks": len(fallbacks), "overflows": len(overflows),
+                      "theme_normalization_ok": theme_ok, "theme_local_exceptions": len(theme_exceptions),
                       "scientific_content_unchanged": report["scientific_content_unchanged"]}, ensure_ascii=False, indent=2))
     return 0 if core_ok else 2
 

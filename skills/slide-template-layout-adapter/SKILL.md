@@ -1,11 +1,11 @@
 ---
 name: slide-template-layout-adapter
-description: "Adapt every slide to a real target PowerPoint master/layout/placeholder inheritance chain while preserving scientific content and encountered non-placeholder chart XML/relationships. Includes exact notes/source preservation, editable fallbacks, native image aspect checks, explicit partial complex-object failures, and real PDF/PNG verification. Not for universal OLE/SmartArt/media preservation, chart redraws, narrative generation, or prepared answers."
+description: "Adapt every slide of an existing academic deck to a real target PowerPoint master/layout/placeholder inheritance chain using explicit placeholder idx/type mappings, target-theme-driven font/size/color normalization with preserved scientific run semantics, exact text/notes/source preservation, editable fallbacks, and real PDF/PNG verification. Use for template migration and whole-deck format adaptation, not narrative generation, scientific rewriting, chart redraws, or prepared answers."
 ---
 
 # Slide template layout adapter
 
-The v1 real `slide → layout → master` and placeholder `idx/type` algorithm is unchanged. The only v2 variable is preservation and save/reopen verification of encountered non-placeholder complex objects, scoped here to one real chart type: editable chart XML and direct chart relationship target bytes must match the source. Scientific statements, numbers, units, figure captions, source locators, uncertainty statements, and notes are carried forward without narrative generation or chart redrawing.
+The v1.2.0 behavior retains real `slide → layout → master` plus placeholder `idx/type` mapping across the whole source deck and adds target-theme-driven font family/size/color normalization for safely identified text placeholders/plain text boxes. Scientific statements, numbers, units, figure captions, source locators, uncertainty statements, notes, and local superscript/subscript/emphasis semantics are carried forward without narrative generation or chart redrawing.
 
 ## Non-negotiable runtime contract
 
@@ -13,7 +13,7 @@ The v1 real `slide → layout → master` and placeholder `idx/type` algorithm i
 2. Preserve every original `output_contract` field and `case_id` in `/app/output/result.json`; never assume hidden contract keys.
 3. Every source slide, including the last, must map to a layout that actually exists in the target file. Record its layout/master part names and actual placeholder `idx/type` after reopening the PPTX.
 4. Do not call a free text box a placeholder. A missing layout slot requires an explicit editable fallback, reason, local override, limitation, and `partial` status.
-5. Preserve scientific content and notes exactly. Do not delete overflowing text, stretch/crop scientific figures, generate a new narrative, redraw charts, or claim scientific quality from technical checks.
+5. Preserve scientific content, notes, and local run semantics exactly. Clear source direct font family/size/solid color only on safe text placeholders/plain text boxes; preserve bold/italic/underline/strike/capitalization/baseline. Record symbol fonts, non-solid fills, unresolved links, and unconfirmed inheritance as local exceptions. Do not delete overflowing text, stretch/crop scientific figures, generate a new narrative, redraw charts, or claim scientific quality from technical checks.
 6. Attempt real PDF and per-page PNG rendering. Missing/failed rendering preserves the editable PPTX and produces `partial`; missing/corrupt core artifacts or failed inheritance/content checks produce `failed`.
 7. Save the unchanged source as `/app/work/last_valid_source.pptx`; never overwrite either input.
 
@@ -65,7 +65,9 @@ python3 "$SKILL_DIR/scripts/adapt_deck.py" \
   --map /app/work/adaptation_map.json --work-dir /app/work --output-dir /app/output
 ```
 
-The runner starts from the target template, removes sample slides without removing masters/layouts, adds every source slide with its mapped real layout, fills compatible placeholders, and restores notes. Both placeholder and fallback pictures use native pixel width/height for containment. Non-placeholder auxiliary XML is copied with its OPC relationships. For each encountered chart, the saved file is reopened and the chart must still be editable; source/output chart XML SHA-256 and every direct chart relationship (`rId`, type, external target or internal target content type/bytes) must match. Copy/verification failure is recorded as `complex_object_checks[].preserved=false` and `partial`; no picture/text substitute is fabricated. The runner also verifies every chain, placeholder mapping, source paragraph/number/image/notes multiset, page bound, full slide count, and picture aspect ratio. Native/display relative error above 1% or any crop remains a core failure.
+The runner starts from the target template, removes sample slides without removing masters/layouts, adds every source slide with its mapped real layout, fills compatible placeholders, and restores notes. Safe text is copied as paragraph/run XML, then direct `latin/ea/cs`, `sz`, and `solidFill` are removed for target inheritance. Real placeholders use layout→master inheritance; plain fallback/auxiliary text boxes require confirmed master `otherStyle` plus theme. Local semantic attributes are retained and checked by source/target signatures after reopen. Symbol fonts and non-solid fills remain disclosed exceptions; external text links are rebound, while internal/unresolved links remain visible text with an exception.
+
+Both placeholder and fallback pictures use native pixel width/height for containment; fallback `add_picture` is not given forced dimensions. Auxiliary editable objects use v1's unchanged relationship-preserving copy function. The saved file is reopened to verify every chain, placeholder mapping, theme normalization/local semantics, source paragraph/number/image/notes multiset, page bound, full slide count, and picture aspect ratio. Native/display relative error above 1%, any crop, or failed theme/content/inheritance verification is a core failure.
 
 Text wraps first. Estimated overflow applies recorded local sizes only: title 30→18 pt and body 20→14 pt. At the minimum, unresolved overflow remains an explicit limitation; text is never hidden or deleted.
 
@@ -96,13 +98,13 @@ Supply only real values for unknown mandatory fields. Unresolved mandatory field
 | `presentation.pptx` | Reopened editable adapted deck with real target inheritance |
 | `presentation.pdf`, `slide-XX.png` | Actual renderer output for every page |
 | `adaptation_map.json` | Per-page slide/layout/master and actual placeholder idx/type or explicit fallback |
-| `adaptation_report.json` | Full-deck inheritance/content/bounds plus per-chart XML, relationship, workbook-byte, and partial checks |
+| `adaptation_report.json` | Full-deck inheritance, theme normalization/semantic checks, local exceptions, content, bounds, overflow, fallback, and warning checks |
 | `source_manifest.json` | Source paragraphs, numbers, image hashes, and exact notes used for preservation checks |
 | `template_inventory.json` | All target masters/layouts and placeholder geometry |
-| `changes.json` | Version `v1.1.0`, tag, local overrides, and page-level changes |
+| `changes.json` | Version `v1.2.0`, tag, local overrides, theme exceptions, and page-level changes |
 | `render_report.json`, `visual_review.json` | Actual renderer facts and conservative automated review scope |
 | `result.json` | Dynamic original contract, case identity, real outputs, status, sources, limitations |
 
 ## Boundaries
 
-No narrative generation, scientific rewriting, chart redraw, automatic theme design, universal complex-object losslessness, or official performance claim. Verified preservation covers only encountered non-placeholder charts and their direct relationships. OLE, SmartArt, media, animation, external links, signed/encrypted objects, and unencountered chart variants are best-effort or unsupported and can require `partial`. Geometry/fit checks are estimates and LibreOffice output may differ from Microsoft PowerPoint. Synthetic examples are not formal cases.
+No narrative generation, source-claim inference, scientific rewriting, chart redraw, SmartArt/OLE/animation reconstruction, automatic theme design, or official performance claim. Relationship-preserving copies of complex objects can fail; such failures are reported. Theme checks cover direct XML formatting and structural inheritance, not every renderer's effective font substitution; disclosed exceptions mean absolute uniformity is not claimed. Geometry/fit checks are estimates and LibreOffice output may differ from Microsoft PowerPoint. Synthetic examples are not formal cases or whiteboards.

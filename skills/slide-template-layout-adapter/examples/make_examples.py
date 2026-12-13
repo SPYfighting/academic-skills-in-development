@@ -9,9 +9,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 from pptx import Presentation
-from pptx.chart.data import ChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE
+from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches, Pt
 
 
@@ -31,6 +30,39 @@ def figure(path):
 
 def add_notes(slide, page):
     slide.notes_slide.notes_text_frame.text = f"Speaker note page {page}: retain the transition and source boundary; synthetic fixture only."
+
+
+def set_runs(paragraph, parts):
+    """Create visible text plus local scientific/emphasis formatting for the fixture."""
+    paragraph.clear()
+    for part in parts:
+        run = paragraph.add_run()
+        run.text = part["text"]
+        run.font.bold = part.get("bold")
+        run.font.italic = part.get("italic")
+        run.font.underline = part.get("underline")
+        if part.get("baseline") is not None:
+            run._r.get_or_add_rPr().set("baseline", str(part["baseline"]))
+        if part.get("symbol"):
+            symbol = OxmlElement("a:sym")
+            symbol.set("typeface", part["symbol"])
+            run._r.get_or_add_rPr().append(symbol)
+
+
+def apply_conflicting_source_style(slide):
+    """Deliberately conflict with the target theme so normalization is observable."""
+    for shape in slide.shapes:
+        if not getattr(shape, "has_text_frame", False):
+            continue
+        is_title = getattr(shape, "is_placeholder", False) and shape.placeholder_format.type.name in {"TITLE", "CENTER_TITLE"}
+        for paragraph in shape.text_frame.paragraphs:
+            paragraph.font.name = "Arial"
+            paragraph.font.size = Pt(26 if is_title else 18)
+            paragraph.font.color.rgb = RGBColor(180, 30, 30)
+            for run in paragraph.runs:
+                run.font.name = "Arial"
+                run.font.size = Pt(26 if is_title else 18)
+                run.font.color.rgb = RGBColor(180, 30, 30)
 
 
 def make_source(path, figure_path):
@@ -56,16 +88,23 @@ def make_source(path, figure_path):
             slide.placeholders[1].text = body
             if index == 4:
                 slide.shapes.add_picture(str(figure_path), Inches(5.4), Inches(1.55), width=Inches(4.1))
-            if index == 5:
-                chart_data = ChartData()
-                chart_data.categories = ["A", "B", "C"]
-                chart_data.add_series("Synthetic response", (1.0, 1.125, 1.25))
-                chart = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(5.35), Inches(4.65),
-                                               Inches(4.15), Inches(2.1), chart_data).chart
-                chart.has_legend = False
-                chart.value_axis.has_major_gridlines = True
-                chart.has_title = True
-                chart.chart_title.text_frame.text = "Synthetic fixture values"
+        if index == 2:
+            set_runs(slide.placeholders[1].text_frame.paragraphs[0], [
+                {"text": "Does the synthetic response change under "},
+                {"text": "condition B", "bold": True, "italic": True, "underline": True},
+                {"text": "?"},
+            ])
+        if index == 5:
+            paragraph = slide.placeholders[1].text_frame.add_paragraph()
+            set_runs(paragraph, [
+                {"text": "Formatted notation: H"}, {"text": "2", "baseline": -25000}, {"text": "O and E = mc"},
+                {"text": "2", "baseline": 30000}, {"text": "; "}, {"text": "bold emphasis", "bold": True},
+                {"text": "; symbol "}, {"text": "∑", "symbol": "Symbol"}, {"text": "."},
+            ])
+        if index == 6:
+            local = slide.shapes.add_textbox(Inches(0.6), Inches(6.55), Inches(8.6), Inches(0.35))
+            local.text = "Local source textbox: direct red Arial must inherit target theme."
+        apply_conflicting_source_style(slide)
         add_notes(slide, index)
     prs.save(path)
 

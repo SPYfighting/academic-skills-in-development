@@ -1,13 +1,19 @@
 # Changelog
 
-## v1.1.0 — 2026-12-13 editable chart preservation
+## v1.2.0 — 2026-12-13 target-theme text normalization
 
-- Baseline: v1 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`, attempt `158524`, score **71.6667**, no per-dimension summary. No official deduction cause is inferred.
-- Added the sole v2 variable: non-placeholder complex-object inventory and relationship-preserving editable chart copies. The existing real layout/master/placeholder mapping is unchanged.
-- After save/reopen, encountered charts must remain editable and match source chart XML SHA-256 plus every direct chart relationship target, including embedded workbook bytes. Failures/mismatches are explicit `partial`, never silent text/image substitution.
-- Scoped claims honestly: one synthetic column chart was verified; OLE, SmartArt, media, animation, and unencountered variants are not claimed lossless.
-- Focused selftest: **5/5 passed**, including positive and negative real six-page PPTX/PDF/PNG, native-ratio failure, and stale-deck cleanup. Trace **52/52 usable**, CLI 0.1.61 valid. Preflight: **0 errors, 18 files, 114590 bytes**.
-- No Git, dry-run, platform submission, official three-case run, or score extrapolation.
+Tag: `slide-template-layout-adapter-v1.2.0`.
+
+- Restarted from the complete v1 text package at commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`; v1 attempt `158524` remains the 71.6667 champion. v2 attempt `159332` scored 63.3333, so its complex-object XML/OPC changes are not carried forward. No official scoring reason is inferred.
+- Added the sole v3 variable: direct source font family/size/solid-color normalization for safely identified text placeholders and plain text boxes, driven by the real target layout/master/theme inheritance chain.
+- Paragraph/run XML now retains local bold, italic, underline, strike, capitalization, and superscript/subscript baseline. External text links are rebound; internal/unresolved links remain visible text with an explicit exception. Symbol fonts, non-solid fills, and unconfirmed plain-text-box inheritance are disclosed rather than forcibly normalized.
+- Added save/reopen semantic signatures and residual direct-format checks. Theme normalization failure is a core failure and removes accepted-looking PPTX candidates.
+- Focused synthetic validation: **6/6 passed**, including 13 safe text shapes, one Symbol exception, an unconfirmed-`otherStyle` exception, residual-font rejection, native-aspect regression, and v1 code-invariance checks. Six real LibreOffice PDF pages/six PNGs were generated and all six images opened.
+- `map_deck.py` and `render_deck.py` are byte-identical to v1; `clone_related_shape`, `contain`, and `picture_aspect_check` ASTs are unchanged. Current trace `work/traces/v3.jsonl` is CLI-valid **52/52**; shared preflight reports 0 errors. No Git, dry-run, official case, or platform submission was performed.
+
+## v1.1.0 — 2026-12-13 reverted complex-object experiment
+
+- Attempt `159332` scored **63.3333**, versus v1 **71.6667** (−8.3334). The version is retained only as history and is not a v3 code baseline.
 
 ## v1.0.0 — 2026-12-13 first-round verification fixes
 

@@ -1,2 +1,2 @@
-https://github.com/SPYfighting/academic-skills-in-development/tree/evidence-bound-bilingual-terminology-v1.1.0/skills/evidence-bound-bilingual-terminology
+https://github.com/SPYfighting/academic-skills-in-development/tree/evidence-bound-bilingual-terminology-v1.2.0/skills/evidence-bound-bilingual-terminology
 SKILL.md

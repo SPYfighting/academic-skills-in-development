@@ -1,0 +1,39 @@
+{
+  "case_id": "replace-with-actual-case-id",
+  "title": "Presentation title",
+  "audience": "Target audience",
+  "duration_min": 10,
+  "slide_limit": 8,
+  "pages": [
+    {
+      "page_id": "p1",
+      "slide_role": "result",
+      "claim": "One source-bounded scientific claim",
+      "title": "Slide title consistent with the claim",
+      "bullets": ["Supporting point with exact values/units", "Figure 1 reference only when cited below"],
+      "evidence_ids": ["EV1"],
+      "figure_ids": [],
+      "figure_path": null,
+      "uncertainty": "Source conditions, limitations, and unresolved ambiguity",
+      "notes": "Transition, emphasis, conditions, and backup evidence; do not repeat the slide text.",
+      "layout_index": 1
+    }
+  ],
+  "paper_coverage": {
+    "question": {"source_present": null, "source_evidence_ids": [], "reviewed_pages": [], "reason": "Review the actual source; replace null with true/false and retain exact evidence IDs."},
+    "method": {"source_present": null, "source_evidence_ids": [], "reviewed_pages": [], "reason": "Review the actual source; replace null with true/false and retain exact evidence IDs."},
+    "result": {"source_present": true, "source_evidence_ids": ["EV1"], "reviewed_pages": [{"source": "paper.pdf", "page": 1}]},
+    "limitation": {"source_present": null, "source_evidence_ids": [], "reviewed_pages": [], "reason": "For a genuinely absent section use false, empty source evidence/pages, all reviewed source pages, and a truthful reason; never invent a slide."}
+  },
+  "evidence": [
+    {
+      "id": "EV1",
+      "source": "paper.pdf",
+      "page": 1,
+      "locator": "Results, paragraph 1 or Figure 1 caption",
+      "type": "text",
+      "quote": "Exact quote from the indexed PDF page",
+      "uncertainty": "Optional source qualification"
+    }
+  ]
+}

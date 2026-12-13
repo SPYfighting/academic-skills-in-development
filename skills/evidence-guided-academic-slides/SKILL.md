@@ -1,18 +1,18 @@
 ---
 name: evidence-guided-academic-slides
-description: "Generate or locally edit editable academic slides with complete source-provided question/method/result/limitation coverage and page-level evidence cards. Use when numbers, units, figure/table labels, causal scope, notes, source locators, versions, honest limited sections, and real PDF/PNG rendering must remain aligned. Not for inventing absent sections, data, redrawn pseudo-figures, template redesign, or prepared answers."
+description: "Generate or locally edit editable academic slides with page-level evidence cards, a hard scientific-claim gate, and a non-blocking question/method/result/limitation coverage checklist. Keep numbers, units, figures, notes, source locators, versions, and real PDF/PNG rendering aligned; warn about uncovered or source-reviewed missing sections without rejecting the core PPTX. Not for inventing data, redrawn pseudo-figures, template redesign, or prepared answers."
 ---
 
 # Evidence-guided academic slides
 
-Focus: **every source-provided question/method/result/limitation section ↔ page ↔ original evidence**, including local edits that do not detach evidence. The v2 single variable is complete four-section accounting; v1 numeric/unit, figure/table, causal, source-byte, template, renderer, and local-edit behavior is retained. An absent or unselected source section must be explicit `limited`, never fabricated.
+Focus: **claim ↔ original evidence alignment plus visible paper-section coverage**, including local edits that do not detach evidence. The complete v1 delivery and hard gate are retained; v1.2.0 adds only a non-blocking question/method/result/limitation checklist. Template handling, rendering, image-byte binding, and local editing are not new variables.
 
 ## Runtime contract
 
 - Read the actual `/input/case.json`, `/input/task.md`, PDF/materials, template, and starting deck. Do not infer source content from labels.
 - Work under `/app/work`; write actual deliverables under `/app/output`.
-- Keep the editable PPTX, expanded evidence cards, notes, change/version records, real PDF/PNG previews when rendering succeeds, and a dynamic `result.json` containing `case_id` plus every original `output_contract` field.
-- Core PPTX/evidence/version loss is `failed`; complete core artifacts with renderer or template limitations are `partial`. Never use a placeholder or generated curve as a paper figure.
+- Keep the editable PPTX, expanded evidence cards, `paper_coverage.json/.md`, notes, change/version records, real PDF/PNG previews when rendering succeeds, and a dynamic `result.json` containing `case_id` plus every original `output_contract` field.
+- Core PPTX/evidence/version loss is `failed`; complete core artifacts with renderer, template, missing-section, or uncovered-section limitations are `partial`. Coverage warnings alone never cause `failed`. Never use a placeholder or generated curve as a paper figure.
 
 ## Resolve the installed Skill in every shell
 
@@ -34,15 +34,17 @@ Both install paths use the same scripts. Do not rely on the caller's working dir
    python3 "$SKILL_DIR/scripts/discover_case.py" --case /input/case.json --input-dir /input --work-dir /app/work
    ```
 
-2. **Author coverage and page cards.** Copy `templates/deck_plan.template.json` to `/app/work/deck_plan.json`. Declare all four `paper_coverage` keys. A `covered` section needs `page_ids` exactly matching every page with that `slide_role`, plus all and only their source `evidence_ids`. A `limited` section needs an honest `reason` and empty page/evidence lists; no page with that role may exist. Source review determines absence—the lexical gate does not prove absence. Every page has one claim, concise title/bullets, notes, `evidence_ids`, and source-bound `figure_ids`; every evidence record has an exact quote on the indexed PDF page. Set `figure_path` only to the actual manifest-bound source image for exactly one `figure_id`.
+2. **Author page cards and review four paper sections.** Copy `templates/deck_plan.template.json` to `/app/work/deck_plan.json`. Every page has one claim, concise title/bullets, notes, `evidence_ids`, and source-bound `figure_ids`; every evidence record has an exact quote on the indexed PDF page. Set `figure_path` only to the actual manifest-bound source image for exactly one `figure_id`; never relabel an unrelated image or alter the recorded digest.
 
-3. **Run the v2 coverage/evidence hard gate before building.**
+   In `paper_coverage`, review `question`, `method`, `result`, and `limitation`. For a present section, set `source_present:true` and list all relevant `source_evidence_ids`; attach them to slides whose `slide_role` matches that section. For a genuinely absent section, set `source_present:false`, leave source evidence/pages empty, record the reviewed PDF pages and a truthful reason, and do not invent a slide. Unknown presence stays unverified; lexical absence is not proof. `paper_coverage.json/.md` records source pages/evidence, slide pages, covered and uncovered evidence. `covered`, `limited`, and `partial` are visibility states, not hard-gate errors.
+
+3. **Run the unchanged v1 hard gate plus non-blocking coverage reporting before building.**
 
    ```bash
    python3 "$SKILL_DIR/scripts/deck_plan.py" --plan /app/work/deck_plan.json --evidence-index /app/work/evidence_index.json --output /app/output/plan_validation.json
    ```
 
-   The gate rejects missing/detached coverage declarations, limited sections with fabricated pages/evidence, unsupported numbers/units, page figure/table labels absent from the cited cards, unbound/mismatched figure paths, image-byte or manifest-hash changes, and causal wording not present in the cited evidence. Fix the coverage, claim, or evidence; do not bypass the gate.
+   The v1 gate rejects unsupported numbers/units, page figure/table labels absent from the cited cards, unbound/mismatched figure paths, image-byte or manifest-hash changes, and causal wording not present in the cited evidence. Fix the claim or evidence; do not bypass the gate. Coverage missing/mismatch/absence diagnostics go only to `warnings` and the coverage checklist: they do not enter `errors` or reject the PPTX.
 
 4. **Build an editable deck.**
 
@@ -50,7 +52,7 @@ Both install paths use the same scripts. Do not rely on the caller's working dir
    python3 "$SKILL_DIR/scripts/build_deck.py" --plan /app/work/deck_plan.json --evidence-index /app/work/evidence_index.json --template <actual-template.pptx> --output-dir /app/output
    ```
 
-   Use `--starting-deck` instead when the case requires adaptation. Omit both only if the case permits a default deck. Outputs include `presentation.pptx`, notes, `evidence_map.json/.md`, `changes.json`, and `versions.json`.
+   Use `--starting-deck` instead when the case requires adaptation. Omit both only if the case permits a default deck. Outputs include `presentation.pptx`, notes, `evidence_map.json/.md`, `paper_coverage.json/.md`, `changes.json`, and `versions.json`. A source-reviewed absent section is `limited`; a present but omitted/incomplete section is `partial` with `paper_section_uncovered`; both preserve the valid core deck.
 
 5. **For a local text/notes edit,** copy the original plan, change only the target page's `title`, `claim`, `bullets`, `notes`, and optionally add evidence. Existing evidence IDs/cards, figure bindings, layouts, page order, and every non-target page must remain unchanged. Save the parent and edited versions in different output directories. The editor writes `presentation.candidate.tmp.pptx`, validates the reopened candidate, and only then promotes it; failed runs leave no accepted-looking final/candidate PPTX in the edit directory.
 
@@ -89,8 +91,6 @@ This single smoke checks the UTF-8 text package, frontmatter/tag, dual-path-inde
 
 | Condition | Required behavior |
 |---|---|
-| Coverage declaration missing/detached | Reject; account for all four sections and bind covered pages to their exact evidence. |
-| Source section absent/not delivered | Use `limited` with an honest reason and no fabricated page/card; result remains `partial`. |
 | Quote/locator mismatch | Reject; locate the real text or remove/qualify the claim. |
 | Wrong number/unit/figure label or causal expansion | Reject before build/edit; retain diagnostics. |
 | Missing/bitmap-only figure | Cite the real figure; do not reconstruct values or insert a substitute placeholder. |
@@ -99,12 +99,16 @@ This single smoke checks the UTF-8 text package, frontmatter/tag, dual-path-inde
 | Core PPTX/evidence/version artifact missing | Mark `failed`; do not describe the run as a complete deck. |
 | Non-target semantic object changes | Reject the local edit and keep the parent version. |
 | Dynamic field unknown | Add a truthful value or retain null with an explicit limitation. |
+| Source-reviewed paper section absent | Record `limited`, reviewed pages, and reason; preserve PPTX and mark final `partial`; never fabricate content. |
+| Existing paper section not covered | Record `partial` and `paper_section_uncovered` with source/uncovered evidence; preserve PPTX and warn. |
+| Coverage declaration missing/malformed/conflicting | Record a non-blocking warning/unverified state; never convert this alone into v1 `errors` or core `failed`. |
 
 ## Package resources
 
 - `scripts/discover_case.py`: actual-PDF page index.
-- `scripts/deck_plan.py`: v2 four-section coverage and v1 evidence/claim hard gates.
-- `scripts/build_deck.py`: editable PPTX, notes, coverage/evidence cards, and runtime version record.
+- `scripts/deck_plan.py`: unchanged v1 evidence-card/claim hard gate plus non-blocking coverage report.
+- `scripts/paper_coverage.py`: four-section source/slide/evidence checklist and warnings; never a core gate.
+- `scripts/build_deck.py`: editable PPTX, notes, expanded cards, and v1 version record.
 - `scripts/edit_deck.py`: target-only text/notes editing with semantic non-target comparison.
 - `scripts/render_deck.py`: real LibreOffice PDF and PyMuPDF PNG/pixel checks.
 - `scripts/build_result.py`: dynamic contract and core/render status separation.

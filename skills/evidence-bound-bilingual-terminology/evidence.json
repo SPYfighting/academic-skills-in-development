@@ -145,7 +145,7 @@
       "read_scope": "Chinese §1.1 including the anchor discussion read.",
       "evidence_type": "full_text_direct",
       "supports": [
-        "zh_name",
+        "zh_alias",
         "definition"
       ]
     },
@@ -162,6 +162,21 @@
       "evidence_type": "full_text_direct",
       "supports": [
         "definition"
+      ]
+    },
+    {
+      "evidence_id": "E003E",
+      "term_ids": [
+        "SCTI-T003"
+      ],
+      "source_id": "SRC-LI-2025",
+      "excerpt_id": "LI-1.3-ANCHOR",
+      "quote": "在不同样本之间找到整合锚点",
+      "locator": "§1.3 ScRNA-seq数据整合, paragraph 1",
+      "read_scope": "Publisher Chinese HTML §1.3 read in full within Materials and Methods; Abstract, Introduction, Results and Discussion also read.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "zh_name"
       ]
     },
     {
@@ -207,7 +222,7 @@
       "read_scope": "Chinese §1.1 paragraph 2 read in full.",
       "evidence_type": "full_text_direct",
       "supports": [
-        "zh_name",
+        "zh_context",
         "definition"
       ]
     },
@@ -224,6 +239,21 @@
       "evidence_type": "abstract_direct",
       "supports": [
         "definition"
+      ]
+    },
+    {
+      "evidence_id": "E004E",
+      "term_ids": [
+        "SCTI-T004"
+      ],
+      "source_id": "SRC-JIANG-2024",
+      "excerpt_id": "JIANG-ABS-CLUSTER",
+      "quote": "通常基于细胞聚类来完成",
+      "locator": "中文摘要, sentence 1",
+      "read_scope": "Official journal complete Chinese Abstract and citation metadata read; full article not read through web_fetch.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "zh_name"
       ]
     },
     {
@@ -270,6 +300,21 @@
       "evidence_type": "full_text_direct",
       "supports": [
         "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E005D",
+      "term_ids": [
+        "SCTI-T005"
+      ],
+      "source_id": "SRC-XU-2020",
+      "excerpt_id": "XU-ABS-MARKER",
+      "quote": "获得15个亚群细胞,进而获得不同亚群细胞的标记基因",
+      "locator": "中文摘要, 方法, sentence 1",
+      "read_scope": "National Academic Search complete Chinese Abstract and citation metadata read; full article not read.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "zh_name"
       ]
     },
     {
@@ -332,8 +377,23 @@
       "supports": [
         "en_name"
       ]
+    },
+    {
+      "evidence_id": "E006E",
+      "term_ids": [
+        "SCTI-T006"
+      ],
+      "source_id": "SRC-YUAN-2025",
+      "excerpt_id": "YUAN-ABS-ANNOTATION",
+      "quote": "细胞类型注释是单细胞RNA测序(scRNA-Seq)分析的基本任务",
+      "locator": "中文摘要, sentence 1; 关键词 also lists 细胞类型注释",
+      "read_scope": "DOI landing Chinese Abstract and keywords read in full; English citation and Abstract also read; full article not read.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "zh_name"
+      ]
     }
   ],
-  "evidence_count": 21,
+  "evidence_count": 25,
   "evidence_note": "abstract_direct and full_text_direct identify the actually read material; definitions are source-backed paraphrases, not quotations."
 }

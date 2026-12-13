@@ -51,10 +51,15 @@ def automated_review(build, render, pages):
     contents = {row["page"]: row.get("ok") for row in build.get("content_checks", [])}
     previews = {row.get("page"): row for row in render.get("previews", []) if isinstance(row, dict)}
     aspects = {row.get("page"): row.get("ok") for row in build.get("aspect_ratio_checks", []) if isinstance(row, dict)}
+    theme_pages = {}
+    for row in build.get("theme_normalization_checks", []):
+        if isinstance(row, dict):
+            theme_pages[row.get("page")] = theme_pages.get(row.get("page"), True) and bool(row.get("ok"))
     records = []
     for page in range(1, pages + 1):
         checks = {"inheritance_chain": bool(chains.get(page)), "scientific_content": bool(contents.get(page)),
                   "native_image_aspect_ratio": bool(aspects.get(page, True)),
+                  "theme_font_color_normalization": bool(theme_pages.get(page, True)),
                   "render_nonblank": bool(previews.get(page, {}).get("nonblank"))}
         records.append({"page": page, "checks": checks, "status": "passed_automated" if all(checks.values()) else "unverified"})
     return {"schema_version": "slide-automated-review/v1",
@@ -93,8 +98,9 @@ def main(argv=None):
                        if not (output_dir / name).is_file() or (output_dir / name).stat().st_size == 0]
         issues.extend(core_errors)
         for key, label in (("inheritance_chain_ok", "inheritance chain"), ("placeholder_map_ok", "placeholder idx/type map"),
+                           ("theme_normalization_ok", "target theme font/color normalization"),
                            ("scientific_content_unchanged", "scientific content"), ("shape_bounds_ok", "shape bounds"),
-                           ("aspect_ratio_ok", "native image aspect ratio"), ("complex_objects_ok", "complex object preservation")):
+                           ("aspect_ratio_ok", "native image aspect ratio")):
             if not build.get(key, False):
                 issues.append(label + " check failed or was not completed")
         if pages < 1 or int(build.get("slide_count", -1)) != pages:
@@ -124,16 +130,15 @@ def main(argv=None):
         adaptation_limitations = ["adaptation limitation: " + str(item) for item in build.get("limitations", [])]
         core_ok = bool(build.get("ok") and not core_errors and pages > 0 and
                        all(build.get(key, False) for key in ("inheritance_chain_ok", "placeholder_map_ok",
-                                                             "scientific_content_unchanged", "shape_bounds_ok", "aspect_ratio_ok")))
+                                                             "theme_normalization_ok", "scientific_content_unchanged",
+                                                             "shape_bounds_ok", "aspect_ratio_ok")))
         result = {"case_id": get_case_id(case), "status": "failed", "presentation": "presentation.pptx",
                   "editable_presentation": "presentation.pptx", "pdf": "presentation.pdf" if render.get("ok") else None,
                   "previews": [item.get("file") for item in render.get("previews", [])], "outputs": [],
                   "adaptation_map": "adaptation_map.json", "adaptation_report": "adaptation_report.json",
                   "source_manifest": "source_manifest.json", "template_inventory": "template_inventory.json",
                   "render_report": "render_report.json", "changes": "changes.json", "visual_review": "visual_review.json",
-                  "slide_count": pages, "version": "v1.1.0", "tag": "slide-template-layout-adapter-v1.1.0",
-                  "complex_objects_preserved": build.get("complex_objects_preserved", False),
-                  "complex_object_checks": build.get("complex_object_checks", []),
+                  "slide_count": pages, "version": "v1.2.0", "tag": "slide-template-layout-adapter-v1.2.0",
                   "sources": [{"role": "source_deck", "path": mapping.get("source_deck"), "sha256": mapping.get("source_sha256")},
                               {"role": "target_template", "path": mapping.get("target_template"), "sha256": mapping.get("template_sha256")}],
                   "limitations": issues, "uncertainties": issues,

@@ -1,0 +1,38 @@
+{
+  "case_id": "C01-self-created-legacy-audit-v1",
+  "status": "partial",
+  "outputs": [
+    "terms.json",
+    "pending.json",
+    "sources.json",
+    "evidence.json",
+    "changes.json",
+    "run-log.json",
+    "summary.md"
+  ],
+  "limitations": [
+    "Semantic judgments are preserved in the input/curation snapshots; the script does not perform autonomous literature discovery.",
+    "Pending candidates and partial source reading remain explicit."
+  ],
+  "qa": {
+    "ok": true,
+    "error_count": 0,
+    "warning_count": 1,
+    "errors": [],
+    "warnings": [
+      "1 candidate(s) remain pending; structural QA is not academic completion"
+    ],
+    "metrics": {
+      "collected_terms": 4,
+      "pending_terms": 1,
+      "independent_sources": 4,
+      "evidence_records": 14,
+      "changes": 7,
+      "input_candidates": 6,
+      "merged_terms": 1,
+      "merged_source_entrances": 0,
+      "input_sha256": "303f8ec7286998f958ddc2088f394da37221fa3243cfc59780d24dc9658150f8"
+    },
+    "scope": "relational and quotation QA; not a substitute for semantic or external scholarly review"
+  }
+}

@@ -11,7 +11,8 @@
 
 - **直接证据**：原文明确给出名称、定义、方法输入输出或限制。
 - **来源支持的改写**：定义与边界根据直接证据压缩或组合，不放在引号内。
-- **整理者翻译**：英文来源支持概念，但中文名称是翻译选择；在 `chinese_name_basis` 明示，不伪造中英同句对应。
+- **整理者翻译/工作译名**：英文来源支持概念，但没有实际中文来源直接使用完整中文名称；在 `chinese_name_status=working_translation` 和 `chinese_name_basis` 明示“工作译名”，并保留限制或 pending，不伪造中英同句对应。
+- **中文直接用法**：实际读取的中文题名、摘要或正文直接使用完整规范名，方可标 `chinese_name_status=direct_chinese_usage`；quote 必须含完整名称，supports 标 `zh_name`。只有别名或句中语境时分别标 `zh_alias`/`zh_context`，不冒充规范名证据。
 - **未证实扩展**：例如从 cell type annotation 推断 cell ontology identifier；必须 pending。
 
 关键词共现不能证明概念相同。方法名（如 SC3、SingleR）不能无边界地替代通用概念。

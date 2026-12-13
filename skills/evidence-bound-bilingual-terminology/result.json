@@ -12,7 +12,8 @@
   ],
   "limitations": [
     "Semantic judgments are preserved in the input/curation snapshots; the script does not perform autonomous literature discovery.",
-    "Pending candidates and partial source reading remain explicit."
+    "Pending candidates and partial source reading remain explicit.",
+    "Direct Chinese-name evidence verifies recorded wording only, not expert consensus or preferred-translation status."
   ],
   "qa": {
     "ok": true,
@@ -25,9 +26,9 @@
     "metrics": {
       "collected_terms": 6,
       "pending_terms": 1,
-      "independent_sources": 5,
-      "evidence_records": 21,
-      "changes": 10,
+      "independent_sources": 9,
+      "evidence_records": 25,
+      "changes": 26,
       "input_candidates": 7,
       "merged_terms": 0,
       "merged_source_entrances": 0,

@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C02-single-cell-integration-annotation-v1",
+  "library_version": "1.0.0",
+  "domain": {
+    "zh": "单细胞转录组数据整合与细胞类型注释",
+    "en": "Single-cell transcriptome data integration and cell type annotation"
+  },
+  "terms": [
+    {
+      "term_id": "SCTI-T001",
+      "zh": "批次效应",
+      "en": "batch effect",
+      "subfield": "跨实验数据整合",
+      "definition": "不同实验室、时间、实验或技术条件产生的 scRNA-seq 数据之间出现的系统性表达差异，可能干扰数据整合与生物学解释。",
+      "usage_boundary": "用于描述跨批次非目标变异，不应把个体、处理等真实生物差异一律视为技术噪声；MNN 论文摘要只要求批次间共享部分群体，不要求各批次组成预先已知或相同。",
+      "aliases": [
+        "batch effects",
+        "批次偏差"
+      ],
+      "evidence_ids": [
+        "E001A",
+        "E001B",
+        "E001C"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "direct Chinese usage in SRC-PAN-2021",
+      "origin": "new_C02_agent_initial",
+      "merged_term_ids": []
+    },
+    {
+      "term_id": "SCTI-T002",
+      "zh": "数据整合",
+      "en": "data integration",
+      "subfield": "跨实验与跨模态整合",
+      "definition": "集成不同实验、平台、样本、组织或模态的单细胞数据，协调系统差异，以支持联合分析和对细胞身份、功能的理解。",
+      "usage_boundary": "不是未校正的数据拼接；须区分校正表达矩阵、低维嵌入和联合图。后两者未改变原始表达值，不能直接当作差异表达或基因调控网络分析所需的校正表达矩阵。",
+      "aliases": [
+        "single-cell data integration",
+        "单细胞数据整合"
+      ],
+      "evidence_ids": [
+        "E002A",
+        "E002B",
+        "E002C"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "direct Chinese usage and definition in SRC-PAN-2021",
+      "origin": "new_C02_agent_initial",
+      "merged_term_ids": []
+    },
+    {
+      "term_id": "SCTI-T003",
+      "zh": "锚点",
+      "en": "anchor",
+      "subfield": "锚点式数据整合",
+      "definition": "在 Stuart/Seurat 整合语境中，不同数据集的单细胞之间用于建立共享空间的成对对应关系；相互最近邻可用来识别这种细胞对。",
+      "usage_boundary": "跨数据集共享状态的对应细胞对；可泛指所有数据整合方法中的细胞对应关系。",
+      "aliases": [],
+      "evidence_ids": [
+        "E003A",
+        "E003B",
+        "E003C",
+        "E003D"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "锚点 is directly used for Seurat V3 in SRC-PAN-2021",
+      "origin": "new_C02_agent_initial",
+      "merged_term_ids": []
+    },
+    {
+      "term_id": "SCTI-T004",
+      "zh": "细胞聚类",
+      "en": "cell clustering",
+      "subfield": "无监督细胞分群",
+      "definition": "依据全局转录组等细胞特征，将相似细胞划分为细胞组的计算过程；SC3 通过组合多个聚类解形成共识，是一种具体实现。",
+      "usage_boundary": "计算分组不自动等于经实验验证的细胞类型，须说明算法与特征。SC3 默认不做归一化或批次效应校正，不能将运行 SC3 聚类本身表述为批次校正。",
+      "aliases": [
+        "single-cell clustering",
+        "细胞分群"
+      ],
+      "evidence_ids": [
+        "E004A",
+        "E004B",
+        "E004C",
+        "E004D"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "curated compositional label informed by Chinese graph-clustering usage in SRC-PAN-2021",
+      "origin": "new_C02_agent_initial",
+      "merged_term_ids": []
+    },
+    {
+      "term_id": "SCTI-T005",
+      "zh": "标记基因",
+      "en": "marker gene",
+      "subfield": "聚类解释与注释",
+      "definition": "在 SC3 的聚类标记语境中，仅在一个聚类中高表达、并能区分该聚类与其余聚类的基因。",
+      "usage_boundary": "AUROC > 0.85 且 p < 0.01 是识别标记基因的通用必需阈值；满足阈值的基因即可视为跨数据集稳定标记。",
+      "aliases": [
+        "marker genes",
+        "cluster marker",
+        "标志基因"
+      ],
+      "evidence_ids": [
+        "E005A",
+        "E005B",
+        "E005C"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "curated translation; 标志基因 retained as an alias; no direct bilingual wording claimed",
+      "origin": "new_C02_agent_initial",
+      "merged_term_ids": []
+    },
+    {
+      "term_id": "SCTI-T006",
+      "zh": "细胞注释",
+      "en": "cell annotation",
+      "subfield": "参考映射与细胞身份判定",
+      "definition": "为单细胞赋予身份标签的过程；SingleR 通过纯细胞类型 bulk RNA-seq 参考与单细胞表达的相关性，逐细胞赋予最高值对应的细胞类型。",
+      "usage_boundary": "不同于只产生无标签分组的聚类；参考方法依赖参考数据集的特性和覆盖，不应把计算标签视为独立实验验证。",
+      "aliases": [],
+      "evidence_ids": [
+        "E006A",
+        "E006B",
+        "E006C",
+        "E006D"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "curated compositional translation from the English SingleR method context",
+      "origin": "new_C02_agent_initial",
+      "merged_term_ids": []
+    }
+  ],
+  "term_count": 6,
+  "status_note": "collected is the curator's collection state, not an external review verdict"
+}
