@@ -3,7 +3,7 @@
 当前题目：`challenge-1233bebf`  
 ARMI：`ARMI:2612.000019v1`  
 有效提交上限：5 次（12 月赛按保守页面/项目规则执行）  
-当前状态：v2（v1.1.0）attempt `157566` 已真实出分 **88/100**（`scoreIsFinal=true`），较 v1 attempt `156830` 的 **87/100** 提升 **+1**，v2 成为当前冠军；保守配额 **2/5**。v3 从 v2 冠军包分支，本轮不提交。
+当前状态：v3（v1.2.0）attempt `160398`、job `130556` 已正式提交；`status=submitted`、`scoringState=queued`、`displayScore=null`、`scoreIsFinal=false`，保守配额 **3/5**。回滚冠军仍为 v2 attempt `157566`（最终 **88/100**）；未出最终分前不提交下一版。
 
 | 时间（Asia/Shanghai） | attempt id | 版本/commit | bundle sha | 分数/状态 | 改了什么 | 失败/提升原因 | 下一步 |
 |---|---|---|---|---|---|---|---|
@@ -36,4 +36,16 @@ ARMI：`ARMI:2612.000019v1`
 - attempt `157566`，job `127763`；bundle SHA-256 `06c6577397e38ab7b063bddf02c522941e2604919937bd4f64ed8891d9858f0b`，663,642 bytes，47 entries；native trace SHA-256 `74da078ed2d649835583ba8826b065c0f7468d33f9750a18f777e94f2bf577a6`。
 - 回执与 18:06 刷新均为 `submitted / queued`，配额 2/5；bundle 已归档为 `bohrium/migration-quarantine/submission-bundles/playground-arm-157566.zip`。
 - 实时最终结果：`displayScore=88`、`scoreIsFinal=true`、`harbor_reward=0.88`；相对 v1 的 87 分 **delta=+1**，v2 设为新冠军。下一版仅从 `outputs/v2/submission` 分支；2026-12-13 的 v3 工作未提交，配额仍为 2/5。
+
+## v1.2.0（v3）正式提交（2026-12-14 00:03:52，Asia/Shanghai）
+
+- attempt `160398`；job `130556`。
+- 发布 commit `ba6236a63236ac8dac876b7d8ee639126914c6e6`；tag `relationship-graph-arrow-layout-v1.2.0`。
+- bundle SHA-256 `7673d8c39518239a0c49b5786f858c0ea67849c424526139679ca47e0be9c44e`。
+- 当前状态：`status=submitted`；`scoringState=queued`；`displayScore=null`；`scoreIsFinal=false`，未出分，不记为 0 分。
+- 竞赛上传配额：`3/5`。
+- 回滚冠军：v2 attempt `157566`，最终 **88/100**。
+- 原始回执：`work/v3-submit.json`。
+- 下一步：未出最终分前不提交下一版；本记录不预测分数。
+
 

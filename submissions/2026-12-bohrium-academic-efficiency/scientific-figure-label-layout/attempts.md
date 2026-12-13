@@ -4,7 +4,7 @@
 
 - challenge：`challenge-f2630d48`；ARMI：`ARMI:2612.000023v1`。
 - 第一阶段未参加。
-- v2 attempt `159322` 最终 **97/100**，较 v1=96 **+1**，`scoreIsFinal=true`，成为当前冠军；配额 2/5。v3 只补齐确定性栅格局部文字渲染，本轮按用户要求不提交。
+- 当前提交：v3 attempt `160419`、job `130574` 已正式提交；`status=submitted`、`scoringState=queued`、`displayScore=null`、`scoreIsFinal=false`，配额 **3/5**。回滚冠军仍为 v2 attempt `159322`（最终 **97/100**）；未出最终分前不提交下一版。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `scientific-figure-label-layout-v1.0.0`；22/22 合成回归，trace 199/199 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `524437b038de24cc0ec2f128f262d35caeb0500916f374db530cea3a15753365`，已归档；真实 Harness 样例的非目标保护失败仅作风险证据，不是平台成绩。
 
@@ -40,3 +40,15 @@
 - GitHub 5 分材料的未登录访问检查：
 
 不得用计划分数、模型自评或视觉主观判断冒充平台成绩。
+
+## v1.2.0（v3）正式提交（2026-12-14 00:08:53，Asia/Shanghai）
+
+- attempt `160419`；job `130574`。
+- 发布 commit `ba6236a63236ac8dac876b7d8ee639126914c6e6`；tag `scientific-figure-label-layout-v1.2.0`。
+- bundle SHA-256 `3555043fcf0f5fc7236552d8a0323d453770b68c929265a77d8099d7b6d5dd81`。
+- 当前状态：`status=submitted`；`scoringState=queued`；`displayScore=null`；`scoreIsFinal=false`，未出分，不记为 0 分。
+- 竞赛上传配额：`3/5`。
+- 回滚冠军：v2 attempt `159322`，最终 **97/100**。
+- 原始回执：`work/v3-submit.json`。
+- 下一步：未出最终分前不提交下一版；本记录不预测分数。
+

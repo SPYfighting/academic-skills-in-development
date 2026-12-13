@@ -5,7 +5,7 @@
 - challenge id：`ppt-6ad93034`
 - ARMI：`ARMI:2611.000074v3`
 - 第一阶段：未参加。
-- 实时最终：v3 attempt `159608`、job `129769` 已于 2026-12-13 出分 **62**，`final`；配额 **3/5**。v1=67.6667、v2=65.6667、v3=62，v2/v3 均回退，冠军与 v4 唯一回滚基线为 v1。
+- 当前提交：v4 attempt `160407`、job `130564` 已正式提交；`status=submitted`、`scoringState=queued`、`displayScore=null`、`scoreIsFinal=false`，配额 **4/5**。回滚冠军仍为 v1 attempt `158519`（最终 **67.6667/100**）；未出最终分前不提交下一版。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `evidence-guided-academic-slides-v1.0.0`；trace 260/260 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `1b3bc8d6b3e5329527b0fc4072593905d038ac402aee27f4c8f49cec505e9607`，已归档；本地真实 4 页 PPTX/PDF/PNG 不是官方三案成绩。
 - v4 已从 v1 冠军本地重新分支，计划 tag `evidence-guided-academic-slides-v1.3.0`；唯一变量为证据密度感知页面视觉组织。本地 **6/6** 聚焦测试通过、trace **82/82 valid**、preflight **0 error**；未 Git、未提交、无 attempt id，配额仍 **3/5**。
@@ -38,3 +38,15 @@
 5. dry-run 结果、attempt id、bundle 状态和 Harbor 原始摘要。
 6. 相对上一有效版本的观察差异及原因分类；无证据时不写因果结论。
 7. GitHub 公开链接的未登录访问验证及附加分是否另计的官方确认；不得自行假设已加 5 分。
+
+## v1.3.0（v4）正式提交（2026-12-14 00:06:24，Asia/Shanghai）
+
+- attempt `160407`；job `130564`。
+- 发布 commit `ba6236a63236ac8dac876b7d8ee639126914c6e6`；tag `evidence-guided-academic-slides-v1.3.0`。
+- bundle SHA-256 `0d62f5b78dee06158b7388a814cbf54938dfe0a58c3e8fb24cb3a28c2ad00d7d`。
+- 当前状态：`status=submitted`；`scoringState=queued`；`displayScore=null`；`scoreIsFinal=false`，未出分，不记为 0 分。
+- 竞赛上传配额：`4/5`。
+- 回滚冠军：v1 attempt `158519`，最终 **67.6667/100**。
+- 原始回执：`work/v4-submit.json`。
+- 下一步：未出最终分前不提交下一版；本记录不预测分数。
+

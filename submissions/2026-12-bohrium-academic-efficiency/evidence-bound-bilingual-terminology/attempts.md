@@ -3,7 +3,7 @@
 ## 当前状态
 
 - 题目：`challenge-4ca18f1d`，`ARMI:2612.000035v8`。
-- v3 attempt `159605`、job `129766` 已于 2026-12-13 获得 **84，final**，较 v2=81 **+3**，成为当前冠军；v1=80，配额 **3/5**。v4 从该冠军本地分支，尚未提交。
+- 当前提交：v4 attempt `160418`、job `130572` 已正式提交；`status=submitted`、`scoringState=queued`、`displayScore=null`、`scoreIsFinal=false`，配额 **4/5**。回滚冠军仍为 v3 attempt `159605`（最终 **84/100**）；未出最终分前不提交下一版。
 - v3 发布 commit `2a2f8d37980b5945747908a687bd48762d1ad464`，tag `evidence-bound-bilingual-terminology-v1.2.0`；bundle SHA-256 `af19c6ff0761d001b9887a67abc0310a682e09d746434f0ba04b1b2796c2ce30`，真实 C02 成果为 6 collected、1 pending、9 来源、25 证据。
 - v1 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `evidence-bound-bilingual-terminology-v1.0.0`；trace 20/20 valid，dry-run 通过，匿名链接 HTTP 200。
 
@@ -43,3 +43,15 @@
 - 无公平A/B，不作任何质量、效率或稳定性增益主张。
 - v3 官方 CLI trace validate、匿名公开 URL 和 dry-run 均已通过；v3=84 已 final，v4 尚未平台提交。
 - `SCTI-T007` 在 v3 缺本体定义/映射证据；v4 已以真实中英文来源补齐定义、映射和 `CL:0002063` 实例，根 C02 转为 collected，中文名明确标为工作译名。C01/C03 历史维护决策不变；局部阅读和结构 QA 不等于全文或专家语义核验。
+
+## v1.3.0（v4）正式提交（2026-12-14 00:08:05，Asia/Shanghai）
+
+- attempt `160418`；job `130572`。
+- 发布 commit `ba6236a63236ac8dac876b7d8ee639126914c6e6`；tag `evidence-bound-bilingual-terminology-v1.3.0`。
+- bundle SHA-256 `d9e663c2aa2be308102ea38ad6fa9429b9d52adbbbf55098835c89a08bbe74be`。
+- 当前状态：`status=submitted`；`scoringState=queued`；`displayScore=null`；`scoreIsFinal=false`，未出分，不记为 0 分。
+- 竞赛上传配额：`4/5`。
+- 回滚冠军：v3 attempt `159605`，最终 **84/100**。
+- 原始回执：`work/v4-submit.json`。
+- 下一步：未出最终分前不提交下一版；本记录不预测分数。
+

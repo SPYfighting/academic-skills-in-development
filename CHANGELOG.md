@@ -9,6 +9,7 @@
 - 聚焦自验：文献 17/17、AI 28/28、关系图 20/20 加 8/8 负例、冗余防御 9/9、公式 97/97、PPT 生成 6/6、模板 6/6、术语 20/20、文字排版 13/13、规范导出 12/12 加独立复算 25/25。十题共享 preflight 均 0 error，当前 trace 均 CLI valid；真实 PPT、图稿和 PNG 已渲染检查。
 - 术语根 C02 变为 7 collected / 0 pending、11 来源、30 证据；SCTI-T007 中文名仍诚实标为工作译名。规范导出示意为明确标注的合成代表性数据，不冒充官方或实验数据。栅格 PNG 非目标像素零变化，JPEG 有损重编码明确拒绝。
 - 目标 tag：`literature-screening-ranking-v1.2.0`、`ai-feature-context-judge-v1.2.0`、`relationship-graph-arrow-layout-v1.2.0`、`redundant-defensive-editor-v1.0.3`、`formula-parser-v1.0.4`、`evidence-guided-academic-slides-v1.3.0`、`slide-template-layout-adapter-v1.3.0`、`evidence-bound-bilingual-terminology-v1.3.0`、`scientific-figure-label-layout-v1.2.0`、`scientific-figure-export-preflight-v1.1.0`。未出官方分前不声称增益。
+- 2026-12-14 正式提交：文献 `160376` / job `130533`；AI 语境 `160390` / `130547`；关系图 `160398` / `130556`；冗余防御 `160402` / `130559`；公式 `160404` / `130562`；PPT 生成 `160407` / `130564`；模板 `160410` / `130568`；术语 `160418` / `130572`；文字排版 `160419` / `130574`；规范导出 `160422` / `130578`。release commit `ba6236a63236ac8dac876b7d8ee639126914c6e6`，十个匿名 tree/raw 链接均 HTTP 200，dry-run 均通过，bundle 均已归档。当前均未出最终分，AI 语境为 evaluating，其余 queued；不提交下一版。
 
 ## Batch 2 第二轮出分与 v1.2.0 优化 — 2026-12-13
 

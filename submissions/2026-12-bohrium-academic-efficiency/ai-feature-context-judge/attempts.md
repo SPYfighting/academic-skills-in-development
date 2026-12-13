@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：v1 attempt `156829` 最终 **65/100**；v1.1.0（v2）attempt `157333` 最终 **67.6667/100**（`scoreIsFinal=true`），较 v1 **+2.6667**，成为当前冠军。保守配额 2/5；通用摘要无分项证据，本阶段不自动提交 v3，保留反馈修正机会。
+当前状态：v1.2.0（v3）attempt `160390`、job `130547` 已正式提交；`status=submitted`、`scoringState=evaluating`、`displayScore=null`、`scoreIsFinal=false`，保守配额 **3/5**。回滚冠军仍为 v2 attempt `157333`（最终 **67.6667/100**）；未出最终分前不提交下一版。
 
 ## 调研状态
 
@@ -52,5 +52,17 @@
 - 唯一变量为语境敏感的处理动作校准：在既有 `handling_direction` 内标注 `保留 / 微调 / 重写 / 需证据`，按学术语域、受众、作者意图、局部/全局与保真约束选择最小必要动作；其他规则与输出契约不变。
 - 最终合成回归 **28/28**；包体 **13 文件、70,149 bytes、0 error**；共享 preflight smoke 通过；`work/traces/v3.jsonl` CLI **7/7 valid**。详见 `work/v3-假设卡.md` 与 `work/v3-验证记录.md`。
 - 按用户要求未执行 Git、未发布 tag、未 dry-run 提交、未正式提交、未进行多轮审核；无新 attempt，保守配额仍为 **2/5**。P01/M02 缺口不变。
+
+## v1.2.0（v3）正式提交（2026-12-14 00:02:43，Asia/Shanghai）
+
+- attempt `160390`；job `130547`。
+- 发布 commit `ba6236a63236ac8dac876b7d8ee639126914c6e6`；tag `ai-feature-context-judge-v1.2.0`。
+- bundle SHA-256 `55e18dbce7a9a8b7b60fa3391165dd930c938d621a6f66418d53cd0e1b00b7f7`。
+- 当前状态：`status=submitted`；`scoringState=evaluating`；`displayScore=null`；`scoreIsFinal=false`，未出分，不记为 0 分。
+- 竞赛上传配额：`3/5`。
+- 回滚冠军：v2 attempt `157333`，最终 **67.6667/100**。
+- 原始回执：`work/v3-submit.json`。
+- 下一步：未出最终分前不提交下一版；本记录不预测分数。
+
 
 

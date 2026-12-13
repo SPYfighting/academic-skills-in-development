@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：v1 attempt `156824` 最终 **67/100**；v1.1.0（v2）attempt `157285` 最终 **65.6667/100**（`scoreIsFinal=true`），较冠军 **−1.3333**。冠军保持 v1，保守配额 2/5。通用摘要无分项证据，本阶段不自动提交 v3，保留反馈修正机会。以下保留历史记录。
+当前状态：v1.2.0（v3）attempt `160376`、job `130533` 已正式提交；`status=submitted`、`scoringState=queued`、`displayScore=null`、`scoreIsFinal=false`，保守配额 **3/5**。回滚冠军仍为 v1 attempt `156824`（最终 **67/100**）；未出最终分前不提交下一版。以下保留历史记录。
 
 ## 调研状态
 
@@ -64,4 +64,16 @@
 - 唯一功能变量：查询目标驱动的直接证据 locator、决定性证据覆盖与置信度校准排序；保留题录/raw、去重、输出顶层与记录字段、评分公式结构、稳定同分和 v1 CLI 异常语义。
 - 聚焦合成自验 **17/17** 通过（0 failures / 0 errors）；共享 preflight --smoke `ok=true`，11 文件 / 73,521 bytes / max 37,435 bytes / 0 errors / 0 warnings；当前 trace `work/traces/v3.jsonl` **9/9 valid**。详见 `work/v3-验证记录.md`、`work/selftest-v3-result.json`、`work/preflight-v3.json`。
 - `GITHUB_URL.txt` 计划 tag `literature-screening-ranking-v1.2.0`。按本轮授权未 Git、未发布 tag、未匿名核验新链接、未 dry-run、未平台提交；没有 v3 attempt 或官方分数，保守配额仍 **2/5**，冠军仍为 **v1=67**。
+
+## v1.2.0（v3）正式提交（2026-12-14 00:01:03，Asia/Shanghai）
+
+- attempt `160376`；job `130533`。
+- 发布 commit `ba6236a63236ac8dac876b7d8ee639126914c6e6`；tag `literature-screening-ranking-v1.2.0`。
+- bundle SHA-256 `e54d9e861728de81f93aaa9a7698d42d8476e7ef9ee8e858e07aa2accfe9da00`。
+- 当前状态：`status=submitted`；`scoringState=queued`；`displayScore=null`；`scoreIsFinal=false`，未出分，不记为 0 分。
+- 竞赛上传配额：`3/5`。
+- 回滚冠军：v1 attempt `156824`，最终 **67/100**。
+- 原始回执：`work/v3-submit.json`。
+- 下一步：未出最终分前不提交下一版；本记录不预测分数。
+
 

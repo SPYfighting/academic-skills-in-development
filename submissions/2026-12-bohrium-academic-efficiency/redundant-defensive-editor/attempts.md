@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：v1.0.1 attempt `156177` 最终 5/100；v1.0.2 attempt `156927` 最终 **71.08/100**（`scoreIsFinal=true`），较 v1 **+66.08**，仍是当前冠军，保守配额 2/5。v3 / v1.0.3 已从 v2 冠军包完成本地单变量候选，计划 tag `redundant-defensive-editor-v1.0.3`；未 Git、未提交，无 v3 attempt。通用摘要无分项证据，本阶段不自动提交 v3，保留反馈修正机会。以下保留历史记录。
+当前状态：v3 / v1.0.3 attempt `160402`、job `130559` 已正式提交；`status=submitted`、`scoringState=queued`、`displayScore=null`、`scoreIsFinal=false`，保守配额 **3/5**。回滚冠军仍为 v2 attempt `156927`（最终 **71.08/100**）；未出最终分前不提交下一版。以下保留历史记录。
 
 ## 调研状态
 
@@ -70,3 +70,15 @@
 - 共享 preflight-smoke：`ok=true`，0 error / 0 warning，9 个文本文件 / 26,244 bytes，smoke 退出码 0；证据 `work/preflight-v3.json`。
 - 当前 trace：Playground CLI **22/22 usable、valid=true**；证据 `work/traces/v3.jsonl`、`work/trace-validation-v3.json`。
 - 计划 tag：`redundant-defensive-editor-v1.0.3`。本轮未 Git、未发布、未 dry-run、未提交，无 v3 attempt id；冠军仍为 v2 attempt `156927`，保守配额 **2/5**。
+
+## v1.0.3（v3）正式提交（2026-12-14 00:04:45，Asia/Shanghai）
+
+- attempt `160402`；job `130559`。
+- 发布 commit `ba6236a63236ac8dac876b7d8ee639126914c6e6`；tag `redundant-defensive-editor-v1.0.3`。
+- bundle SHA-256 `8ad3b917abbbd436ee39334c16f84eb17d83211c3db2415475a5a86d4dcef2d6`。
+- 当前状态：`status=submitted`；`scoringState=queued`；`displayScore=null`；`scoreIsFinal=false`，未出分，不记为 0 分。
+- 竞赛上传配额：`3/5`。
+- 回滚冠军：v2 attempt `156927`，最终 **71.08/100**。
+- 原始回执：`work/v3-submit.json`。
+- 下一步：未出最终分前不提交下一版；本记录不预测分数。
+
