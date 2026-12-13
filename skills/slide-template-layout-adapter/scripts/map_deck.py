@@ -69,6 +69,24 @@ def notes_text(slide):
         return ""
 
 
+def complex_kind(shape):
+    """Inventory non-placeholder complex XML without promising universal support."""
+    if getattr(shape, "is_placeholder", False):
+        return None
+    if getattr(shape, "has_chart", False):
+        return "chart"
+    for node in shape._element.iter():
+        local = node.tag.rsplit("}", 1)[-1]
+        uri = str(node.get("uri", ""))
+        if local == "oleObj" or uri.endswith("/ole"):
+            return "ole"
+        if uri.endswith("/diagram") or local in {"relIds", "dataModel"}:
+            return "smartart"
+        if local in {"videoFile", "audioFile", "media"}:
+            return "media"
+    return None
+
+
 def source_shape(shape, slide_height):
     kind = ph_type(shape)
     text = shape_text(shape)
@@ -91,7 +109,7 @@ def source_shape(shape, slide_height):
         "shape_id": int(shape.shape_id), "name": shape.name, "role": role,
         "placeholder_type": kind, "placeholder_idx": ph_idx(shape), "text": text,
         "paragraphs": paragraphs(shape), "image_sha256": image_hash(shape),
-        "shape_type": str(getattr(shape, "shape_type", "unknown")),
+        "shape_type": str(getattr(shape, "shape_type", "unknown")), "complex_kind": complex_kind(shape),
         "bounds": {"left": int(getattr(shape, "left", 0)), "top": int(getattr(shape, "top", 0)),
                    "width": int(getattr(shape, "width", 0)), "height": int(getattr(shape, "height", 0))},
     }
@@ -212,6 +230,8 @@ def build_map(source_path, template_path, case_path, override_path=None):
                       "target_layout_index": layout["index"], "target_layout": layout["name"],
                       "target_layout_partname": layout["layout_partname"], "target_master_partname": layout["master_partname"],
                       "slots": slots, "auxiliary_source_shape_ids": auxiliary,
+                      "complex_objects": [{"source_shape_id": shape["shape_id"], "kind": shape["complex_kind"]}
+                                          for shape in shapes if shape.get("complex_kind")],
                       "selection_reason": "real layout scored by page role and required placeholder types; override applied when supplied"})
     case = load_json(case_path)
     mapping = {"schema_version": "slide-layout-map/v1", "case_id": get_case_id(case),
@@ -220,7 +240,7 @@ def build_map(source_path, template_path, case_path, override_path=None):
                "source_slide_width": int(source.slide_width), "source_slide_height": int(source.slide_height),
                "target_slide_width": int(template.slide_width), "target_slide_height": int(template.slide_height),
                "page_count": len(pages), "pages": pages,
-               "policy": "Every source slide maps to a real target layout; placeholder type+idx drive content transfer; missing slots become recorded editable fallbacks."}
+               "policy": "Every source slide maps to a real target layout; placeholder type+idx drive content transfer; missing slots become recorded editable fallbacks. Non-placeholder complex objects are inventoried; chart XML/relationships are verified after save, while other object types remain best-effort with explicit partial on failure."}
     return mapping, {"schema_version": "template-inventory/v1", "slide_width": int(template.slide_width),
                      "slide_height": int(template.slide_height), "layouts": layouts}, {
         "schema_version": "source-content-manifest/v1", "source_sha256": sha256(source_path),

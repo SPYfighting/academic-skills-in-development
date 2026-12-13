@@ -4,6 +4,12 @@
   "audience": "Research group",
   "duration_min": 10,
   "slide_limit": 6,
+  "paper_coverage": {
+    "question": {"status": "covered", "page_ids": ["p1"], "evidence_ids": ["EV1"]},
+    "method": {"status": "covered", "page_ids": ["p2"], "evidence_ids": ["EV2"]},
+    "result": {"status": "covered", "page_ids": ["p3"], "evidence_ids": ["EV3", "EV4"]},
+    "limitation": {"status": "covered", "page_ids": ["p4"], "evidence_ids": ["EV5", "EV6"]}
+  },
   "pages": [
     {
       "page_id": "p1",

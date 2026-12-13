@@ -4,6 +4,12 @@
   "audience": "Target audience",
   "duration_min": 10,
   "slide_limit": 8,
+  "paper_coverage": {
+    "question": {"status": "limited", "page_ids": [], "evidence_ids": [], "reason": "Replace after source review; no question evidence is declared in this template."},
+    "method": {"status": "limited", "page_ids": [], "evidence_ids": [], "reason": "Replace after source review; no method evidence is declared in this template."},
+    "result": {"status": "covered", "page_ids": ["p1"], "evidence_ids": ["EV1"]},
+    "limitation": {"status": "limited", "page_ids": [], "evidence_ids": [], "reason": "Replace after source review; no limitation evidence is declared in this template."}
+  },
   "pages": [
     {
       "page_id": "p1",

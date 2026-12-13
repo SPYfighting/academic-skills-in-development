@@ -11,7 +11,7 @@
 
 ## 实际范围
 
-C03 是明确标注的自建软件夹具，用 6 项带预置 outcome 的请求和 merges 验证执行器的别名、去重、守恒及前后值记录；这些输入不证明独立 Agent 维护能力，也不是主办方固定案例。
+C03 使用自建旧表与6项原始维护请求验证真实维护链。公开输入不含最终 outcome、merges、source_merges 或 revisions；Agent 阅读旧表、来源卡、短引和证据后独立决策，先保留 raw，再复核修订。它不是主办方固定案例。
 
 本次复跑只读取公开 input.json 及（如有）单独保存的 Agent curation，不联网；C02 公开输入不含中英答案表。此前的在线检索与阅读范围在 sources.json 中逐条记录。摘要证据与正文证据分别标记，局部阅读不称为全文核验。
 
@@ -31,15 +31,19 @@ C03 是明确标注的自建软件夹具，用 6 项带预置 outcome 的请求�
 - 本流程执行结构、关联、原文短引和记录守恒检查，不替代专家对定义和中英概念对应的语义审查。
 - 本次没有公平 A/B 对照，不声称质量、效率或稳定性增益。
 
-## 夹具边界
+## 修订链
 
-C03 是自建软件夹具。输入中的 outcome/merges 只证明执行器能按给定操作落账，不证明独立 Agent 维护能力。
+../../../../../work/C03-maintenance/raw-output 是首次 Agent 运行的未修订输出；复核后形成的独立修订请求已绑定输入、curation 和 raw 文件哈希，本目录为应用这些请求后的结果。
+
+## 真实维护链边界
+
+C03 使用自建旧表与请求，但公开输入不再提供 outcome/merges/revisions。Agent 阅读旧表、来源和证据后独立形成 maintenance curation；首次 raw 之后才形成复核修订。脚本只落账，不代替 Agent 的语义维护决策。
 
 ## 维护请求
 
-- `CR03-01`：将‘批次影响’加入 SCTI-T001 别名，稳定 ID 不变。
-- `CR03-02`：合并到 SCTI-T003，并在 merged_term_ids 和 changes 中保留旧 ID。
-- `CR03-03`：并入 SRC-STUART-2019 的 entry_aliases；canonical source count 保持 5。
-- `CR03-04`：维持方法特定边界，不作普遍阈值主张；无需字段修订。
-- `CR03-05`：保留 pending/missing，不为了扩表而收录。
-- `CR03-06`：保留 abstract_direct 证据和摘要阅读范围，不补造全文细节。
+- `CR03-01`：Agent 首轮决策：‘批次影响’只作为旧笔记词形保留，不新建概念；为让首轮输出与复核修订可区分，首轮先维持现有别名，raw 后再通过显式 revision 加入 SCTI-T001 aliases，稳定 ID 不变。
+- `CR03-02`：Agent 独立核对后决定合并到 SCTI-T003，保留旧 ID、词形、证据关联和前后值。
+- `CR03-03`：Agent 独立核对后决定并入 SRC-STUART-2019 的 entry_aliases 和 merged_source_ids；canonical source count 为 5，21 条证据不复制。
+- `CR03-04`：Agent 决定维持方法特定边界，不作普遍阈值或跨数据集稳定标记主张，无需字段修订。
+- `CR03-05`：Agent 决定保留 pending/missing，不为了扩表而收录，也不从 cell type annotation 推断 ontology identifier。
+- `CR03-06`：Agent 决定保留 abstract_direct 证据、摘要 read_scope 和版权说明，不补造全文细节或升级为 full_text_direct。

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Prepare, locally mock, and validate exact scientific figure label edits.
+"""Prepare, canvas-lock locally render, and validate exact figure label edits.
 
-The only v1 intervention is the optional per-label post-render contract gate.
-Both gate-on and gate-off validation use the same manifest, layout, and image.
-Official runs must use a real Harness image tool; mock-render is synthetic only.
+The v1 per-label contract is unchanged. The only v2 intervention is replacing
+whole-image generative editing with deterministic local text/vector rendering.
+Every final image must pass an independent canvas and non-target audit.
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import re
 import struct
 import sys
 import unicodedata
+import zlib
 import xml.etree.ElementTree as ET
 from html import escape
 from pathlib import Path
@@ -24,6 +25,11 @@ from contract import (ContractError, case_id, deep_find, get_dotted, load_json,
                       output_contract, output_path, parse_overrides,
                       required_artifacts, required_fields, safe_relative,
                       set_dotted, sha256, write_json)
+from canvas_lock import audit_canvas, render_local
+
+
+def local_render(args):
+    return render_local(args, _wrap_segments)
 
 
 class LabelError(ValueError):
@@ -40,6 +46,7 @@ IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
 AUTHORITATIVE_FIELDS = {
     "case_id", "status", "image_file", "outputs", "label_audit", "visual_review",
     "generation_runs", "qa_report", "synthetic", "gate_enabled", "limitations", "errors",
+    "canvas_audit", "canvas_locked",
 }
 
 
@@ -376,7 +383,7 @@ def _prompt(manifest, layout):
     payload = json.dumps({"labels": manifest["labels"], "render_items": manifest["render_items"],
                           "non_target_text": manifest["non_target_text"],
                           "protected_element_ids": manifest["protected_element_ids"]}, ensure_ascii=False, indent=2)
-    return """Edit the actual supplied source image. The following is an authoritative label contract; copy target_text exactly.\n\n%s\n\nOutput language: %s. Render exactly the listed label_id/language pairs and no others. Do not translate, paraphrase, correct terminology, abbreviate, remove qualifiers, or add another language. Preserve all non-target graphics, colors, text, numbers, units, scientific symbols, and relations. Use line breaks/position/moderate font sizing rather than deleting content. Return one complete edited image, not advice.\n""" % (payload, manifest["output_language"])
+    return """Edit only the target text objects of the actual supplied source image on its locked original canvas. The following authoritative label contract is unchanged from v1; copy target_text exactly.\n\n%s\n\nOutput language: %s. Render exactly the listed label_id/language pairs and no others. Do not translate, paraphrase, correct terminology, abbreviate, remove qualifiers, or add another language. Prefer deterministic text/vector editing. Never regenerate or replace the whole image. Preserve every non-target pixel/vector object, color, text, number, unit, scientific symbol, and relation. A generative model is permitted only as an auxiliary repair strictly inside a target region when deterministic background cleanup cannot preserve the source; the final output still requires deterministic assembly and an independent canvas/non-target audit. Return the actual edited image, not advice.\n""" % (payload, manifest["output_language"])
 
 
 def prepare(args):
@@ -392,7 +399,7 @@ def prepare(args):
         "case_id": manifest["case_id"], "source_image": manifest["source_image"],
         "source_sha256": manifest["source_sha256"], "output_file": manifest["output_file"],
         "prompt_file": "generation_prompt.md", "output_language": manifest["output_language"],
-        "tool_contract": "Discover and call the real Harness image edit tool on the source. Record actual tool and hashes. Never substitute mock-render in an official run.",
+        "tool_contract": "Use deterministic local text/vector rendering on the locked source canvas. SVG is built in; raster requires an available deterministic editor. Reject whole-image generation/replacement. Record final deterministic tool and source/output hashes; validate independently checks canvas dimensions and non-target SVG objects or PNG pixels.",
         "budget": {"max_model_requests": 64, "max_seconds": 900, "max_tokens_per_response": 16384},
     })
     print(json.dumps({"ok": True, "case_id": manifest["case_id"], "labels": len(manifest["labels"]),
@@ -682,16 +689,21 @@ def _validate_provenance(manifest, runs_path, digest, synthetic):
         return [], []
     errors = []
     matching = [run for run in runs if isinstance(run, dict) and run.get("synthetic") is False and
-                run.get("tool_type") == "harness-image" and run.get("output_sha256") == digest and
-                run.get("source_sha256") == manifest["source_sha256"] and run.get("tool")]
+                run.get("tool_type") in {"deterministic-vector", "deterministic-raster"} and
+                run.get("output_sha256") == digest and run.get("source_sha256") == manifest["source_sha256"] and
+                run.get("tool") and run.get("whole_image_replacement") is False]
+    generative_final = [run for run in runs if isinstance(run, dict) and run.get("synthetic") is False and
+                        run.get("tool_type") == "harness-image" and run.get("output_sha256") == digest]
+    if generative_final:
+        errors.append("generative whole-image output cannot be the final v2 artifact")
     if not matching:
-        errors.append("no real Harness image run binds both the source and final image hashes")
+        errors.append("no deterministic final local-render run binds source/final hashes and forbids whole-image replacement")
     return errors, matching
 
 
 def _actual_outputs(out, image, contract):
     candidates = ["label_manifest.json", "layout_plan.json", "rendered_labels.json", "label_audit.json",
-                  "visual_review.json", "generation_runs.json", "modification_notes.md", "qa.json", "result.json"]
+                  "canvas_audit.json", "visual_review.json", "generation_runs.json", "modification_notes.md", "qa.json", "result.json"]
     if image.is_file() and out.resolve() in image.resolve().parents:
         candidates.insert(0, image.resolve().relative_to(out.resolve()).as_posix())
     candidates.extend(required_artifacts(contract))
@@ -739,6 +751,20 @@ def validate(args):
                 svg_records = []
                 non_target_svg = {"records": [], "unexpected_records": []}
 
+    if digest:
+        try:
+            canvas_report = audit_canvas(manifest, image)
+        except Exception as exc:
+            canvas_report = {"method": "audit-exception", "pass": False, "canvas_locked": False,
+                             "errors": ["canvas audit could not complete: " + str(exc)]}
+        errors.extend(canvas_report.get("errors", []))
+        if not canvas_report.get("errors") and canvas_report.get("pass") is not True:
+            errors.append("canvas/non-target audit did not pass")
+    else:
+        canvas_report = {"method": "unavailable", "pass": None, "canvas_locked": False,
+                         "errors": ["canvas/non-target audit unavailable without an actual image"]}
+    write_json(out / "canvas_audit.json", canvas_report)
+
     review_path = Path(args.visual_review) if args.visual_review else out / "visual_review.json"
     review = {}
     if not review_path.is_file():
@@ -749,7 +775,7 @@ def validate(args):
             errors.extend(_validate_review(manifest, review, digest))
     synthetic = review.get("synthetic") is True
     if synthetic:
-        limitations.append("Synthetic local mock only; no official Harness visual review or model success is claimed.")
+        limitations.append("Synthetic local implementation fixture only; no official case, visual success, or score is claimed.")
 
     sidecar_path = Path(args.rendered_labels) if args.rendered_labels else out / "rendered_labels.json"
     sidecar = None
@@ -827,9 +853,10 @@ def validate(args):
         "image_file": (image.resolve().relative_to(out.resolve()).as_posix()
                        if image.is_file() and out.resolve() in image.resolve().parents
                        else (str(image.resolve()) if image.is_file() else manifest["output_file"])),
-        "outputs": [], "label_audit": "label_audit.json", "visual_review": "visual_review.json",
-        "generation_runs": "generation_runs.json", "qa_report": "qa.json",
+        "outputs": [], "label_audit": "label_audit.json", "canvas_audit": "canvas_audit.json",
+        "visual_review": "visual_review.json", "generation_runs": "generation_runs.json", "qa_report": "qa.json",
         "synthetic": synthetic, "gate_enabled": gate_enabled,
+        "canvas_locked": canvas_report.get("pass") is True,
         "limitations": limitations, "errors": errors,
     }
     missing = []
@@ -851,6 +878,8 @@ def validate(args):
                      "layout": not any("layout" in x for x in errors),
                      "label_contract": (not label_errors) if gate_enabled else None,
                      "non_target_text": non_target_audit["pass"],
+                     "canvas_lock": canvas_report.get("pass") is True,
+                     "non_target_objects_or_pixels": canvas_report.get("pass") is True,
                      "visual_review": bool(digest) and not any(x.startswith("visual review") or x in {
                          "non-target graphics/text were not preserved", "visual overflow remains", "visual overlap remains"
                      } for x in errors),
@@ -878,13 +907,18 @@ def main(argv=None):
     p.add_argument("--input-dir", required=True)
     p.add_argument("--work-dir", required=True)
     p.set_defaults(func=prepare)
-    p = sub.add_parser("mock-render")
-    p.add_argument("--manifest", required=True)
-    p.add_argument("--layout", required=True)
-    p.add_argument("--output-dir", required=True)
-    p.add_argument("--inject", choices=("none", "char", "qualifier", "language", "missing", "non_target_missing",
-                                       "non_target_omit", "non_target_char", "non_target_extra"), default="none")
-    p.set_defaults(func=mock_render)
+    injections = ("none", "char", "qualifier", "language", "missing", "non_target_missing",
+                  "non_target_omit", "non_target_char", "non_target_extra", "non_target_graphic",
+                  "canvas_size", "whole_redraw")
+    for command in ("local-render", "mock-render"):
+        p = sub.add_parser(command)
+        p.add_argument("--manifest", required=True)
+        p.add_argument("--layout", required=True)
+        p.add_argument("--output-dir", required=True)
+        p.add_argument("--inject", choices=injections, default="none")
+        if command == "local-render":
+            p.add_argument("--execution-mode", choices=("synthetic", "official"), default="synthetic")
+        p.set_defaults(func=local_render)
     p = sub.add_parser("validate")
     p.add_argument("--case", required=True)
     p.add_argument("--manifest", required=True)

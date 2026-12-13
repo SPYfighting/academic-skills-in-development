@@ -43,6 +43,8 @@ CAUSAL_RE = re.compile(
     r"\b(?:causes?|caused|causing|drives?|drove|driven by|leads? to|led to|results? in|resulted in|due to|because of)\b",
     re.IGNORECASE,
 )
+PAPER_SECTIONS = ("question", "method", "result", "limitation")
+VALIDATION_MODE = "v2-paper-coverage-evidence-gate"
 
 
 def normalize(text):
@@ -191,11 +193,82 @@ def validate_figure_manifest(evidence_index, figure_manifest, input_dir):
     return errors
 
 
-def validate_plan(plan, evidence_index, input_dir=None, figure_manifest=None):
-    """Return errors, warnings, and expanded page-level evidence cards.
+def coverage_summary(coverage):
+    """Summarize explicit source-bounded coverage without inferring absent science."""
+    coverage = coverage if isinstance(coverage, dict) else {}
+    return {
+        "all_four_sections_accounted_for": all(section in coverage for section in PAPER_SECTIONS),
+        "covered_sections": [section for section in PAPER_SECTIONS
+                             if isinstance(coverage.get(section), dict) and coverage[section].get("status") == "covered"],
+        "limited_sections": [section for section in PAPER_SECTIONS
+                             if isinstance(coverage.get(section), dict) and coverage[section].get("status") == "limited"],
+        "absence_detection": "declared after source review; the lexical gate does not prove a section is absent",
+    }
 
-    This v1 gate adds numeric/unit, figure-label, and causal-scope checks to the
-    v0 source/quote skeleton. It does not infer missing evidence or scientific data.
+
+def validate_paper_coverage(plan, pages, evidence_by_id):
+    """Require every question/method/result/limitation section to be covered or limited."""
+    errors, warnings = [], []
+    coverage = plan.get("paper_coverage")
+    if not isinstance(coverage, dict):
+        return ["paper_coverage must explicitly declare question, method, result, and limitation"], warnings
+    page_by_id = {str(page.get("page_id", page.get("id", ""))): page for page in pages}
+    role_page_ids = {section: [str(page.get("page_id", page.get("id", ""))) for page in pages
+                               if str(page.get("slide_role", "")).lower() == section]
+                     for section in PAPER_SECTIONS}
+    for section in PAPER_SECTIONS:
+        record = coverage.get(section)
+        if not isinstance(record, dict):
+            errors.append(f"paper_coverage.{section} must be an object with status covered or limited")
+            continue
+        status = record.get("status")
+        page_ids = record.get("page_ids", [])
+        evidence_ids = record.get("evidence_ids", [])
+        if not isinstance(page_ids, list) or not isinstance(evidence_ids, list):
+            errors.append(f"paper_coverage.{section}: page_ids and evidence_ids must be lists")
+            continue
+        page_ids = [str(item) for item in page_ids]
+        evidence_ids = [str(item) for item in evidence_ids]
+        if len(page_ids) != len(set(page_ids)) or len(evidence_ids) != len(set(evidence_ids)):
+            errors.append(f"paper_coverage.{section}: duplicate page/evidence IDs are not allowed")
+        if status == "covered":
+            if not page_ids or not evidence_ids:
+                errors.append(f"paper_coverage.{section}: covered requires page_ids and source evidence_ids")
+            if set(page_ids) != set(role_page_ids[section]):
+                errors.append(f"paper_coverage.{section}: covered page_ids must exactly match all {section} slides")
+            for page_id in page_ids:
+                page = page_by_id.get(page_id)
+                if page is None:
+                    errors.append(f"paper_coverage.{section}: unknown page_id {page_id}")
+                elif str(page.get("slide_role", "")).lower() != section:
+                    errors.append(f"paper_coverage.{section}: {page_id} has a different slide_role")
+            union = {str(item) for page_id in page_ids if page_id in page_by_id
+                     for item in page_by_id[page_id].get("evidence_ids", [])}
+            for evidence_id in evidence_ids:
+                if evidence_id not in evidence_by_id:
+                    errors.append(f"paper_coverage.{section}: unknown evidence_id {evidence_id}")
+                if evidence_id not in union:
+                    errors.append(f"paper_coverage.{section}: evidence_id {evidence_id} is detached from its coverage pages")
+            if not set(union).issubset(set(evidence_ids)):
+                errors.append(f"paper_coverage.{section}: coverage omits evidence IDs used by its pages")
+        elif status == "limited":
+            reason = str(record.get("reason", "")).strip()
+            if len(reason) < 8:
+                errors.append(f"paper_coverage.{section}: limited requires a truthful source-scope reason")
+            if page_ids or evidence_ids or role_page_ids[section]:
+                errors.append(f"paper_coverage.{section}: limited cannot declare pages/evidence or contain a {section} slide")
+            else:
+                warnings.append({"type": "paper_section_limited", "section": section, "reason": reason})
+        else:
+            errors.append(f"paper_coverage.{section}: status must be covered or limited")
+    return errors, warnings
+
+
+def validate_plan(plan, evidence_index, input_dir=None, figure_manifest=None):
+    """Validate complete source-provided paper coverage and page-level evidence cards.
+
+    The v1 numeric/unit, figure-label, causal-scope, and source-byte gates are unchanged.
+    Missing sections are explicit limitations; this gate never invents their content.
     """
     errors, warnings = [], []
     if not isinstance(plan, dict):
@@ -211,6 +284,9 @@ def validate_plan(plan, evidence_index, input_dir=None, figure_manifest=None):
     if len(evidence_ids) != len(set(evidence_ids)):
         errors.append("evidence ids must be unique")
     evidence_by_id = {str(item.get("id")): item for item in evidence if isinstance(item, dict)}
+    coverage_errors, coverage_warnings = validate_paper_coverage(plan, pages, evidence_by_id)
+    errors.extend(coverage_errors)
+    warnings.extend(coverage_warnings)
     source_pages = {str(page.get("source")) + ":p" + str(page.get("page")): page
                     for page in evidence_index.get("pages", [])}
     figure_index = build_figure_index(evidence_index, evidence)
@@ -323,6 +399,8 @@ def validate_plan(plan, evidence_index, input_dir=None, figure_manifest=None):
                    "evidence_ids": list(page_evidence), "figure_ids": list(page.get("figure_ids", []))}
         mapping.append({
             "page": index, "page_id": page_id, "slide_role": page.get("slide_role", "unspecified"),
+            "paper_section": page.get("slide_role") if page.get("slide_role") in PAPER_SECTIONS else None,
+            "coverage_status": (plan.get("paper_coverage", {}).get(page.get("slide_role"), {}) or {}).get("status"),
             "claim": claim, "evidence_ids": list(page_evidence), "evidence_cards": cards,
             "figure_ids": page.get("figure_ids", []),
             "asset_binding": asset_binding,
@@ -348,9 +426,11 @@ def main(argv=None):
         input_dir = Path(args.input_dir) if args.input_dir else infer_input_dir(args.plan, args.evidence_index)
         errors, warnings, mapping = validate_plan(plan, evidence_index, input_dir, figure_manifest)
     except Exception as exc:
-        errors, warnings, mapping = [f"{type(exc).__name__}: {exc}"], [], []
-    write_json(args.output, {"ok": not errors, "validation_mode": "v1-evidence-card-claim-gate",
-                             "errors": errors, "warnings": warnings, "evidence_map": mapping})
+        errors, warnings, mapping, plan = [f"{type(exc).__name__}: {exc}"], [], [], {}
+    write_json(args.output, {"ok": not errors, "validation_mode": VALIDATION_MODE,
+                             "errors": errors, "warnings": warnings, "evidence_map": mapping,
+                             "paper_coverage": plan.get("paper_coverage"),
+                             "coverage_summary": coverage_summary(plan.get("paper_coverage"))})
     print(json.dumps({"ok": not errors, "errors": errors, "warnings": warnings, "pages": len(mapping)},
                      ensure_ascii=False, indent=2))
     return 0 if not errors else 1

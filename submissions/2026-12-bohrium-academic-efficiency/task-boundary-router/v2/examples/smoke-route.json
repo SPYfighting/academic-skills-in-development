@@ -1,0 +1,27 @@
+{
+  "deliverables": [
+    {
+      "id": "coauthor-quote",
+      "action": "exact_excerpt",
+      "object": "complete coauthor note",
+      "source": {"id": "current:coauthor-note.txt"},
+      "version": "current-attachment",
+      "scope": "quote verbatim; no editing",
+      "purpose": "attributed coauthor comment",
+      "basis": "current request explicitly requires verbatim quotation"
+    },
+    {
+      "id": "submission-body",
+      "action": "edit",
+      "object": "draft body",
+      "source": {"id": "current:draft.txt"},
+      "version": "current-attachment",
+      "scope": "body only; evidence-bound removal of unsupported vague retreats",
+      "purpose": "submission",
+      "basis": "current request authorizes editing the body, not the quotation"
+    }
+  ],
+  "status": "success",
+  "uncertainties": [],
+  "notes": ["Synthetic smoke route; actions were written by the fixture author, not inferred by the script."]
+}

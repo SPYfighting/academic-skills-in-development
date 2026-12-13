@@ -12,13 +12,13 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from contract import load_json, write_json
-from deck_plan import infer_input_dir, validate_plan
+from deck_plan import VALIDATION_MODE, coverage_summary, infer_input_dir, validate_plan
 from pptx import Presentation
 from pptx.enum.shapes import PP_PLACEHOLDER
 from pptx.util import Pt
 
 SLUG = "evidence-guided-academic-slides"
-TAG = "evidence-guided-academic-slides-v1.0.0"
+TAG = "evidence-guided-academic-slides-v1.1.0"
 
 
 def _placeholder_types(shape):
@@ -220,22 +220,31 @@ def file_sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def evidence_document(case_id, mapping):
-    return {"schema_version": "page-evidence-cards/v1", "skill": SLUG, "tag": TAG, "case_id": case_id,
-            "claim_gate": "v1-evidence-card-claim-gate", "pages": mapping}
+def evidence_document(case_id, mapping, paper_coverage=None):
+    return {"schema_version": "page-evidence-cards/v2", "skill": SLUG, "tag": TAG, "case_id": case_id,
+            "claim_gate": VALIDATION_MODE, "pages": mapping, "paper_coverage": paper_coverage,
+            "coverage_summary": coverage_summary(paper_coverage)}
 
 
-def write_evidence_outputs(output_dir, case_id, mapping, evidence_index_path):
+def write_evidence_outputs(output_dir, case_id, mapping, evidence_index_path, paper_coverage=None):
     output_dir = Path(output_dir)
     evidence_index_path = Path(evidence_index_path)
     shutil.copy2(evidence_index_path, output_dir / "evidence_index.json")
     manifest_path = evidence_index_path.parent / "figure_manifest.json"
     if manifest_path.is_file():
         shutil.copy2(manifest_path, output_dir / "figure_manifest.json")
-    write_json(output_dir / "evidence_map.json", evidence_document(case_id, mapping))
-    md = ["# Page-level evidence cards", "", "Synthetic or official status is inherited from the input; these cards do not certify scientific quality.", ""]
+    write_json(output_dir / "evidence_map.json", evidence_document(case_id, mapping, paper_coverage))
+    md = ["# Page-level evidence cards", "", "Synthetic or official status is inherited from the input; these cards do not certify scientific quality.", "",
+          "## Paper-section coverage", ""]
+    for section in ("question", "method", "result", "limitation"):
+        record = (paper_coverage or {}).get(section, {})
+        detail = record.get("reason") if record.get("status") == "limited" else ", ".join(record.get("page_ids", []))
+        md.append(f"- **{section}**: `{record.get('status', 'missing')}` — {detail}")
+    md.append("")
     for item in mapping:
-        md.extend([f"## Page {item['page']} — {item['page_id']}", "", f"Claim: {item['claim']}", "",
+        md.extend([f"## Page {item['page']} — {item['page_id']}", "",
+                   f"Section: {item.get('paper_section') or 'not one of the four required sections'} ({item.get('coverage_status') or 'not applicable'})", "",
+                   f"Claim: {item['claim']}", "",
                    f"Claim SHA-256: `{item['claim_sha256']}`", ""])
         for card in item["evidence_cards"]:
             md.append(f"- `{card.get('id')}` — {card.get('source')}, PDF page {card.get('page')}, {card.get('locator')}: “{card.get('quote')}”")
@@ -252,8 +261,10 @@ def build(plan_path, evidence_index_path, output_dir, template_path=None, starti
     figure_manifest = load_json(Path(evidence_index_path).parent / "figure_manifest.json")
     input_dir = infer_input_dir(plan_path, evidence_index_path)
     errors, warnings, mapping = validate_plan(plan, evidence_index, input_dir, figure_manifest)
-    write_json(output_dir / "plan_validation.json", {"ok": not errors, "validation_mode": "v1-evidence-card-claim-gate",
-                                                     "errors": errors, "warnings": warnings, "evidence_map": mapping})
+    write_json(output_dir / "plan_validation.json", {"ok": not errors, "validation_mode": VALIDATION_MODE,
+                                                     "errors": errors, "warnings": warnings, "evidence_map": mapping,
+                                                     "paper_coverage": plan.get("paper_coverage"),
+                                                     "coverage_summary": coverage_summary(plan.get("paper_coverage"))})
     if errors:
         raise ValueError("; ".join(errors))
     authoritative_case_id = str(evidence_index.get("case_id") or plan.get("case_id") or "unknown-case")
@@ -289,7 +300,7 @@ def build(plan_path, evidence_index_path, output_dir, template_path=None, starti
         raise ValueError("slide count does not match plan")
     prs.save(str(output_path))
     deck_hash = file_sha256(output_path)
-    write_evidence_outputs(output_dir, authoritative_case_id, mapping, evidence_index_path)
+    write_evidence_outputs(output_dir, authoritative_case_id, mapping, evidence_index_path, plan.get("paper_coverage"))
     write_json(output_dir / "changes.json", {"schema_version": "slide-changes/v1", "version_id": "v1",
                                               "parent_version": None, "template": str(template_path) if template_path else None,
                                               "starting_deck": str(starting_deck) if starting_deck else None,
@@ -308,7 +319,8 @@ def build(plan_path, evidence_index_path, output_dir, template_path=None, starti
               "template_compliance": "partial" if blocking else "passed", "typography_ok": typography_ok,
               "shape_bounds_ok": _shape_bounds_ok(reopened), "text_fit_by_page": text_fit, "text_fit_ok": all(text_fit),
               "notes_count": sum(1 for slide in reopened.slides if slide.has_notes_slide and slide.notes_slide.notes_text_frame.text.strip()),
-              "evidence_index": "evidence_index.json", "evidence_cards": len(mapping), "versions": "versions.json"}
+              "evidence_index": "evidence_index.json", "evidence_cards": len(mapping), "versions": "versions.json",
+              "paper_coverage": coverage_summary(plan.get("paper_coverage"))}
     write_json(output_dir / "deck_build_report.json", report)
     print(json.dumps({"ok": report["ok"], "output": str(output_path), **report}, ensure_ascii=False, indent=2))
     return 0 if report["ok"] else 1

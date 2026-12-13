@@ -33,4 +33,4 @@
 
 ## 修订链
 
-raw-output/ 是首次 Agent 建表运行的未修订输出；复核后形成的独立 revision-requests.json 已绑定输入、curation 和 raw 文件哈希，本目录为应用这些请求后的结果。
+raw-output 是首次 Agent 运行的未修订输出；复核后形成的独立修订请求已绑定输入、curation 和 raw 文件哈希，本目录为应用这些请求后的结果。

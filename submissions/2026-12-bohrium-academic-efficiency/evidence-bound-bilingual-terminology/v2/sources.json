@@ -1,0 +1,284 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C02-single-cell-integration-annotation-v1",
+  "library_version": "1.0.0",
+  "domain": {
+    "zh": "单细胞转录组数据整合与细胞类型注释",
+    "en": "Single-cell transcriptome data integration and cell type annotation"
+  },
+  "sources": [
+    {
+      "source_id": "SRC-ARAN-2019",
+      "title": "Reference-based analysis of lung single-cell sequencing reveals a transitional profibrotic macrophage",
+      "authors": [
+        "Dvir Aran",
+        "Agnieszka P. Looney",
+        "Leqian Liu",
+        "Esther Wu",
+        "Valerie Fong",
+        "Austin Hsu",
+        "Suzanna Chak",
+        "Ram P. Naikawadi",
+        "Paul J. Wolters",
+        "Adam R. Abate",
+        "Atul J. Butte",
+        "Mallar Bhattacharya"
+      ],
+      "year": 2019,
+      "journal": "Nature Immunology",
+      "doi": "10.1038/s41590-018-0276-y",
+      "doi_url": "https://doi.org/10.1038/s41590-018-0276-y",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6340744/",
+      "source_type": "original_research",
+      "access_status": "read",
+      "retrieval_date": "2026-12-12",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch"
+      ],
+      "read_scope": "PMC HTML Abstract; Results 'Reference datasets enhance annotation of scRNA-seq' paragraphs 1–2; Discussion limitation paragraph; Online Methods 'Cell Type Annotation of Single Cells (SingleR)' paragraphs 1–2.",
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "excerpts": [
+        {
+          "excerpt_id": "ARAN-METHOD-TITLE",
+          "locator": "Online Methods, section heading",
+          "text": "Cell Type Annotation of Single Cells (SingleR)"
+        },
+        {
+          "excerpt_id": "ARAN-RES-P1",
+          "locator": "Results, 'Reference datasets enhance annotation of scRNA-seq', paragraph 1",
+          "text": "The SingleR pipeline is based on correlating reference bulk RNA-seq datasets of pure cell types with single-cell gene expression."
+        },
+        {
+          "excerpt_id": "ARAN-METHOD-INDEP",
+          "locator": "Online Methods, 'Cell Type Annotation of Single Cells (SingleR)', paragraph 2",
+          "text": "The annotation in SingleR is performed for each single cell independently."
+        },
+        {
+          "excerpt_id": "ARAN-METHOD-ASSIGN",
+          "locator": "Online Methods, 'Cell Type Annotation of Single Cells (SingleR)', paragraph 2",
+          "text": "The cell type corresponding to the top value after the last run is assigned to the single cell."
+        },
+        {
+          "excerpt_id": "ARAN-DISCUSS-LIMIT",
+          "locator": "Discussion, limitation paragraph",
+          "text": "Second, our annotation of cell states using SingleR relies on the particularities of the reference datasets."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-HAGHVERDI-2018",
+      "title": "Batch effects in single-cell RNA-sequencing data are corrected by matching mutual nearest neighbors",
+      "authors": [
+        "Laleh Haghverdi",
+        "Aaron T. L. Lun",
+        "Michael D. Morgan",
+        "John C. Marioni"
+      ],
+      "year": 2018,
+      "journal": "Nature Biotechnology",
+      "doi": "10.1038/nbt.4091",
+      "doi_url": "https://doi.org/10.1038/nbt.4091",
+      "url": "https://www.nature.com/articles/nbt.4091",
+      "source_type": "original_research",
+      "access_status": "read",
+      "retrieval_date": "2026-12-12",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch"
+      ],
+      "read_scope": "Nature landing page Abstract sentences 1–6, citation metadata and reference list; full article text was not read.",
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "excerpts": [
+        {
+          "excerpt_id": "HAGH-ABS-S1",
+          "locator": "Abstract, sentence 1",
+          "text": "Large-scale single-cell RNA sequencing (scRNA-seq) data sets that are produced in different laboratories and at different times contain batch effects that may compromise the integration and interpretation of the data."
+        },
+        {
+          "excerpt_id": "HAGH-ABS-S4",
+          "locator": "Abstract, sentence 4",
+          "text": "Our approach does not rely on predefined or equal population compositions across batches; instead, it requires only that a subset of the population be shared between batches."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-KISELEV-2017",
+      "title": "SC3: consensus clustering of single-cell RNA-seq data",
+      "authors": [
+        "Vladimir Yu. Kiselev",
+        "Kristina Kirschner",
+        "Michael T. Schaub",
+        "Tallulah Andrews",
+        "Andrew Yiu",
+        "Tamir Chandra",
+        "Kedar N. Natarajan",
+        "Wolf Reik",
+        "Mauricio Barahona",
+        "Anthony R. Green",
+        "Martin Hemberg"
+      ],
+      "year": 2017,
+      "journal": "Nature Methods",
+      "doi": "10.1038/nmeth.4236",
+      "doi_url": "https://doi.org/10.1038/nmeth.4236",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5410170/",
+      "source_type": "original_research",
+      "access_status": "read",
+      "retrieval_date": "2026-12-12",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch"
+      ],
+      "read_scope": "PMC HTML Abstract; Methods 'SC3 clustering'; 'Biological insights'; 'Identification of differential expression'; 'Identification of marker genes'. Markdown emphasis is removed in stored plain-text excerpts without changing wording.",
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "excerpts": [
+        {
+          "excerpt_id": "SC3-ABS-S1",
+          "locator": "Abstract, sentence 1",
+          "text": "Single-cell RNA-seq (scRNA-seq) enables a quantitative cell-type characterisation based on global transcriptome profiles."
+        },
+        {
+          "excerpt_id": "SC3-ABS-S2",
+          "locator": "Abstract, sentence 2",
+          "text": "We present Single-Cell Consensus Clustering (SC3), a user-friendly tool for unsupervised clustering which achieves high accuracy and robustness by combining multiple clustering solutions through a consensus approach."
+        },
+        {
+          "excerpt_id": "SC3-METHOD-CLUSTER",
+          "locator": "Methods, 'SC3 clustering', paragraph 1",
+          "text": "By default SC3 does not carry out any form of normalization or correction for batch effects."
+        },
+        {
+          "excerpt_id": "SC3-BIOL-MARKER",
+          "locator": "Methods, 'Biological insights', marker-gene sentence",
+          "text": "Accordingly, marker genes are identified as genes that are highly expressed in only one of the clusters and are able to distinguish one cluster from all the remaining ones."
+        },
+        {
+          "excerpt_id": "SC3-METHOD-MARKER",
+          "locator": "Methods, 'Identification of marker genes', threshold sentence",
+          "text": "The genes with the area under the ROC curve (AUROC) >0.85 and with the p-value<0.01 are defined as marker genes."
+        },
+        {
+          "excerpt_id": "SC3-DE-CAUTION",
+          "locator": "Methods, 'Identification of differential expression', final sentence",
+          "text": "Note that the calculation of differential expression after clustering can introduce a bias in the distribution of p-values, and thus we advise to use the p-values for ranking the genes only."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-PAN-2021",
+      "title": "单细胞数据的整合方法综述 / A review on integration methods for single-cell data",
+      "authors": [
+        "潘多 / Duo Pan",
+        "李华梅 / Huamei Li",
+        "刘宏德 / Hongde Liu",
+        "孙啸 / Xiao Sun"
+      ],
+      "year": 2021,
+      "journal": "生物医学工程学杂志 / Journal of Biomedical Engineering",
+      "doi": "10.7507/1001-5515.202104073",
+      "doi_url": "https://doi.org/10.7507/1001-5515.202104073",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9927430/",
+      "source_type": "authoritative_review",
+      "access_status": "read",
+      "retrieval_date": "2026-12-12",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch"
+      ],
+      "read_scope": "PMC HTML Chinese Abstract and 引言; §1.1 including Table 1; §1.2 first paragraph; §2.2 first paragraph; §3. Chinese text is stored verbatim except for removal of citation links.",
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "excerpts": [
+        {
+          "excerpt_id": "PAN-INTRO-DEF",
+          "locator": "引言, final sentence",
+          "text": "多源scRNA-seq数据整合是指集成多个不同来源（实验、平台、样本、组织等）的scRNA-seq数据集，校正系统差异使细胞基于细胞类型而聚集，生成高质量的大数据集。"
+        },
+        {
+          "excerpt_id": "PAN-1.1-BATCH",
+          "locator": "§1.1, paragraph 1",
+          "text": "单细胞转录组数据通常来自多个实验，由于技术性因素（扩增方式、测序平台、实验人员等）、生物性因素（个体、处理、物种等）以及数据自身性质（细胞数量、测序深度）的差异，数据集在合并时会呈现明显的批次效应，表达量具有系统偏差，这将混淆真正的生物逻辑变化。"
+        },
+        {
+          "excerpt_id": "PAN-1.1-OUTPUT",
+          "locator": "§1.1, paragraph 2, output-boundary sentences",
+          "text": "当输出结果为一个校正的基因表达矩阵时，可以进行广泛的下游分析；校正低维嵌入和联合图可用于可视化、聚类和拟时序分析，由于这两种结果没有改变原始表达值，因此不能直接用于差异表达分析、基因调控网络等基因层面的分析。"
+        },
+        {
+          "excerpt_id": "PAN-1.1-ANCHOR",
+          "locator": "§1.1, paragraph following Table 1",
+          "text": "Seurat V3在CCA定义的低维空间中识别MNN，并取名为锚点。"
+        },
+        {
+          "excerpt_id": "PAN-1.1-GRAPH",
+          "locator": "§1.1, paragraph 2, graph-clustering sentence",
+          "text": "图聚类方法的核心思想是针对单细胞进行图的聚类分析，将不同数据集相似的细胞聚类在一起。"
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-STUART-2019",
+      "title": "Comprehensive integration of single-cell data",
+      "authors": [
+        "Tim Stuart",
+        "Andrew Butler",
+        "Paul Hoffman",
+        "Christoph Hafemeister",
+        "Efthymia Papalexi",
+        "William M. Mauck III",
+        "Yuhan Hao",
+        "Marlon Stoeckius",
+        "Peter Smibert",
+        "Rahul Satija"
+      ],
+      "year": 2019,
+      "journal": "Cell",
+      "doi": "10.1016/j.cell.2019.05.031",
+      "doi_url": "https://doi.org/10.1016/j.cell.2019.05.031",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31178118/",
+      "source_type": "original_research",
+      "access_status": "read",
+      "retrieval_date": "2026-12-12",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch"
+      ],
+      "read_scope": "PMC HTML Abstract; Introduction paragraphs 1–5; Results section 'Identifying anchor correspondences across single-cell datasets' paragraphs 1–2; STAR Methods subsections on finding anchors and data integration for reference assembly.",
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "excerpts": [
+        {
+          "excerpt_id": "STU-ABS-S2",
+          "locator": "Abstract, sentence 2",
+          "text": "As new methods arise to measure distinct cellular modalities, a key analytical challenge is to integrate these datasets to better understand cellular identity and function."
+        },
+        {
+          "excerpt_id": "STU-INTRO-P5",
+          "locator": "Introduction, paragraph 5",
+          "text": "Through the identification of cell pairwise correspondences between single cells across datasets, termed “anchors”, we can transform datasets into a shared space, even in the presence of extensive technical and/or biological differences."
+        },
+        {
+          "excerpt_id": "STU-RES-ANCHOR-P2",
+          "locator": "Results, 'Identifying anchor correspondences across single-cell datasets', paragraph 2",
+          "text": "However, cells in non-overlapping populations should not participate in anchors, representing an important distinction that extends our previous work."
+        },
+        {
+          "excerpt_id": "STU-METHOD-ANCHOR",
+          "locator": "STAR Methods, 'Finding integration anchors', MNN definition paragraph",
+          "text": "Finally, we identify mutual nearest neighbors (MNN; pairs of cells, with one from each dataset, that are contained within each other’s neighborhoods)."
+        }
+      ],
+      "reading_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6687398/",
+      "entry_aliases": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC6687398/"
+      ]
+    }
+  ],
+  "source_count": 5,
+  "independent_work_count": 5,
+  "source_note": "Multiple entrances to one DOI are merged and are not independent evidence."
+}

@@ -23,7 +23,7 @@
           "锚点"
         ]
       },
-      "reason": "两条旧记录都指 Stuart/Seurat 语境中的跨数据集成对对应关系；保留 SCTI-T003 为主 ID，把 anchors/锚点归入别名，不删除历史 ID。",
+      "reason": "实际对照两行及 E003A/E003C：均指 Stuart/Seurat 语境中的跨数据集成对对应关系；保留信息更完整的 SCTI-T003 为主 ID，把 anchors/锚点归入别名，并在 merged_term_ids 与 changes 中保留旧 ID。",
       "evidence_ids": [
         "E003A",
         "E003C"
@@ -43,7 +43,7 @@
           "https://pmc.ncbi.nlm.nih.gov/articles/PMC6687398/"
         ]
       },
-      "reason": "PMC 与既有 Stuart 记录具有相同 DOI 10.1016/j.cell.2019.05.031；保留为入口别名，不重复计算独立证据。"
+      "reason": "实际核对两条来源卡，题名、作者与 DOI 10.1016/j.cell.2019.05.031 均相同，PMC 地址也是同一阅读入口；保留入口别名和 merged_source_ids，不增加独立来源或证据数。"
     },
     {
       "action": "retain",
@@ -117,7 +117,7 @@
     },
     {
       "action": "revise",
-      "revision_id": "REV-C03-001",
+      "revision_id": "REV-C03-V2-001",
       "term_id": "SCTI-T001",
       "fields": [
         {
@@ -133,16 +133,16 @@
           ]
         }
       ],
-      "reason": "维护请求要求保留旧笔记中的‘批次影响’词形；作为别名加入而不新建概念。",
-      "reviewer": "curating agent maintenance review",
-      "reviewed_at": "2026-12-12"
+      "reason": "raw 复核发现 CR03-01 的旧笔记词形尚未进入别名；按独立维护决策补入“批次影响”，不新建概念，稳定 ID 和既有证据不变。",
+      "reviewer": "Kimi delegated maintenance Agent after reading raw output",
+      "reviewed_at": "2026-12-13"
     },
     {
       "action": "request_review",
       "request_id": "CR03-01",
       "target_id": "SCTI-T001",
-      "outcome": "将‘批次影响’加入 SCTI-T001 别名，稳定 ID 不变。",
-      "reason": "保留旧笔记词形并避免新建重复概念。",
+      "outcome": "Agent 首轮决策：‘批次影响’只作为旧笔记词形保留，不新建概念；为让首轮输出与复核修订可区分，首轮先维持现有别名，raw 后再通过显式 revision 加入 SCTI-T001 aliases，稳定 ID 不变。",
+      "reason": "原始请求要求保留旧笔记词形并避免新建重复概念。",
       "evidence_ids": [
         "E001A",
         "E001C"
@@ -152,8 +152,8 @@
       "action": "request_review",
       "request_id": "CR03-02",
       "target_id": "SCTI-T003-OLD",
-      "outcome": "合并到 SCTI-T003，并在 merged_term_ids 和 changes 中保留旧 ID。",
-      "reason": "旧表重复行与 SCTI-T003 的概念和证据相同。",
+      "outcome": "Agent 独立核对后决定合并到 SCTI-T003，保留旧 ID、词形、证据关联和前后值。",
+      "reason": "原始请求指出旧表重复行与 SCTI-T003 的概念和证据相同。",
       "evidence_ids": [
         "E003A",
         "E003C"
@@ -163,8 +163,8 @@
       "action": "request_review",
       "request_id": "CR03-03",
       "target_id": "SRC-STUART-2019-PMC",
-      "outcome": "并入 SRC-STUART-2019 的 entry_aliases；canonical source count 保持 5。",
-      "reason": "同 DOI 的第二个 PMC 入口不能增加独立来源数。",
+      "outcome": "Agent 独立核对后决定并入 SRC-STUART-2019 的 entry_aliases 和 merged_source_ids；canonical source count 为 5，21 条证据不复制。",
+      "reason": "原始请求要求同 DOI 的第二个 PMC 入口不得增加独立来源数。",
       "evidence_ids": [
         "E002A",
         "E003A"
@@ -174,8 +174,8 @@
       "action": "request_review",
       "request_id": "CR03-04",
       "target_id": "SCTI-T005",
-      "outcome": "维持方法特定边界，不作普遍阈值主张；无需字段修订。",
-      "reason": "复查 SC3 阈值是否可泛化。",
+      "outcome": "Agent 决定维持方法特定边界，不作普遍阈值或跨数据集稳定标记主张，无需字段修订。",
+      "reason": "原始请求要求复查 SC3 阈值是否可泛化。",
       "evidence_ids": [
         "E005B",
         "E005C"
@@ -185,16 +185,16 @@
       "action": "request_review",
       "request_id": "CR03-05",
       "target_id": "SCTI-T007",
-      "outcome": "保留 pending/missing，不为了扩表而收录。",
-      "reason": "尝试新增本体标识符，但现有材料没有定义或映射证据。",
+      "outcome": "Agent 决定保留 pending/missing，不为了扩表而收录，也不从 cell type annotation 推断 ontology identifier。",
+      "reason": "原始请求尝试新增本体标识符，但要求诚实处理证据缺口。",
       "evidence_ids": []
     },
     {
       "action": "request_review",
       "request_id": "CR03-06",
       "target_id": "SRC-HAGHVERDI-2018",
-      "outcome": "保留 abstract_direct 证据和摘要阅读范围，不补造全文细节。",
-      "reason": "来源页只实际读取摘要与元数据，未读全文。",
+      "outcome": "Agent 决定保留 abstract_direct 证据、摘要 read_scope 和版权说明，不补造全文细节或升级为 full_text_direct。",
+      "reason": "原始请求指出该来源只实际读取摘要与元数据，未读全文。",
       "evidence_ids": [
         "E001A",
         "E001B"

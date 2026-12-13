@@ -208,6 +208,56 @@ def clone_related_shape(source_slide, target_slide, source_shape, scale_x, scale
     return cloned
 
 
+def chart_fingerprint(shape):
+    """Hash editable chart XML and every direct chart relationship target."""
+    if not getattr(shape, "has_chart", False):
+        raise ValueError("shape has no editable chart part")
+    part = shape.chart.part
+    relationships = []
+    for rid, rel in part.rels.items():
+        item = {"rId": rid, "reltype": rel.reltype, "is_external": bool(rel.is_external)}
+        if rel.is_external:
+            item["target_ref"] = rel.target_ref
+        else:
+            target_part = rel.target_part
+            item["target_content_type"] = target_part.content_type
+            item["target_sha256"] = hashlib.sha256(target_part.blob).hexdigest()
+        relationships.append(item)
+    return {"partname": str(part.partname), "xml_sha256": hashlib.sha256(part.blob).hexdigest(),
+            "relationships": sorted(relationships, key=lambda item: item["rId"])}
+
+
+def chart_expectation(source_shape, cloned, page):
+    fingerprint = chart_fingerprint(source_shape)
+    return {"page": page, "source_shape_id": int(source_shape.shape_id),
+            "actual_shape_id": int(cloned.shape_id), "kind": "chart", "status": "pending",
+            "source_partname": fingerprint["partname"], "source_xml_sha256": fingerprint["xml_sha256"],
+            "source_relationships": fingerprint["relationships"]}
+
+
+def verify_chart(expectation, slide):
+    """A same-looking picture is not accepted: reopen editable chart XML and rels."""
+    shape = next((item for item in slide.shapes if int(item.shape_id) == expectation["actual_shape_id"]), None)
+    if shape is None:
+        expectation.update({"status": "partial", "preserved": False, "error": "cloned chart shape missing after reopen"})
+        return expectation
+    try:
+        actual = chart_fingerprint(shape)
+        xml_ok = actual["xml_sha256"] == expectation["source_xml_sha256"]
+        relationships_ok = actual["relationships"] == expectation["source_relationships"]
+        expectation.update({"status": "preserved" if xml_ok and relationships_ok else "partial",
+                            "preserved": xml_ok and relationships_ok, "editable_chart": True,
+                            "actual_partname": actual["partname"], "actual_xml_sha256": actual["xml_sha256"],
+                            "actual_relationships": actual["relationships"],
+                            "xml_equal": xml_ok, "relationships_equal": relationships_ok})
+        if not expectation["preserved"]:
+            expectation["error"] = "chart XML or direct relationship fingerprints differ; preservation is unverified"
+    except Exception as exc:
+        expectation.update({"status": "partial", "preserved": False, "editable_chart": False,
+                            "error": f"{type(exc).__name__}: {exc}"})
+    return expectation
+
+
 def output_manifest_slide(slide, page):
     paragraphs, images = [], []
     for shape in slide.shapes:
@@ -246,7 +296,7 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
     remove_all_slides(target)
     scale_x = target.slide_width / source.slide_width
     scale_y = target.slide_height / source.slide_height
-    page_records, changes, warnings = [], [], []
+    page_records, changes, warnings, complex_expectations = [], [], [], []
     used_layout_partnames = {layout.part.partname for layout in layouts}
     for index, (source_slide, page_map) in enumerate(zip(source.slides, mapping["pages"]), 1):
         if page_map["page_number"] != index:
@@ -254,6 +304,7 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
         layout = layouts[page_map["target_layout_index"]]
         slide = target.slides.add_slide(layout)
         source_by_id = {int(shape.shape_id): shape for shape in source_slide.shapes}
+        complex_kinds = {int(item["source_shape_id"]): item["kind"] for item in page_map.get("complex_objects", [])}
         used_placeholder_ids, actual_slots = set(), []
         picture_fallbacks = [slot for slot in page_map["slots"] if slot["content_role"] == "picture" and slot["mode"] == "editable_fallback"]
         page_change = {"page": index, "source_slide_id": int(source_slide.slide_id), "layout": layout.name,
@@ -339,19 +390,39 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
             if shape.shape_id not in used_placeholder_ids and not shape.text:
                 remove_shape(shape)
         for shape_id in page_map["auxiliary_source_shape_ids"]:
+            kind = complex_kinds.get(shape_id)
             try:
-                cloned = clone_related_shape(source_slide, slide, source_by_id[shape_id], scale_x, scale_y)
+                source_shape = source_by_id[shape_id]
+                cloned = clone_related_shape(source_slide, slide, source_shape, scale_x, scale_y)
+                if kind == "chart":
+                    complex_expectations.append(chart_expectation(source_shape, cloned, index))
+                    reason = "non-placeholder chart copied as editable XML with source relationships; save/reopen verification required"
+                else:
+                    if kind:
+                        complex_expectations.append({"page": index, "source_shape_id": shape_id,
+                                                     "actual_shape_id": int(cloned.shape_id), "kind": kind,
+                                                     "status": "partial", "preserved": False, "editable_xml_copied": True,
+                                                     "error": f"{kind} XML was copied best-effort, but v2 lossless verification is scoped to charts"})
+                    reason = "auxiliary/unsupported semantic slot copied as editable local shape; non-chart preservation is best-effort"
                 page_change["local_overrides"].append({"source_shape_id": shape_id, "actual_shape_id": int(cloned.shape_id),
-                                                       "reason": "auxiliary/unsupported semantic slot copied as editable local shape"})
+                                                       "reason": reason})
             except Exception as exc:
-                warnings.append({"page": index, "type": "object_copy_failed", "source_shape_id": shape_id, "detail": f"{type(exc).__name__}: {exc}"})
-                page_change["fallbacks"].append({"source_shape_id": shape_id, "reason": "object copy failed; see warning"})
+                if kind:
+                    complex_expectations.append({"page": index, "source_shape_id": shape_id, "actual_shape_id": None,
+                                                 "kind": kind, "status": "partial", "preserved": False,
+                                                 "error": f"{kind} copy failed: {type(exc).__name__}: {exc}"})
+                warnings.append({"page": index, "type": "object_copy_failed", "source_shape_id": shape_id,
+                                 "complex_kind": kind or "other", "status": "partial",
+                                 "detail": f"{type(exc).__name__}: {exc}"})
+                page_change["fallbacks"].append({"source_shape_id": shape_id, "status": "partial",
+                                                 "reason": "object could not be copied safely; no text/image substitute fabricated"})
         if source_slide.has_notes_slide:
             slide.notes_slide.notes_text_frame.text = notes_text(source_slide)
         page_records.append({"page": index, "source_slide_id": int(source_slide.slide_id), "slide_partname": None,
                              "target_layout_index": page_map["target_layout_index"], "target_layout": layout.name,
                              "target_layout_partname": str(layout.part.partname), "target_master_partname": str(layout.slide_master.part.partname),
-                             "placeholder_map": actual_slots})
+                             "placeholder_map": actual_slots,
+                             "complex_objects": [item for item in complex_expectations if item["page"] == index]})
         changes.append(page_change)
     if len(target.slides) != len(source.slides) or len(page_records) != len(source.slides):
         raise ValueError("full-deck coverage failure")
@@ -365,6 +436,16 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
         if archive.testzip() is not None:
             raise ValueError("PPTX ZIP CRC failure")
     reopened = Presentation(str(temporary))
+    complex_object_checks = [verify_chart(item, reopened.slides[item["page"] - 1])
+                             if item.get("kind") == "chart" and item.get("actual_shape_id") is not None else item
+                             for item in complex_expectations]
+    for item in complex_object_checks:
+        if not item.get("preserved"):
+            warning = {"page": item["page"], "type": "complex_object_partial", "source_shape_id": item["source_shape_id"],
+                       "complex_kind": item.get("kind", "unknown"),
+                       "detail": item.get("error", "complex-object preservation was not verified")}
+            if warning not in warnings:
+                warnings.append(warning)
     expected_by_page = {slide["page"]: slide for slide in load_json(work_dir / "source_manifest.json")["slides"]}
     content_checks, chain_checks, bounds_checks, aspect_ratio_checks = [], [], [], []
     for page, (slide, record) in enumerate(zip(reopened.slides, page_records), 1):
@@ -396,10 +477,11 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
     overflows = [w for w in warnings if w["type"] == "text_overflow"]
     placeholder_ok = all(slot.get("verified", True) for page in page_records for slot in page["placeholder_map"])
     aspect_ratio_ok = all(item["ok"] for item in aspect_ratio_checks)
+    complex_objects_ok = all(item.get("preserved") for item in complex_object_checks)
     core_ok = (all(item["ok"] for item in chain_checks + content_checks + bounds_checks) and
-               placeholder_ok and aspect_ratio_ok and not object_errors)
+               placeholder_ok and aspect_ratio_ok)
     template_ok = all(item["ok"] for item in chain_checks) and not fallbacks
-    report = {"schema_version": "slide-adaptation-report/v1", "ok": core_ok,
+    report = {"schema_version": "slide-adaptation-report/v2", "ok": core_ok,
               "status": "passed" if core_ok and not warnings else "partial" if core_ok else "failed",
               "case_id": mapping["case_id"], "presentation": "presentation.pptx", "presentation_sha256": sha256(final),
               "slide_count": len(reopened.slides), "expected_slide_count": len(source.slides),
@@ -409,20 +491,23 @@ def _adapt_impl(source_path, template_path, map_path, output_dir, work_dir):
               "aspect_ratio_tolerance": ASPECT_RATIO_TOLERANCE,
               "inheritance_chain_ok": all(item["ok"] for item in chain_checks),
               "placeholder_map_ok": placeholder_ok,
+              "complex_object_checks": complex_object_checks, "complex_objects_ok": complex_objects_ok,
+              "complex_objects_preserved": complex_objects_ok,
+              "complex_object_count": len(complex_object_checks), "object_copy_failure_count": len(object_errors),
               "scientific_content_unchanged": all(item["ok"] for item in content_checks),
               "shape_bounds_ok": all(item["ok"] for item in bounds_checks),
               "template_compliance": "passed" if template_ok else "partial", "fallback_count": len(fallbacks),
               "overflow_count": len(overflows), "warnings": warnings,
               "limitations": ["Geometry/text-fit checks are estimates and do not replace rendered visual review.",
-                              "Complex OLE, SmartArt, animation, and chart parts are copied only when OPC relationships can be preserved; copy failures are explicit."],
+                              "Verified preservation is scoped to encountered non-placeholder charts: chart XML and direct chart relationship target bytes must match after save/reopen. OLE, SmartArt, media, animation, and unencountered chart variants remain best-effort and are not claimed lossless; failures or mismatches are explicit partial delivery."],
               "fit_rule": "Wrap first; title 30→18 pt, body 20→14 pt only when estimated overflow; contain native image pixels without crop or stretch; relative aspect-ratio tolerance 1%."}
     mapping["pages"] = page_records
     write_json(output_dir / "adaptation_map.json", mapping)
     write_json(output_dir / "adaptation_report.json", report)
     write_json(output_dir / "source_manifest.json", load_json(work_dir / "source_manifest.json"))
     write_json(output_dir / "template_inventory.json", load_json(work_dir / "template_inventory.json"))
-    write_json(output_dir / "changes.json", {"schema_version": "slide-adaptation-changes/v1", "version": "v1.0.0",
-                                             "tag": "slide-template-layout-adapter-v1.0.0", "source_preserved_at": str(work_dir / "last_valid_source.pptx"),
+    write_json(output_dir / "changes.json", {"schema_version": "slide-adaptation-changes/v2", "version": "v1.1.0",
+                                             "tag": "slide-template-layout-adapter-v1.1.0", "source_preserved_at": str(work_dir / "last_valid_source.pptx"),
                                              "pages": changes})
     print(json.dumps({"ok": report["ok"], "status": report["status"], "slides": report["slide_count"],
                       "fallbacks": len(fallbacks), "overflows": len(overflows),

@@ -1,0 +1,232 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C01-self-created-legacy-audit-v1",
+  "library_version": "1.0.0",
+  "domain": {
+    "zh": "单细胞转录组数据整合与细胞类型注释",
+    "en": "Single-cell transcriptome data integration and cell type annotation"
+  },
+  "evidence": [
+    {
+      "evidence_id": "E001A",
+      "term_ids": [
+        "SCTI-T001"
+      ],
+      "source_id": "SRC-HAGHVERDI-2018",
+      "excerpt_id": "HAGH-ABS-S1",
+      "quote": "data sets that are produced in different laboratories and at different times contain batch effects",
+      "locator": "Abstract sentence 1",
+      "read_scope": "Abstract only; sentence 1 read in full.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "en_name",
+        "definition"
+      ]
+    },
+    {
+      "evidence_id": "E001B",
+      "term_ids": [
+        "SCTI-T001"
+      ],
+      "source_id": "SRC-HAGHVERDI-2018",
+      "excerpt_id": "HAGH-ABS-S4",
+      "quote": "requires only that a subset of the population be shared between batches",
+      "locator": "Abstract sentence 4",
+      "read_scope": "Abstract only; sentence 4 read in full.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E001C",
+      "term_ids": [
+        "SCTI-T001"
+      ],
+      "source_id": "SRC-PAN-2021",
+      "excerpt_id": "PAN-1.1-BATCH",
+      "quote": "数据集在合并时会呈现明显的批次效应，表达量具有系统偏差",
+      "locator": "§1.1 paragraph 1",
+      "read_scope": "Chinese §1.1 paragraph 1 read in full.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "zh_name",
+        "definition",
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E002A",
+      "term_ids": [
+        "SCTI-T002"
+      ],
+      "source_id": "SRC-STUART-2019",
+      "excerpt_id": "STU-ABS-S2",
+      "quote": "a key analytical challenge is to integrate these datasets to better understand cellular identity and function",
+      "locator": "Abstract sentence 2",
+      "read_scope": "Abstract read; this is sentence 2.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "en_name",
+        "definition"
+      ]
+    },
+    {
+      "evidence_id": "E002B",
+      "term_ids": [
+        "SCTI-T002"
+      ],
+      "source_id": "SRC-PAN-2021",
+      "excerpt_id": "PAN-INTRO-DEF",
+      "quote": "多源scRNA-seq数据整合是指集成多个不同来源（实验、平台、样本、组织等）的scRNA-seq数据集",
+      "locator": "引言 final sentence",
+      "read_scope": "Chinese 引言 read in full.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "zh_name",
+        "definition"
+      ]
+    },
+    {
+      "evidence_id": "E002C",
+      "term_ids": [
+        "SCTI-T002"
+      ],
+      "source_id": "SRC-PAN-2021",
+      "excerpt_id": "PAN-1.1-OUTPUT",
+      "quote": "校正低维嵌入和联合图可用于可视化、聚类和拟时序分析，由于这两种结果没有改变原始表达值，因此不能直接用于差异表达分析",
+      "locator": "§1.1 paragraph 2",
+      "read_scope": "Chinese §1.1 paragraph 2 read in full.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E003A",
+      "term_ids": [
+        "SCTI-T003"
+      ],
+      "source_id": "SRC-STUART-2019",
+      "excerpt_id": "STU-INTRO-P5",
+      "quote": "cell pairwise correspondences between single cells across datasets, termed “anchors”",
+      "locator": "Introduction paragraph 5",
+      "read_scope": "Introduction paragraphs 1–5 read.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "en_name",
+        "definition"
+      ]
+    },
+    {
+      "evidence_id": "E003B",
+      "term_ids": [
+        "SCTI-T003"
+      ],
+      "source_id": "SRC-STUART-2019",
+      "excerpt_id": "STU-RES-ANCHOR-P2",
+      "quote": "cells in non-overlapping populations should not participate in anchors",
+      "locator": "Results, anchor-correspondence subsection, paragraph 2",
+      "read_scope": "The anchor-correspondence subsection paragraphs 1–2 read.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E003C",
+      "term_ids": [
+        "SCTI-T003"
+      ],
+      "source_id": "SRC-PAN-2021",
+      "excerpt_id": "PAN-1.1-ANCHOR",
+      "quote": "Seurat V3在CCA定义的低维空间中识别MNN，并取名为锚点",
+      "locator": "§1.1 paragraph following Table 1",
+      "read_scope": "Chinese §1.1 including the anchor discussion read.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "zh_name",
+        "definition"
+      ]
+    },
+    {
+      "evidence_id": "E003D",
+      "term_ids": [
+        "SCTI-T003"
+      ],
+      "source_id": "SRC-STUART-2019",
+      "excerpt_id": "STU-METHOD-ANCHOR",
+      "quote": "pairs of cells, with one from each dataset, that are contained within each other’s neighborhoods",
+      "locator": "STAR Methods, Finding integration anchors, MNN definition paragraph",
+      "read_scope": "STAR Methods anchor-finding subsection read.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "definition"
+      ]
+    },
+    {
+      "evidence_id": "E004A",
+      "term_ids": [
+        "SCTI-T004"
+      ],
+      "source_id": "SRC-KISELEV-2017",
+      "excerpt_id": "SC3-ABS-S2",
+      "quote": "a user-friendly tool for unsupervised clustering",
+      "locator": "Abstract sentence 2",
+      "read_scope": "Abstract read; sentence 2 describes SC3.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "en_name",
+        "definition"
+      ]
+    },
+    {
+      "evidence_id": "E004B",
+      "term_ids": [
+        "SCTI-T004"
+      ],
+      "source_id": "SRC-KISELEV-2017",
+      "excerpt_id": "SC3-METHOD-CLUSTER",
+      "quote": "By default SC3 does not carry out any form of normalization or correction for batch effects",
+      "locator": "Methods, SC3 clustering, paragraph 1",
+      "read_scope": "Methods SC3 clustering read.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E004C",
+      "term_ids": [
+        "SCTI-T004"
+      ],
+      "source_id": "SRC-PAN-2021",
+      "excerpt_id": "PAN-1.1-GRAPH",
+      "quote": "针对单细胞进行图的聚类分析，将不同数据集相似的细胞聚类在一起",
+      "locator": "§1.1 paragraph 2",
+      "read_scope": "Chinese §1.1 paragraph 2 read in full.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "zh_name",
+        "definition"
+      ]
+    },
+    {
+      "evidence_id": "E004D",
+      "term_ids": [
+        "SCTI-T004"
+      ],
+      "source_id": "SRC-KISELEV-2017",
+      "excerpt_id": "SC3-ABS-S1",
+      "quote": "a quantitative cell-type characterisation based on global transcriptome profiles",
+      "locator": "Abstract sentence 1",
+      "read_scope": "Abstract read; sentence 1 provides the transcriptome context.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "definition"
+      ]
+    }
+  ],
+  "evidence_count": 14,
+  "evidence_note": "abstract_direct and full_text_direct identify the actually read material; definitions are source-backed paraphrases, not quotations."
+}

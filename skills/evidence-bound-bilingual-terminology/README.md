@@ -7,9 +7,10 @@
 - 领域：**单细胞转录组数据整合与细胞类型注释**。
 - C02 正式库：**6 条 collected、1 条 pending、5 篇独立文献、21 条证据记录、10 条变化记录**。
 - C01 自建旧表审核：4 条 collected、1 条 pending、1 个重复旧行合并。
-- C03 自建软件夹具：6 条 collected、1 条 pending、6 项预置 outcome 的维护请求、1 个术语合并、1 个同 DOI 来源入口合并；只证明执行器按给定操作落账，不证明独立 Agent 维护能力。
+- C03 真实维护链：6 条 collected、1 条 pending、5 篇独立文献、21 条证据；6 项原始请求、1 个术语合并、1 个同 DOI 来源入口合并。公开输入不含最终 outcome/merges/revisions，Agent 实际阅读后独立形成 maintenance curation。
 - C02 `raw-output/` 是首次实际运行 revision-free Agent `curation.json` 的未修订输出，不是 `--skip-revisions` 模拟；复核raw后才另建 `revision-requests.json`，3项语义修订及前后值均保留。
-- 实际公共运行和独立 QA 均为 0 错误；pending 和局部阅读仍是明确限制，不是错误。
+- C03 首次 raw 为 15 条变化、无 revisions；raw 阅读后形成 1 项别名修订，final 为 16 条变化并保存 old/new。过程快照保存在任务 `work/C03-maintenance/`，实际阅读顺序见 `work/agent-maintenance-session.md`。
+- C03 raw/final 与 C01/C02 回归的构建和独立 QA 均为 0 错误；pending 和局部阅读仍是明确限制，不是错误。
 
 ## 真实来源
 
@@ -39,7 +40,15 @@ python3 "$SKILL_DIR/scripts/terminology.py" --input /input/input.json --curation
 python3 "$SKILL_DIR/scripts/terminology.py" --input /input/input.json --curation /input/curation.json --revision-requests /input/revision-requests.json --output /app/output
 ```
 
-C01/C03 只需把 `--input` 换为对应冻结输入，且不需要 `--curation`/`--revision-requests`。`result.json` 用于本地和冒烟检查，不是平台成绩。
+C01 只需把 `--input` 换为对应冻结输入，不需要外部 curation。C03 使用请求型公开输入，必须按相同“raw → 阅读复核 → revisions → final”顺序提供独立 maintenance curation：
+
+```bash
+python3 "$SKILL_DIR/scripts/terminology.py" --input /input/C03-input.json --curation /input/maintenance-curation.json --output /app/work/C03-raw
+# Agent reviews C03-raw; only then writes hash-bound maintenance-revisions.json.
+python3 "$SKILL_DIR/scripts/terminology.py" --input /input/C03-input.json --curation /input/maintenance-curation.json --revision-requests /input/maintenance-revisions.json --output /app/output
+```
+
+`result.json` 用于本地和冒烟检查，不是平台成绩。
 
 ## 目录
 
@@ -53,8 +62,9 @@ changes.json / run-log.json / summary.md / result.json
 raw-output/                 首次Agent建表的实际未修订输出（无skip标志）
 cases/C01/input.json
 cases/C01/output/           C01 七件产物与 result
-cases/C03/input.json
-cases/C03/output/           C03 七件产物与 result
+cases/C03/input.json        旧表/来源/证据与无答案维护请求
+cases/C03/output/           C03 final 七件产物与 result
+work/C03-maintenance/       任务工作区中的独立决策、raw、raw后修订与QA（不占包文件数）
 examples/smoke-input.json   单条安装测试，不是成果库
 examples/smoke-curation.json
 scripts/terminology.py
@@ -74,4 +84,4 @@ references/evidence-rules.md
 
 ## GitHub 状态
 
-`GITHUB_URL.txt` 按指定 slug 与 tag `evidence-bound-bilingual-terminology-v1.0.0` 写入不可变目标 URL。本次仅完成本地包，**未执行 Git、未推送、未做匿名公开链接验证、未向平台提交**，因此该 URL 目前不是已验证的公开发布地址，也没有官方分数。
+`GITHUB_URL.txt` 按指定 slug 与 tag `evidence-bound-bilingual-terminology-v1.1.0` 写入不可变目标 URL。本次仅完成本地包，**未执行 Git、未推送、未做匿名公开链接验证、未向平台提交**，因此该 URL 目前不是已验证的公开发布地址，也没有 v2 官方分数；用户给定 v1 attempt 158516 最终 80，无分项摘要。

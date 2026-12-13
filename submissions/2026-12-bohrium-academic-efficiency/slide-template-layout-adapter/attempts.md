@@ -5,7 +5,7 @@
 - challenge id：`ppt-710fbc72`
 - ARMI：`ARMI:2611.000103v2`
 - 第一阶段：未参加。
-- 2026-12-13 已正式提交 v1：attempt `158524`、job `128701`，配额 **1/5**；当前 `submitted / queued`，`displayScore=null`、`scoreIsFinal=false`，顶层 `score=0` 不是零分。
+- 2026-12-13 已正式提交 v1：attempt `158524`、job `128701`，最终 **71.6667/100**，`scoreIsFinal=true`，配额 **1/5**；无分项摘要，不能归因具体扣分项。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `slide-template-layout-adapter-v1.0.0`；trace 138/138 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `5e5665610415274acaedea2f425e80fe93422b5202195df91775662d0887d28a`，已归档；本地真实 6 页 PPTX/PDF/PNG 不是官方三案成绩。
 

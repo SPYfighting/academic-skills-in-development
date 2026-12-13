@@ -1,11 +1,11 @@
 ---
 name: evidence-guided-academic-slides
-description: "Generate or locally edit editable academic slides with page-level evidence cards and a hard scientific-claim gate. Use for result-slide generation/editing where numbers, units, figure/table labels, causal scope, speaker notes, source locators, versions, and real PDF/PNG rendering must remain aligned. Not for inventing data, redrawn pseudo-figures, template redesign, or prepared answers."
+description: "Generate or locally edit editable academic slides with complete source-provided question/method/result/limitation coverage and page-level evidence cards. Use when numbers, units, figure/table labels, causal scope, notes, source locators, versions, honest limited sections, and real PDF/PNG rendering must remain aligned. Not for inventing absent sections, data, redrawn pseudo-figures, template redesign, or prepared answers."
 ---
 
 # Evidence-guided academic slides
 
-Focus: **result-page claim ↔ original evidence alignment**, including local edits that do not detach evidence. The v0 delivery skeleton is retained; v1 changes only the evidence-card/claim-validation layer. Template handling and rendering are fixed delivery gates, not new v1 innovations.
+Focus: **every source-provided question/method/result/limitation section ↔ page ↔ original evidence**, including local edits that do not detach evidence. The v2 single variable is complete four-section accounting; v1 numeric/unit, figure/table, causal, source-byte, template, renderer, and local-edit behavior is retained. An absent or unselected source section must be explicit `limited`, never fabricated.
 
 ## Runtime contract
 
@@ -34,15 +34,15 @@ Both install paths use the same scripts. Do not rely on the caller's working dir
    python3 "$SKILL_DIR/scripts/discover_case.py" --case /input/case.json --input-dir /input --work-dir /app/work
    ```
 
-2. **Author page cards.** Copy `templates/deck_plan.template.json` to `/app/work/deck_plan.json`. Every page has one claim, concise title/bullets, notes, `evidence_ids`, and source-bound `figure_ids`; every evidence record has an exact quote on the indexed PDF page. Set `figure_path` only to the actual manifest-bound source image for exactly one `figure_id`; never relabel an unrelated image or alter the recorded digest.
+2. **Author coverage and page cards.** Copy `templates/deck_plan.template.json` to `/app/work/deck_plan.json`. Declare all four `paper_coverage` keys. A `covered` section needs `page_ids` exactly matching every page with that `slide_role`, plus all and only their source `evidence_ids`. A `limited` section needs an honest `reason` and empty page/evidence lists; no page with that role may exist. Source review determines absence—the lexical gate does not prove absence. Every page has one claim, concise title/bullets, notes, `evidence_ids`, and source-bound `figure_ids`; every evidence record has an exact quote on the indexed PDF page. Set `figure_path` only to the actual manifest-bound source image for exactly one `figure_id`.
 
-3. **Run the v1 hard gate before building.**
+3. **Run the v2 coverage/evidence hard gate before building.**
 
    ```bash
    python3 "$SKILL_DIR/scripts/deck_plan.py" --plan /app/work/deck_plan.json --evidence-index /app/work/evidence_index.json --output /app/output/plan_validation.json
    ```
 
-   The gate rejects unsupported numbers/units, page figure/table labels absent from the cited cards, unbound/mismatched figure paths, image-byte or manifest-hash changes, and causal wording not present in the cited evidence. Fix the claim or evidence; do not bypass the gate.
+   The gate rejects missing/detached coverage declarations, limited sections with fabricated pages/evidence, unsupported numbers/units, page figure/table labels absent from the cited cards, unbound/mismatched figure paths, image-byte or manifest-hash changes, and causal wording not present in the cited evidence. Fix the coverage, claim, or evidence; do not bypass the gate.
 
 4. **Build an editable deck.**
 
@@ -89,6 +89,8 @@ This single smoke checks the UTF-8 text package, frontmatter/tag, dual-path-inde
 
 | Condition | Required behavior |
 |---|---|
+| Coverage declaration missing/detached | Reject; account for all four sections and bind covered pages to their exact evidence. |
+| Source section absent/not delivered | Use `limited` with an honest reason and no fabricated page/card; result remains `partial`. |
 | Quote/locator mismatch | Reject; locate the real text or remove/qualify the claim. |
 | Wrong number/unit/figure label or causal expansion | Reject before build/edit; retain diagnostics. |
 | Missing/bitmap-only figure | Cite the real figure; do not reconstruct values or insert a substitute placeholder. |
@@ -101,8 +103,8 @@ This single smoke checks the UTF-8 text package, frontmatter/tag, dual-path-inde
 ## Package resources
 
 - `scripts/discover_case.py`: actual-PDF page index.
-- `scripts/deck_plan.py`: v1 evidence-card and claim hard gate.
-- `scripts/build_deck.py`: editable PPTX, notes, expanded cards, and v1 version record.
+- `scripts/deck_plan.py`: v2 four-section coverage and v1 evidence/claim hard gates.
+- `scripts/build_deck.py`: editable PPTX, notes, coverage/evidence cards, and runtime version record.
 - `scripts/edit_deck.py`: target-only text/notes editing with semantic non-target comparison.
 - `scripts/render_deck.py`: real LibreOffice PDF and PyMuPDF PNG/pixel checks.
 - `scripts/build_result.py`: dynamic contract and core/render status separation.

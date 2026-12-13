@@ -4,7 +4,7 @@
 
 - challenge：`challenge-f2630d48`；ARMI：`ARMI:2612.000023v1`。
 - 第一阶段未参加。
-- 2026-12-13 已正式提交 v1：attempt `158510`、job `128687`，配额 **1/5**；当前 `submitted / queued`，`displayScore=null`、`scoreIsFinal=false`，顶层 `score=0` 不是零分。
+- 2026-12-13 已正式提交 v1：attempt `158510`、job `128687`，最终 **96/100**，`scoreIsFinal=true`，配额 **1/5**；无分项摘要，不能归因具体扣分项。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `scientific-figure-label-layout-v1.0.0`；22/22 合成回归，trace 199/199 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `524437b038de24cc0ec2f128f262d35caeb0500916f374db530cea3a15753365`，已归档；真实 Harness 样例的非目标保护失败仅作风险证据，不是平台成绩。
 
@@ -12,7 +12,8 @@
 
 | 日期 | 类型 | 版本 / attempt | 状态与证据 | 下一步 |
 |---|---|---|---|---|
-| 2026-12-13 | Harbor v1 | `158510` / job `128687` | submitted / queued；bundle `524437b0…3365`；回执 `work/v1-submit.json` | 等待最终分，不提交 v2 |
+| 2026-12-13 | Harbor v1 | `158510` / job `128687` | 最终 **96/100**，`scoreIsFinal=true`，无分项摘要；bundle `524437b0…3365` | 保留为最佳基线；不归因扣分项 |
+| 2026-12-13 | 本地实现 v2 | `scientific-figure-label-layout-v1.1.0`；无 attempt | 唯一变量为画布锁定局部文字渲染；15/15 聚焦合成测试、preflight smoke、157/157 trace valid；不 Git、不平台提交 | 保留 v1 回滚包；不以合成结果声称官方提升 |
 | 2026-12-12 | requirements | `requirements-v1` | 已读三份原始资源并建立方案、参考和假设卡；无平台提交 | 检查文档完整性；实现前解决或显式管理资源缺口 |
 | 2026-12-12 | 数据获取 | 无 attempt | task download 已保存 challenge/config/task；Wenyon 数据集因无 Vouch session 失败 | 不重试认证；将案例契约、字体和实际环境标为未知 |
 | 2026-12-12 | 本地实现 v1 | `scientific-figure-label-layout-v1.0.0`；无 attempt | 15/15 合成测试通过；共享 smoke 0 错误；trace 131 事件 valid；真实工具标签核对通过但非目标保护失败 | 不提交、不执行 Git；保留证据与风险，等待后续授权流程 |
@@ -26,9 +27,9 @@
 | 定向优化 | 第 4 次 | 从当前最佳版本修复最大缺口 | 有反馈支持的可检验假设 |
 | 收尾 | 第 5 次 | 稳定性、契约、文档与公开链接核验，不堆新功能 | 前次反馈明确；保留最后修正机会 |
 
-执行规则：串行提交；平台接收即按一次机会处理；上传失败只按原 attempt 重传，不新建；若实际页面规则更严格则按更严格规则。连续两次无提升且没有新假设时停止探索。当前 v1 未出最终分，不得提交下一版。
+执行规则：串行提交；平台接收即按一次机会处理；上传失败只按原 attempt 重传，不新建；若实际页面规则更严格则按更严格规则。连续两次无提升且没有新假设时停止探索。v1 已出最终 96 分；v2 本轮仅本地实现和简化自验，未使用提交次数。
 
-## 出分后的记录模板（尚未发生）
+## 后续出分记录模板（v1 已在上方记录）
 
 - 时间 / attempt id / 本地版本：
 - bundle SHA 与 dry-run 证据：

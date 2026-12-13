@@ -3,7 +3,7 @@
 ## 当前状态
 
 - 题目：`challenge-7817b701`，`ARMI:2612.000031v1`。
-- 2026-12-13 已正式提交 v1：attempt `158511`、job `128688`，配额 **1/5**；当前 `submitted / queued`，`displayScore=null`、`scoreIsFinal=false`，顶层 `score=0` 不是零分。
+- 2026-12-13 已正式提交 v1：attempt `158511`、job `128688`，最终 **76.6667/100**，`scoreIsFinal=true`，配额 **1/5**；无分项摘要，不能归因具体扣分项。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `task-boundary-router-v1.0.0`；trace 22/22 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `5b2094a0654d20c838407cac5eab8db772ef997efafc88ba27849eb63a6d7bc7`，已归档；未运行官方固定案例或真实模型 A/B。
 

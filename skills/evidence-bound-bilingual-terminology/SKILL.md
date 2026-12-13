@@ -40,9 +40,9 @@ Required public input sections:
 
 - `case_id`, `mode` (`C01`, `C02`, or `C03`), domain, concept themes, library version and freeze date;
 - source metadata, DOI URL, access status, actual read scope, and stored short excerpts with locators;
-- C01/C03 additionally contain the legacy table and change operations, as their business contracts require.
+- C01 additionally contains the legacy table and its audit operations. C03 contains the immutable legacy table, sources/evidence and raw change requests, but no final `outcome`, `merges`, `source_merges` or `revisions`.
 
-**C02 `input.json` is source-only and contains no candidates, Chinese-English answer table, ready-made definitions, evidence-to-term links or revision plan.** After actually reading it, the Agent independently writes a separate `curation.json` containing candidates with stable IDs, Chinese/English names, definitions, boundaries, aliases, evidence IDs and collection/pending state, plus evidence records linking term, source and exact excerpt. This initial curation must not contain `revisions`. Supply it via `--curation` for deterministic replay. C01/C03 can run from their self-contained legacy inputs without that option.
+**C02 `input.json` is source-only and contains no candidates, Chinese-English answer table, ready-made definitions, evidence-to-term links or revision plan.** After actually reading it, the Agent independently writes a separate `curation.json` containing candidates with stable IDs, Chinese/English names, definitions, boundaries, aliases, evidence IDs and collection/pending state, plus evidence records linking term, source and exact excerpt. This initial curation must not contain `revisions`. Supply it via `--curation` for deterministic replay. C01 runs from its self-contained legacy input. C03 requires a separate revision-free `maintenance-curation.json` written after Agent reading; it records decisions and request outcomes without replacing the immutable legacy candidates/evidence.
 
 The script does **not** autonomously search the literature or infer a bilingual definition from keyword co-occurrence. Online research, if allowed, is a separate Agent step completed before the source-only input is frozen. Semantic reading and curation follow the freeze; an offline deterministic replay uses only the embedded excerpts and the preserved curation snapshot.
 
@@ -66,7 +66,7 @@ If the English concept, Chinese correspondence, definition or boundary cannot be
 |---|---|
 | C01 old-table audit | Preserve the original input and IDs; audit each row, record issues and revisions, merge only conceptually identical duplicates, and retain unsupported rows as pending. Identify self-created versus organizer fixtures. |
 | C02 new library | Build from actual source contexts, not a prepared bilingual answer key. Run the revision-free curation once and preserve that first raw output; actually review raw, then write a separate hash-bound `revision-requests.json` and apply it. Never simulate raw by skipping a preloaded revision plan. |
-| C03 maintenance | Preserve stable IDs and previous values; process every change request; retain merge targets and old IDs; merge same-DOI entrances without inflating independent evidence; leave failed/missing additions pending. If outcomes/merges are supplied by a self-created fixture, claim executor verification only, not independent Agent maintenance ability. |
+| C03 maintenance | Freeze a request-only input with no final outcomes/merges/revisions. After actually reading the legacy rows, sources and evidence, independently write maintenance curation. Run the first revision-free raw; review it; only then create hash-bound revisions and final. Preserve stable IDs, merge targets and old IDs, deduplicate same-DOI entrances, and leave missing additions pending. |
 
 ### 4. Generate the complete ledger
 
@@ -83,6 +83,16 @@ python3 "$SKILL_DIR/scripts/terminology.py" --input /input/input.json --curation
 ```
 
 The first run has `revision_policy: none_declared_initial_build`; it is not a skip flag. The final run has `revision_policy: applied`, records the external request hash, and preserves every changed field's old/new values. QA recomputes all five binding hashes and fails closed on substitution.
+
+C03 uses the same order with its request-only input and independent maintenance curation:
+
+```bash
+python3 "$SKILL_DIR/scripts/terminology.py" --input /input/C03-input.json --curation /input/maintenance-curation.json --output /app/work/C03-raw
+# Actual Agent review of C03-raw precedes maintenance-revisions.json.
+python3 "$SKILL_DIR/scripts/terminology.py" --input /input/C03-input.json --curation /input/maintenance-curation.json --revision-requests /input/maintenance-revisions.json --output /app/output
+```
+
+For C03, QA also rejects prewritten input outcomes/merges/revisions, missing independent curation, curation that replaces legacy candidates/evidence, a wrong raw stage, or a raw log that already applied revisions.
 
 ### 5. Run QA and interpret it correctly
 
@@ -114,5 +124,7 @@ QA fails on dangling term/evidence/source links, malformed or duplicate stable I
 - Root `curation.json`: the Agent's independent first-pass semantic intermediate, without revisions.
 - Root `revision-requests.json`: three post-raw review requests bound to the exact input, curation and raw artifacts.
 - `raw-output/`: actual first Agent C02 build with no revisions and no skip flag.
-- `cases/C01/`, `cases/C03/`: frozen self-created audit/maintenance inputs and actual outputs.
+- `cases/C01/`: frozen self-created audit input and actual output.
+- `cases/C03/input.json`: immutable legacy/sources/evidence and six requests without final answers; `cases/C03/output/`: post-review final.
+- Task-workspace `work/C03-maintenance/`: independent maintenance curation, actual first raw, post-raw revisions and raw QA; `work/agent-maintenance-session.md`: reading and decision order. These process files stay outside the 50-file package.
 - `examples/smoke-input.json`: one-term installation test, explicitly not an accumulation result.

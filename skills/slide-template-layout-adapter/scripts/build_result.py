@@ -94,7 +94,7 @@ def main(argv=None):
         issues.extend(core_errors)
         for key, label in (("inheritance_chain_ok", "inheritance chain"), ("placeholder_map_ok", "placeholder idx/type map"),
                            ("scientific_content_unchanged", "scientific content"), ("shape_bounds_ok", "shape bounds"),
-                           ("aspect_ratio_ok", "native image aspect ratio")):
+                           ("aspect_ratio_ok", "native image aspect ratio"), ("complex_objects_ok", "complex object preservation")):
             if not build.get(key, False):
                 issues.append(label + " check failed or was not completed")
         if pages < 1 or int(build.get("slide_count", -1)) != pages:
@@ -131,7 +131,9 @@ def main(argv=None):
                   "adaptation_map": "adaptation_map.json", "adaptation_report": "adaptation_report.json",
                   "source_manifest": "source_manifest.json", "template_inventory": "template_inventory.json",
                   "render_report": "render_report.json", "changes": "changes.json", "visual_review": "visual_review.json",
-                  "slide_count": pages, "version": "v1.0.0", "tag": "slide-template-layout-adapter-v1.0.0",
+                  "slide_count": pages, "version": "v1.1.0", "tag": "slide-template-layout-adapter-v1.1.0",
+                  "complex_objects_preserved": build.get("complex_objects_preserved", False),
+                  "complex_object_checks": build.get("complex_object_checks", []),
                   "sources": [{"role": "source_deck", "path": mapping.get("source_deck"), "sha256": mapping.get("source_sha256")},
                               {"role": "target_template", "path": mapping.get("target_template"), "sha256": mapping.get("template_sha256")}],
                   "limitations": issues, "uncertainties": issues,

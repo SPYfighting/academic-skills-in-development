@@ -9,7 +9,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 from pptx import Presentation
+from pptx.chart.data import ChartData
 from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE
 from pptx.util import Inches, Pt
 
 
@@ -54,6 +56,16 @@ def make_source(path, figure_path):
             slide.placeholders[1].text = body
             if index == 4:
                 slide.shapes.add_picture(str(figure_path), Inches(5.4), Inches(1.55), width=Inches(4.1))
+            if index == 5:
+                chart_data = ChartData()
+                chart_data.categories = ["A", "B", "C"]
+                chart_data.add_series("Synthetic response", (1.0, 1.125, 1.25))
+                chart = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(5.35), Inches(4.65),
+                                               Inches(4.15), Inches(2.1), chart_data).chart
+                chart.has_legend = False
+                chart.value_axis.has_major_gridlines = True
+                chart.has_title = True
+                chart.chart_title.text_frame.text = "Synthetic fixture values"
         add_notes(slide, index)
     prs.save(path)
 

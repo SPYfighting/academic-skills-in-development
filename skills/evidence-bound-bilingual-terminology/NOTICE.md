@@ -24,4 +24,4 @@
 
 ## 案例性质
 
-根目录 C02 为真实文献阅读后的初始积累；C01/C03 输入是为验证审核和维护流程而明确标注的自建旧表/变更请求，不是主办方未获得的固定模拟材料。尤其C03的预置 outcome/merges 只验证执行器，不证明独立Agent维护能力。`examples/smoke-input.json` 仅测试安装和运行，不计入积累成果。
+根目录 C02 为真实文献阅读后的初始积累；C01/C03 的旧表和请求是为验证审核和维护流程而明确标注的自建材料，不是主办方未获得的固定模拟材料。v2 的 C03 公开输入不预写 outcome/merges/revisions；Agent 阅读后独立形成 maintenance curation，首次 raw 后再复核修订，过程快照和阅读记录保存在任务工作区。`examples/smoke-input.json` 仅测试安装和运行，不计入积累成果。

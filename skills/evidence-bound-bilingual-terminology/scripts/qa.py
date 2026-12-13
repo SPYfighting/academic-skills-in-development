@@ -48,6 +48,17 @@ def compose_case(input_path: str | Path, curation_path: str | Path | None = None
     input_path = Path(input_path)
     source_input = load_json(input_path)
     combined = copy.deepcopy(source_input)
+    if source_input.get("mode") == "C03":
+        for field in ("merges", "source_merges", "revisions"):
+            if field in source_input:
+                raise ValueError(f"request-only C03 public input must not contain prewritten {field}")
+        for request in source_input.get("change_requests", []):
+            if "outcome" in request:
+                raise ValueError("request-only C03 public input must not contain prewritten outcome values")
+        if not source_input.get("raw_output_path"):
+            raise ValueError("C03 public input must identify its preserved first-run raw_output_path")
+        if curation_path is None:
+            raise ValueError("C03 requires independent maintenance curation after Agent reading")
     if curation_path is not None:
         curation_path = Path(curation_path)
         curation = load_json(curation_path)
@@ -56,8 +67,13 @@ def compose_case(input_path: str | Path, curation_path: str | Path | None = None
         if curation.get("case_id") != source_input.get("case_id"):
             raise ValueError("curation case_id does not match public input")
         if "revisions" in curation:
-            raise ValueError("source-only C02 curation must not contain revisions; use a separate post-raw revision-requests.json")
-        for field in ("candidates", "evidence", "merges", "source_merges", "change_requests"):
+            raise ValueError("initial Agent curation must not contain revisions; use a separate post-raw revision request file")
+        if source_input.get("mode") == "C03":
+            if curation.get("stage") != "initial_agent_maintenance_curation_before_first_build":
+                raise ValueError("C03 maintenance curation has the wrong stage")
+            if any(field in curation for field in ("candidates", "evidence")):
+                raise ValueError("C03 maintenance curation must not replace the immutable legacy candidates/evidence")
+        for field in ("candidates", "evidence", "merges", "source_merges", "change_requests"): 
             if field in curation:
                 combined[field] = copy.deepcopy(curation[field])
     if revision_requests_path is not None:
@@ -77,6 +93,15 @@ def compose_case(input_path: str | Path, curation_path: str | Path | None = None
                           ("raw_run_log_sha256", "run-log.json")):
             if requests.get(key) != sha256(raw_dir / name):
                 raise ValueError(f"revision-requests {key} does not match the preserved first-build raw output")
+        raw_log = load_json(raw_dir / "run-log.json")
+        expected_raw_stage = ("first_agent_maintenance_before_revision_review" if source_input.get("mode") == "C03"
+                              else "first_agent_build_before_revision_review")
+        if raw_log.get("run_stage") != expected_raw_stage:
+            raise ValueError("preserved raw run-log is not the required first pre-review Agent run")
+        if raw_log.get("revisions_applied") is not False or raw_log.get("revision_requests_sha256") is not None:
+            raise ValueError("preserved raw run unexpectedly references or applies revisions")
+        if raw_log.get("input_sha256") != sha256(input_path) or raw_log.get("curation_sha256") != sha256(Path(curation_path)):
+            raise ValueError("preserved raw run is not bound to the current input and curation")
         revisions = requests.get("revisions")
         if not isinstance(revisions, list) or not revisions:
             raise ValueError("revision-requests must contain a non-empty revisions list")

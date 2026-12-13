@@ -21,7 +21,7 @@ from typing import Any
 
 from qa import compose_case, sha256, validate_case
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.1.0"
 SLUG = "evidence-bound-bilingual-terminology"
 OUTPUT_FILES = ("terms.json", "pending.json", "sources.json", "evidence.json",
                 "changes.json", "run-log.json", "summary.md")
@@ -100,11 +100,12 @@ def summary_text(case: dict[str, Any], terms: list[dict[str, Any]], pending: lis
         "- 本次没有公平 A/B 对照，不声称质量、效率或稳定性增益。",
     ])
     if raw:
-        lines.extend(["", "## 首次 Agent 建表原始输出", "", "这是首次实际运行 revision-free curation.json 得到的未修订输出；运行时没有 revisions 或 revision-requests，也未使用 skip-revisions。随后复核另写 revision-requests.json，最终表及 changes.json 保存修订前后值。"])
-    elif case.get("mode") == "C02" and case.get("revisions"):
-        lines.extend(["", "## 修订链", "", "raw-output/ 是首次 Agent 建表运行的未修订输出；复核后形成的独立 revision-requests.json 已绑定输入、curation 和 raw 文件哈希，本目录为应用这些请求后的结果。"])
+        activity = "维护" if case.get("mode") == "C03" else "建表"
+        lines.extend(["", f"## 首次 Agent {activity}原始输出", "", f"这是首次实际运行 revision-free Agent {activity} curation 得到的未修订输出；运行时没有 revisions 或 revision-requests，也未使用 skip-revisions。随后复核另写维护修订请求，最终表及 changes.json 保存修订前后值。"])
+    elif case.get("mode") in {"C02", "C03"} and case.get("revisions"):
+        lines.extend(["", "## 修订链", "", f"{case.get('raw_output_path')} 是首次 Agent 运行的未修订输出；复核后形成的独立修订请求已绑定输入、curation 和 raw 文件哈希，本目录为应用这些请求后的结果。"])
     if case.get("mode") == "C03":
-        lines.extend(["", "## 夹具边界", "", "C03 是自建软件夹具。输入中的 outcome/merges 只证明执行器能按给定操作落账，不证明独立 Agent 维护能力。"])
+        lines.extend(["", "## 真实维护链边界", "", "C03 使用自建旧表与请求，但公开输入不再提供 outcome/merges/revisions。Agent 阅读旧表、来源和证据后独立形成 maintenance curation；首次 raw 之后才形成复核修订。脚本只落账，不代替 Agent 的语义维护决策。"])
     if case.get("change_requests"):
         lines.extend(["", "## 维护请求", ""])
         for request in case["change_requests"]:
@@ -223,6 +224,8 @@ def run(case_path: Path, output_dir: Path, curation_path: Path | None = None,
         raise ValueError("mode must be C01, C02, or C03")
     if case.get("mode") == "C02" and "candidates" not in case:
         raise ValueError("source-only C02 requires --curation produced by the Agent after reading the public materials")
+    if case.get("mode") == "C03" and curation_path is None:
+        raise ValueError("C03 requires --curation with independent post-reading maintenance decisions; the public input is request-only")
     docs = build_documents(case)
     output_dir.mkdir(parents=True, exist_ok=True)
     run_log = {
@@ -230,9 +233,11 @@ def run(case_path: Path, output_dir: Path, curation_path: Path | None = None,
         "skill_slug": SLUG, "script_version": SCRIPT_VERSION, "library_version": case["library_version"],
         "input_sha256": sha256(case_path), "input_frozen_on": case["frozen_on"],
         "curation_sha256": sha256(curation_path) if curation_path is not None else None,
-        "curation_role": "Agent semantic intermediate without revisions; not part of the source-only public input" if curation_path is not None else "case input already contains legacy/curation records",
+        "curation_role": ("independent Agent maintenance decisions after reading the request-only C03 input; no revisions" if case.get("mode") == "C03" and curation_path is not None else
+                          "Agent semantic intermediate without revisions; not part of the source-only public input" if curation_path is not None else "case input already contains legacy/curation records"),
         "revision_requests_sha256": sha256(revision_requests_path) if revision_requests_path is not None else None,
         "run_stage": ("post_raw_revision_application" if revision_requests_path is not None else
+                      "first_agent_maintenance_before_revision_review" if case.get("mode") == "C03" and case.get("raw_output_path") and not case.get("revisions") else
                       "first_agent_build_before_revision_review" if case.get("mode") == "C02" and case.get("raw_output_path") and not case.get("revisions") else
                       "self_contained_fixture_execution"),
         "command": " ".join([Path(sys.argv[0]).name] + sys.argv[1:]),
@@ -249,9 +254,10 @@ def run(case_path: Path, output_dir: Path, curation_path: Path | None = None,
         "unfinished": [x["term_id"] for x in docs["_pending"]],
     }
     if case.get("mode") == "C03":
-        run_log["limitations"].append("C03 is a self-created software fixture: supplied outcomes/merges test executor mechanics only and do not demonstrate independent Agent maintenance ability.")
+        run_log["limitations"].append("C03 uses a self-created legacy table and requests; independent Agent decisions are in the external maintenance curation, while this script only applies and audits them.")
+        run_log["maintenance_session"] = "work/agent-maintenance-session.md"
     docs["run-log.json"] = run_log
-    is_first_raw = case.get("mode") == "C02" and bool(case.get("raw_output_path")) and not case.get("revisions")
+    is_first_raw = case.get("mode") in {"C02", "C03"} and bool(case.get("raw_output_path")) and not case.get("revisions")
     docs["summary.md"] = summary_text(case, docs["_terms"], docs["_pending"], docs["_sources"], docs["_evidence"], docs["_changes"], is_first_raw)
     for name in OUTPUT_FILES:
         if name.endswith(".json"):

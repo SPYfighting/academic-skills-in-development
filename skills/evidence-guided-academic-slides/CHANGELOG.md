@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 — 2026-12-13 complete paper-section coverage
+
+- Baseline: v1 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`, attempt `158519`, score **67.6667**, no per-dimension summary. No official deduction cause is inferred.
+- Added the sole v2 variable: explicit `question`/`method`/`result`/`limitation` coverage. Covered sections bind exact section pages and evidence; limited sections require an honest reason and forbid fabricated pages/cards.
+- Expanded `evidence_map.json/.md`, plan validation, and build reporting with `paper_coverage` and coverage summaries. Missing declarations, detached coverage, and limited sections with content are rejected.
+- Kept renderer, template inheritance, source-image byte binding, and local-edit algorithms unchanged; updated only v2 metadata propagation in the editor.
+- Focused selftest: **7/7 passed**, with real four-page complete and three-page limited PPTX/PDF/PNG, local-edit and negative gates. Trace **84/84 usable**, CLI 0.1.61 valid. Preflight: **0 errors, 23 files, 126421 bytes**.
+- No Git, dry-run, platform submission, official three-case run, or score extrapolation.
+
 ## 1.0.0 — 2026-12-13 first-round verification fixes
 
 - Added the second-round manifest-integrity fix: the real sibling `figure_manifest.json` and `evidence_index.figure_assets` must have exactly equal `figure_id`/`path`/`sha256` projections, and every actual image digest is recomputed. Independent true-manifest path/hash tampering is rejected before build; inconsistent manifests are never copied.

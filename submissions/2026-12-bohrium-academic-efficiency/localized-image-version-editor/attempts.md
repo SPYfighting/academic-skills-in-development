@@ -4,8 +4,8 @@
 
 - challenge：`challenge-0000dcf9`；ARMI：`ARMI:2612.000022v2`。
 - 第一阶段未参加。
-- 2026-12-13 已正式提交 v1：attempt `158504`、job `128681`，配额 **1/5**。
-- 当前 `submitted / queued`，`displayScore=null`、`scoreIsFinal=false`；顶层 `score=0` 不是零分。
+- 2026-12-13 v1 最终 **100/100**，`scoreIsFinal=true`，attempt `158504`；配额 1/5。已满分，封版，不提交 v2。
+- 评分已完成；无分项摘要。后续保持当前冠军，不消耗额外提交次数。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `localized-image-version-editor-v1.0.0`；trace 174/174 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `5824cd3fe91957bfda36be90894fe43ae9f679cccaf805be94590bfef34aa1a8`，已归档；出最终分前不得提交下一版。
 

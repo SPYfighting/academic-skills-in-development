@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 — scientific-figure-label-layout-v1.1.0 — 2026-12-13
+
+- Changed only the execution strategy from generative whole-image editing to canvas-locked local text rendering; retained the v1 per-label ID/target/language contract and layout unchanged.
+- Added deterministic in-place SVG target-text replacement and independent source/final canvas-attribute and full non-target DOM comparison.
+- Added standard-library decoded PNG auditing that rejects any changed pixel outside declared target regions and rejects canvas resizing; unsupported formats fail closed.
+- Added rejection of whole-canvas wrappers and final generative-image provenance. Model assistance is restricted to unavoidable local target-background repair followed by deterministic compositing.
+- Added `canvas_audit.json` and `canvas_locked` to QA/result while preserving complete failed outputs for missing/external images.
+- Focused synthetic regression: 15/15 tests passed, including v1/v2 contract parity, English/bilingual/symbol positives, non-target and canvas negatives, PNG pixel positives/negatives, and exception results. No official-effect claim.
+
 ## G04 first-review fixes — 2026-12-13
 
 - Initialized SVG extraction state and removed unsafe `relative_to` assumptions so missing/external images always produce complete failed QA and result files.

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <rect width="1200" height="700" fill="white"/>
+  <rect id="N_PANEL" x="200" y="210" width="800" height="230" rx="18" fill="#edf4fb" stroke="#326a91" stroke-width="3"/>
+  <path id="N_ARROW" d="M400 325 H800" stroke="#326a91" stroke-width="5"/>
+  <text x="600" y="70" text-anchor="middle" font-size="28">Cell response</text>
+  <text x="600" y="590" text-anchor="middle" font-size="28">Concentration</text>
+  <text x="600" y="335" text-anchor="middle" font-size="24">Control / 对照</text>
+</svg>

@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## evidence-bound-bilingual-terminology-v1.1.0 — 2026-12-13
+
+### Changed — C03 independent maintenance chain
+
+- 从完整保留的 v1 复制 v2；唯一变量是 C03 维护真实性。公开 C03 输入不再含预写 `outcome`、`merges`、`source_merges`、`revisions`，旧 candidates/evidence/sources 与 v1 逐值一致。
+- Agent 实际阅读旧表、来源、短引和证据后独立写 `work/C03-maintenance/maintenance-curation.json`；首次 raw 为 15 changes、无 revisions，raw 阅读后形成 1 项别名修订，final 为 16 changes 并保留 old/new。
+- QA 新增 request-only 输入、独立 maintenance curation、旧表不可替换、raw stage/无修订状态及五哈希绑定检查；脚本版本为 1.1.0。
+- C03 过程文件留在任务工作区，包内替换旧输入/final而不增加重复夹具；C02 的 6 collected/1 pending、5 个独立 DOI、21 条证据与引文保持不变，C01 输入不变。
+- 聚焦验证：C03 raw/final、C01/C02 构建和独立 QA 均 0 错误；20 项自测通过。未做 A/B，不声称分数或质量/效率增益；未 Git、未平台提交。
+
 ## evidence-bound-bilingual-terminology-v1.0.0 — 2026-12-12
 
 ### Added

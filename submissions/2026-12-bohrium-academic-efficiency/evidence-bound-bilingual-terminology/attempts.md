@@ -3,7 +3,7 @@
 ## 当前状态
 
 - 题目：`challenge-4ca18f1d`，`ARMI:2612.000035v8`。
-- 2026-12-13 已正式提交 v1：attempt `158516`、job `128693`，配额 **1/5**；当前 `submitted / queued`，`displayScore=null`、`scoreIsFinal=false`，顶层 `score=0` 不是零分。
+- 2026-12-13 已正式提交 v1：attempt `158516`、job `128693`，最终 **80/100**，`scoreIsFinal=true`，配额 **1/5**；无分项摘要，不能归因具体扣分项。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `evidence-bound-bilingual-terminology-v1.0.0`；trace 20/20 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `a23cbf1971dcdf065e7fe3ca38f422540a66e2a6aea5f9e5e42a548e9743a313`，已归档；真实 C02 成果为 6 collected、1 pending、5 来源、21 证据。
 

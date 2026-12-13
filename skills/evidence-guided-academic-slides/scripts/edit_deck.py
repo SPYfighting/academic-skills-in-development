@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 from build_deck import (_is_body, _is_title, _set_bullets, _set_title, _shape_bounds_ok,
                         _text_fit_by_page, evidence_document, file_sha256, write_evidence_outputs)
 from contract import load_json, write_json
-from deck_plan import infer_input_dir, validate_plan
+from deck_plan import VALIDATION_MODE, coverage_summary, infer_input_dir, validate_plan
 from pptx import Presentation
 
 
@@ -68,8 +68,10 @@ def _edit_impl(base_deck, base_plan_path, updated_plan_path, evidence_index_path
     figure_manifest = load_json(Path(evidence_index_path).parent / "figure_manifest.json")
     input_dir = infer_input_dir(updated_plan_path, evidence_index_path)
     errors, warnings, mapping = validate_plan(plan, evidence_index, input_dir, figure_manifest)
-    write_json(output_dir / "plan_validation.json", {"ok": not errors, "validation_mode": "v1-evidence-card-claim-gate",
-                                                     "errors": errors, "warnings": warnings, "evidence_map": mapping})
+    write_json(output_dir / "plan_validation.json", {"ok": not errors, "validation_mode": VALIDATION_MODE,
+                                                     "errors": errors, "warnings": warnings, "evidence_map": mapping,
+                                                     "paper_coverage": plan.get("paper_coverage"),
+                                                     "coverage_summary": coverage_summary(plan.get("paper_coverage"))})
     if errors:
         raise ValueError("; ".join(errors))
     if len(base_plan.get("pages", [])) != len(plan.get("pages", [])):
@@ -126,7 +128,7 @@ def _edit_impl(base_deck, base_plan_path, updated_plan_path, evidence_index_path
     write_json(output_dir / "versions.json", {"schema_version": "deck-versions/v1", "current_version": version_id,
                                                "versions": versions})
     case_id = str(evidence_index.get("case_id") or plan.get("case_id") or "unknown-case")
-    write_evidence_outputs(output_dir, case_id, mapping, evidence_index_path)
+    write_evidence_outputs(output_dir, case_id, mapping, evidence_index_path, plan.get("paper_coverage"))
     base_changes = load_json(base_output / "changes.json") if (base_output / "changes.json").is_file() else {"slides": [], "warnings": []}
     edit_record = {"version_id": version_id, "parent_version": base_versions.get("current_version", "v1"),
                    "page": target_index + 1, "page_id": target_page_id, "action": "local_text_notes_edit",

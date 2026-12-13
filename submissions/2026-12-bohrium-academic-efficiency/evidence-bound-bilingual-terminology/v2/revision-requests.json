@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C02-single-cell-integration-annotation-v1",
+  "created_on": "2026-12-13",
+  "created_after": "Actual read review of raw-output/terms.json, raw-output/changes.json and raw-output/run-log.json from the first revision-free Agent build",
+  "reviewer": "Kimi delegated curating agent post-raw semantic review",
+  "input_sha256": "9b65ce9d210bd4ad9ef9a880bc2ddaed037ad8d9bc22b86a3060f4a46b0eb416",
+  "curation_sha256": "086fff7b7e92dd9a8b75c44cf0c3f327fab66fee28b1da4ef68d70a026dcb1d5",
+  "raw_terms_sha256": "bb7cc5ab5f43a710a9c4035e072937c574030b9220193486fe0dd7dd05d65a4a",
+  "raw_changes_sha256": "c1ca3d5effd1aaecfad0f68ddf87cdbf08f3af4aa522e8c01186da5df3ced366",
+  "raw_run_log_sha256": "0f0683e653fe52037bb0d28a753597d0c09a239a7a084d427934ceb0a8b5bb1d",
+  "review_observations": [
+    "raw SCTI-T003 says the cell correspondence can be generalized to all integration methods, but E003A/E003C describe the Stuart/Seurat anchor framework and E003B explicitly excludes non-overlapping populations.",
+    "raw SCTI-T005 promotes SC3's AUROC/p-value settings to universal necessary thresholds and claims cross-dataset stability; neither generalization is supported by E005A-E005C.",
+    "raw SCTI-T006 omits 'type' from both display names although E006D and the SingleR assignment excerpt specifically concern cell type annotation."
+  ],
+  "revisions": [
+    {
+      "revision_id": "REV-C02-001",
+      "term_id": "SCTI-T003",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated curating agent post-raw semantic review",
+      "reason": "首轮raw把锚点式整合中的细胞对泛化为所有整合方法，并遗漏非重叠群体限制；E003A-E003D只支持Stuart/Seurat锚点语境。",
+      "set": {
+        "zh": "整合锚点",
+        "en": "integration anchor",
+        "aliases": ["anchor", "anchors", "锚点"],
+        "usage_boundary": "这是特定锚点式整合框架中的跨数据集细胞对对应关系，不是所有整合方法或样本配准任务的泛称；非重叠生物群体的细胞不应参与锚点。",
+        "chinese_name_basis": "整合锚点 is a curated disambiguating label; 锚点 is directly used for Seurat V3 in SRC-PAN-2021"
+      }
+    },
+    {
+      "revision_id": "REV-C02-002",
+      "term_id": "SCTI-T005",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated curating agent post-raw semantic review",
+      "reason": "首轮raw把SC3论文的方法阈值外推为通用必要条件并断言跨数据集稳定性；E005B只报告SC3设定，E005C还提示聚类后差异表达p值仅用于排序。",
+      "set": {
+        "usage_boundary": "这是依赖数据集、聚类和统计判定的候选标记，不自动等于跨组织或跨数据集通用的谱系特异基因。AUROC > 0.85、p < 0.01 是 SC3 论文的方法设定而非通用阈值；该文建议聚类后差异表达 p 值仅用于基因排序。"
+      }
+    },
+    {
+      "revision_id": "REV-C02-003",
+      "term_id": "SCTI-T006",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated curating agent post-raw semantic review",
+      "reason": "首轮raw规范名省略‘类型’，比E006D及SingleR赋型证据更宽；规范名应准确限定为细胞类型注释，同时保留旧词形作别名。",
+      "set": {
+        "zh": "细胞类型注释",
+        "en": "cell type annotation",
+        "aliases": ["cell-type annotation", "细胞注释"]
+      }
+    }
+  ]
+}

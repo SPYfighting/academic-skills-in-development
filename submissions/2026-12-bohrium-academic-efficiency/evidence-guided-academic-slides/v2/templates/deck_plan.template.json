@@ -1,0 +1,39 @@
+{
+  "case_id": "replace-with-actual-case-id",
+  "title": "Presentation title",
+  "audience": "Target audience",
+  "duration_min": 10,
+  "slide_limit": 8,
+  "paper_coverage": {
+    "question": {"status": "limited", "page_ids": [], "evidence_ids": [], "reason": "Replace after source review; no question evidence is declared in this template."},
+    "method": {"status": "limited", "page_ids": [], "evidence_ids": [], "reason": "Replace after source review; no method evidence is declared in this template."},
+    "result": {"status": "covered", "page_ids": ["p1"], "evidence_ids": ["EV1"]},
+    "limitation": {"status": "limited", "page_ids": [], "evidence_ids": [], "reason": "Replace after source review; no limitation evidence is declared in this template."}
+  },
+  "pages": [
+    {
+      "page_id": "p1",
+      "slide_role": "result",
+      "claim": "One source-bounded scientific claim",
+      "title": "Slide title consistent with the claim",
+      "bullets": ["Supporting point with exact values/units", "Figure 1 reference only when cited below"],
+      "evidence_ids": ["EV1"],
+      "figure_ids": [],
+      "figure_path": null,
+      "uncertainty": "Source conditions, limitations, and unresolved ambiguity",
+      "notes": "Transition, emphasis, conditions, and backup evidence; do not repeat the slide text.",
+      "layout_index": 1
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV1",
+      "source": "paper.pdf",
+      "page": 1,
+      "locator": "Results, paragraph 1 or Figure 1 caption",
+      "type": "text",
+      "quote": "Exact quote from the indexed PDF page",
+      "uncertainty": "Optional source qualification"
+    }
+  ]
+}

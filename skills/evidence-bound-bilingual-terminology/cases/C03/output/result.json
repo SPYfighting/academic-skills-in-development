@@ -13,7 +13,7 @@
   "limitations": [
     "Semantic judgments are preserved in the input/curation snapshots; the script does not perform autonomous literature discovery.",
     "Pending candidates and partial source reading remain explicit.",
-    "C03 is a self-created software fixture: supplied outcomes/merges test executor mechanics only and do not demonstrate independent Agent maintenance ability."
+    "C03 uses a self-created legacy table and requests; independent Agent decisions are in the external maintenance curation, while this script only applies and audits them."
   ],
   "qa": {
     "ok": true,
@@ -32,7 +32,7 @@
       "input_candidates": 8,
       "merged_terms": 1,
       "merged_source_entrances": 1,
-      "input_sha256": "15ddba2d7c1bf658e892600483240d01593ce04498fd74dd0d59af6f7fdfcd38"
+      "input_sha256": "830abe4701fea710c26cd3f8c8f1b0a0ee27a7f371760f2ffef3fa4582a7dc81"
     },
     "scope": "relational and quotation QA; not a substitute for semantic or external scholarly review"
   }

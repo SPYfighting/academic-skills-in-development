@@ -1,10 +1,10 @@
 # 数据与关联契约
 
-版本：`1.0.0`。所有文件为 UTF-8 文本；JSON 使用对象包裹列表，以保留案例和统计元数据。
+版本：`1.1.0`。所有文件为 UTF-8 文本；JSON 使用对象包裹列表，以保留案例和统计元数据。
 
 ## 输入快照
 
-`input.json` 是运行前冻结的公开任务。C02 只保存领域、概念主题和来源短摘录，不提供候选、中英答案、证据关联或修订计划；C01/C03 按业务契约另含旧表和维护操作。Agent 实际阅读后独立写 `curation.json`，以 `input_sha256` 绑定公共输入；该中间稿不含 `revisions`。首次建表运行产生 `raw-output/` 后，Agent复核raw并另写 `revision-requests.json`，以输入、curation、raw terms/changes/run-log五个哈希绑定所审对象。最终运行通过 `--revision-requests` 应用修订，QA重算这些哈希。脚本负责确定性落账与核验，不把候选生成伪装成自动文献理解。
+`input.json` 是运行前冻结的公开任务。C02 只保存领域、概念主题和来源短摘录，不提供候选、中英答案、证据关联或修订计划；C01 另含旧表和审核操作。C03 保存不可变旧候选、证据、来源入口和原始维护请求，但不保存最终 `outcome`、`merges`、`source_merges` 或 `revisions`。Agent 实际阅读后独立写 curation，以 `input_sha256` 绑定公共输入；C03 maintenance curation 只记录维护决策，不得替换旧 candidates/evidence，且所有首轮 curation 均不含 `revisions`。首次运行产生 raw 后，Agent 复核 raw 并另写修订请求，以输入、curation、raw terms/changes/run-log 五个哈希绑定所审对象。最终运行通过 `--revision-requests` 应用修订，QA 重算这些哈希并检查 raw stage 和 raw 无修订状态。脚本负责确定性落账与核验，不把候选生成或维护决策伪装成自动文献理解。
 
 ## 七件产物
 
