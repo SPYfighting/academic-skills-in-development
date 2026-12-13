@@ -5,7 +5,7 @@
 - challenge id：`ppt-710fbc72`
 - ARMI：`ARMI:2611.000103v2`
 - 第一阶段：未参加。
-- v3 attempt `159609`、job `129770` 已于 2026-12-13 正式提交，配额 **3/5**，当前 `submitted / queued`、`scoreIsFinal=false`；回滚冠军为 v1=71.6667。
+- v3 attempt `159609`、job `129770` 已于 2026-12-13 出分 **66，final**，配额 **3/5**；较 v1 回退 5.6667。v1=71.6667 仍为冠军，v4 只从 v1 重新分支。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `slide-template-layout-adapter-v1.0.0`；trace 138/138 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `5e5665610415274acaedea2f425e80fe93422b5202195df91775662d0887d28a`，已归档；本地真实 6 页 PPTX/PDF/PNG 不是官方三案成绩。
 
@@ -26,14 +26,16 @@
 |---|---|---|---|---|---|---|---|
 | 2026-12-13 01:43 +08 | `158524` / job `128701` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `5e5665610415274acaedea2f425e80fe93422b5202195df91775662d0887d28a` | **71.6667，final** | 真实 layout/master/placeholder 映射驱动整册适配 | 回执 `work/v1-submit.json`；无分项摘要 | 作为 v2 回滚基线 |
 | 2026-12-13 14:56 +08 | `159332` / job `129504` | v1.1.0 / `63337de2ce2452c374f43e68d104814ccaa6d0f1` | `233162d4948ecdfd41e5e2e985ae278113568039542e6da7dc67e46eaa256d56` | **63.3333，final**；较 v1 −8.3334 | 复杂对象 XML 与 OPC 关系保留 | 回执 `work/v2-submit.json`；trace 52/52；无分项摘要 | 回滚 v1；v3 仅做主题字体/颜色规范化，不沿用复杂对象改动 |
-| 2026-12-13 18:02 +08 | `159609` / job `129770` | v1.2.0 / `2a2f8d37980b5945747908a687bd48762d1ad464` | `239441c30ea7f1afd469b2587e8265104099434e067fa1859db6fd685d63b368` | submitted / queued；未出分 | 目标主题驱动的整册字体/颜色规范化 | 回执 `work/v3-submit.json`；trace 52/52；dry-run 0 | 等待最终分，不提交 v4 |
+| 2026-12-13 18:02 +08 | `159609` / job `129770` | v1.2.0 / `2a2f8d37980b5945747908a687bd48762d1ad464` | `239441c30ea7f1afd469b2587e8265104099434e067fa1859db6fd685d63b368` | **66，final**；较 v1 −5.6667 | 目标主题驱动的整册字体/颜色规范化 | 回执 `work/v3-submit.json`；trace 52/52；dry-run 0；无官方分项摘要 | 回滚 v1；v4 仅做源几何优先的最小目标主题适配，不继承 v3 字体颜色清除 |
 
-## v3 实现证据
+## v3 实现证据与 v4 分支
 
-- 日期：2026-12-13；目录 `outputs/v3/submission`；计划 tag `slide-template-layout-adapter-v1.2.0`。
-- 从 v1 完整复制，唯一变量为目标主题驱动的安全文本字体/颜色/字号规范化与局部语义保留；假设卡 `work/v3-假设卡.md`。
-- 聚焦自验 `work/v3-selftest-result.json`：6/6；真实 6 页渲染与逐页看图完成；trace `work/traces/v3.jsonl` 52/52 valid；preflight 0 错误。
-- 无 attempt id、bundle、dry-run、官方分数或 Git 操作；不根据本地结果预测平台提升。
+- 日期：2026-12-13；v3 目录 `outputs/v3/submission`；tag `slide-template-layout-adapter-v1.2.0`；attempt `159609` 最终 **66**，已回退。
+- v3 从 v1 完整复制，唯一变量为目标主题驱动的安全文本字体/颜色/字号规范化与局部语义保留；假设卡 `work/v3-假设卡.md`。
+- v3 聚焦自验 `work/v3-selftest-result.json`：6/6；真实 6 页渲染与逐页看图完成；trace `work/traces/v3.jsonl` 52/52 valid；preflight 0 错误。
+- v4 目录 `outputs/v4/submission`；从冠军 v1 完整复制，复制时 **18/18** 文件 SHA-256 一致；tag `slide-template-layout-adapter-v1.3.0`。不继承 v2 复杂对象改动或 v3 字体颜色清除；本轮不 Git、不平台提交。
+- v4 聚焦自验 `work/v4-selftest-result.json`：**6/6**；6 页 15 对象 0 EMU 几何一致、6/6 z-order/主题链/内容/备注/图片哈希通过；真实 6 页 PDF/PNG 并逐页看图，源第 3 页标题溢出原样保留并有源渲染对照。
+- v4 trace `work/traces/v4.jsonl`：**50/50** CLI valid；`work/preflight-v4.json`：**0 error / 0 warning，19 files，131085 bytes**。无新 attempt、bundle、dry-run 或官方分数。
 
 ## 后续每轮必须补充的证据
 

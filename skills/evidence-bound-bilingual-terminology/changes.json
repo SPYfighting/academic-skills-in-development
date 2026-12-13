@@ -68,6 +68,16 @@
       "reason": "candidate conserved in the curated output"
     },
     {
+      "action": "add",
+      "term_id": "SCTI-T007",
+      "new_value": {
+        "zh": "细胞类型本体标识符",
+        "en": "cell type ontology identifier",
+        "status": "pending"
+      },
+      "reason": "五个来源卡中的短摘录支持细胞类型注释，但没有定义细胞类型本体标识符、给出本体标识映射或说明其与标签迁移的边界；不能从 annotation 推断 ontology identifier。"
+    },
+    {
       "action": "add_evidence",
       "evidence_id": "E003E",
       "new_value": {
@@ -79,7 +89,7 @@
           "zh_name"
         ]
       },
-      "reason": "direct Chinese usage actually read and recorded with quote/locator/read_scope"
+      "reason": "actually read source evidence recorded with quote/locator/read_scope"
     },
     {
       "action": "add_evidence",
@@ -93,7 +103,7 @@
           "zh_name"
         ]
       },
-      "reason": "direct Chinese usage actually read and recorded with quote/locator/read_scope"
+      "reason": "actually read source evidence recorded with quote/locator/read_scope"
     },
     {
       "action": "add_evidence",
@@ -107,7 +117,7 @@
           "zh_name"
         ]
       },
-      "reason": "direct Chinese usage actually read and recorded with quote/locator/read_scope"
+      "reason": "actually read source evidence recorded with quote/locator/read_scope"
     },
     {
       "action": "add_evidence",
@@ -121,7 +131,82 @@
           "zh_name"
         ]
       },
-      "reason": "direct Chinese usage actually read and recorded with quote/locator/read_scope"
+      "reason": "actually read source evidence recorded with quote/locator/read_scope"
+    },
+    {
+      "action": "add_evidence",
+      "evidence_id": "E007A",
+      "new_value": {
+        "term_ids": [
+          "SCTI-T007"
+        ],
+        "source_id": "SRC-ZENG-2025",
+        "supports": [
+          "en_name",
+          "definition",
+          "usage_boundary"
+        ]
+      },
+      "reason": "actually read source evidence recorded with quote/locator/read_scope"
+    },
+    {
+      "action": "add_evidence",
+      "evidence_id": "E007B",
+      "new_value": {
+        "term_ids": [
+          "SCTI-T007"
+        ],
+        "source_id": "SRC-ZENG-2025",
+        "supports": [
+          "zh_context",
+          "definition",
+          "usage_boundary"
+        ]
+      },
+      "reason": "actually read source evidence recorded with quote/locator/read_scope"
+    },
+    {
+      "action": "add_evidence",
+      "evidence_id": "E007C",
+      "new_value": {
+        "term_ids": [
+          "SCTI-T007"
+        ],
+        "source_id": "SRC-TAN-2026",
+        "supports": [
+          "definition"
+        ]
+      },
+      "reason": "actually read source evidence recorded with quote/locator/read_scope"
+    },
+    {
+      "action": "add_evidence",
+      "evidence_id": "E007D",
+      "new_value": {
+        "term_ids": [
+          "SCTI-T007"
+        ],
+        "source_id": "SRC-TAN-2026",
+        "supports": [
+          "definition",
+          "usage_boundary"
+        ]
+      },
+      "reason": "actually read source evidence recorded with quote/locator/read_scope"
+    },
+    {
+      "action": "add_evidence",
+      "evidence_id": "E007E",
+      "new_value": {
+        "term_ids": [
+          "SCTI-T007"
+        ],
+        "source_id": "SRC-TAN-2026",
+        "supports": [
+          "definition"
+        ]
+      },
+      "reason": "actually read source evidence recorded with quote/locator/read_scope"
     },
     {
       "action": "add_source",
@@ -130,7 +215,7 @@
         "doi": "10.12289/j.issn.2097-4345.24290",
         "title": "基于免疫细胞微环境分析不同心肌病的异质性 / Identification of heterogeneity in different cardiomyopathies based on immune cell microenvironment"
       },
-      "reason": "post-raw direct Chinese-name evidence augmentation"
+      "reason": "post-raw source-backed evidence augmentation"
     },
     {
       "action": "add_source",
@@ -139,7 +224,7 @@
         "doi": "10.15888/j.cnki.csa.009638",
         "title": "联合对比学习与图神经网络的自优化单细胞聚类 / Self-optimizing Single-cell Clustering with Contrastive Learning and Graph Neural Network"
       },
-      "reason": "post-raw direct Chinese-name evidence augmentation"
+      "reason": "post-raw source-backed evidence augmentation"
     },
     {
       "action": "add_source",
@@ -148,7 +233,7 @@
         "doi": "10.16571/j.cnki.1008-8199.2020.07.008",
         "title": "基于单细胞测序分析三阴性乳腺癌中巨噬细胞标记基因及其功能 / Analysis of macrophage marker genes and their functions in triple negative breast cancer based on single cell sequencing"
       },
-      "reason": "post-raw direct Chinese-name evidence augmentation"
+      "reason": "post-raw source-backed evidence augmentation"
     },
     {
       "action": "add_source",
@@ -157,17 +242,25 @@
         "doi": "10.12113/202402008",
         "title": "scTransformer:一种基于深度学习的单细胞类型识别方法 / scTransformer: A deep learning based method for single cell type annotation"
       },
-      "reason": "post-raw direct Chinese-name evidence augmentation"
+      "reason": "post-raw source-backed evidence augmentation"
     },
     {
-      "action": "retain_pending",
-      "term_id": "SCTI-T007",
+      "action": "add_source",
+      "source_id": "SRC-ZENG-2025",
       "new_value": {
-        "zh": "细胞类型本体标识符",
-        "en": "cell type ontology identifier",
-        "status": "pending"
+        "doi": "10.1002/imo2.70064",
+        "title": "CellOntologyMapper: Consensus mapping of cell type annotation / CellOntologyMapper：细胞类型注释的共识映射"
       },
-      "reason": "五个来源卡中的短摘录支持细胞类型注释，但没有定义细胞类型本体标识符、给出本体标识映射或说明其与标签迁移的边界；不能从 annotation 推断 ontology identifier。"
+      "reason": "post-raw source-backed evidence augmentation"
+    },
+    {
+      "action": "add_source",
+      "source_id": "SRC-TAN-2026",
+      "new_value": {
+        "doi": "10.1038/s41597-026-07173-8",
+        "title": "The Cell Ontology in the age of single-cell omics"
+      },
+      "reason": "post-raw source-backed evidence augmentation"
     },
     {
       "action": "revise",
@@ -434,6 +527,73 @@
       "reviewed_at": "2026-12-13"
     },
     {
+      "action": "revise",
+      "revision_id": "REV-C02-V4-007",
+      "term_id": "SCTI-T007",
+      "fields": [
+        {
+          "field": "zh",
+          "old_value": "细胞类型本体标识符",
+          "new_value": "细胞本体标识符"
+        },
+        {
+          "field": "en",
+          "old_value": "cell type ontology identifier",
+          "new_value": "Cell Ontology identifier"
+        },
+        {
+          "field": "definition",
+          "old_value": "",
+          "new_value": "细胞本体（Cell Ontology，CL）中用于一致标注并无歧义、稳定地指代细胞类型术语的标识符；它指向附有文本定义、名称、同义词及关系的本体术语。用户自定义细胞名称可经映射解析到相应标识符，例如肺泡2型细胞术语为 CL:0002063。"
+        },
+        {
+          "field": "usage_boundary",
+          "old_value": "",
+          "new_value": "标识符不是自由文本细胞名称本身，也不是聚类、表达相似性或标签迁移算法的同义词；只有经过名称—本体术语映射并核对具体 CL 术语后才能赋予。CellOntologyMapper 同时映射 CL 与 Cell Taxonomy，因此不能把任意本体或分类标识都写成 CL 标识符；自动映射仍需结合缩写、同义词和组织来源语境核对。"
+        },
+        {
+          "field": "aliases",
+          "old_value": [],
+          "new_value": [
+            "细胞类型本体标识符",
+            "cell type ontology identifier",
+            "本体标识",
+            "CL identifier",
+            "CL ID"
+          ]
+        },
+        {
+          "field": "evidence_ids",
+          "old_value": [],
+          "new_value": [
+            "E007A",
+            "E007B",
+            "E007C",
+            "E007D",
+            "E007E"
+          ]
+        },
+        {
+          "field": "status",
+          "old_value": "pending",
+          "new_value": "collected"
+        },
+        {
+          "field": "chinese_name_status",
+          "old_value": null,
+          "new_value": "working_translation"
+        },
+        {
+          "field": "chinese_name_basis",
+          "old_value": null,
+          "new_value": "工作译名：依据中文材料中的‘细胞本体’与‘本体标识’形成规范名；E007B直接支持中文映射语境，但没有逐字出现完整规范名‘细胞本体标识符’，不标为direct_chinese_usage。英文名依据E007A的Cell Ontology identifiers。"
+        }
+      ],
+      "reason": "v4唯一变量：原始方法论文给出用户名称到Cell Ontology/Cell Taxonomy标识符的真实映射，官方中文配套材料给出中文映射语境，权威综述给出无歧义/稳定标识符定义和CL:0002063实例；定义、映射与边界证据已充分。中文完整规范名未逐字出现，明确保留工作译名状态。",
+      "reviewer": "Kimi delegated T007 evidence reviewer",
+      "reviewed_at": "2026-12-13"
+    },
+    {
       "action": "revise_evidence",
       "evidence_id": "E003C",
       "fields": [
@@ -474,16 +634,16 @@
       "reviewed_at": "2026-12-13"
     }
   ],
-  "change_count": 26,
+  "change_count": 34,
   "revision_policy": "applied",
   "conservation": {
     "input_candidate_count": 7,
-    "collected_count": 6,
-    "pending_count": 1,
+    "collected_count": 7,
+    "pending_count": 0,
     "merged_away_count": 0,
     "accounted_count": 7,
-    "input_source_record_count": 9,
-    "canonical_source_count": 9,
+    "input_source_record_count": 11,
+    "canonical_source_count": 11,
     "merged_source_entrance_count": 0,
     "ok": true
   }

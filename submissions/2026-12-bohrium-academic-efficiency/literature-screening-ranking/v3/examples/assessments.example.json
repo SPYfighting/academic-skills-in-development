@@ -1,0 +1,35 @@
+[
+  {
+    "record_id": "demo-1",
+    "label": "include_direct",
+    "confidence": 0.95,
+    "reason": "Meets population and intervention criteria in a controlled adult study.",
+    "criteria": [
+      {"criterion_id": "C1", "status": "met", "evidence": {"field": "abstract", "quote": "adults with condition X"}},
+      {"criterion_id": "C2", "status": "met", "evidence": {"field": "abstract", "quote": "outcome Y after intervention A"}},
+      {"criterion_id": "S1", "status": "met", "evidence": {"field": "title", "quote": "controlled study"}}
+    ]
+  },
+  {
+    "record_id": "demo-2",
+    "label": "include_indirect",
+    "confidence": 0.8,
+    "reason": "Relevant background review, not a primary study of the specified population.",
+    "criteria": [
+      {"criterion_id": "C1", "status": "uncertain", "evidence": {"field": "abstract", "quote": "condition X"}},
+      {"criterion_id": "C2", "status": "met", "evidence": {"field": "abstract", "quote": "intervention A"}},
+      {"criterion_id": "S1", "status": "uncertain", "evidence": {"field": "title", "quote": "Review"}}
+    ]
+  },
+  {
+    "record_id": "demo-3",
+    "label": "exclude",
+    "confidence": 0.98,
+    "reason": "Population is neonatal animals, not adults with condition X.",
+    "criteria": [
+      {"criterion_id": "C1", "status": "not_met", "evidence": {"field": "abstract", "quote": "Neonatal animals"}},
+      {"criterion_id": "C2", "status": "met", "evidence": {"field": "abstract", "quote": "intervention A"}},
+      {"criterion_id": "S1", "status": "uncertain", "evidence": {"field": "title", "quote": "neonatal animals"}}
+    ]
+  }
+]

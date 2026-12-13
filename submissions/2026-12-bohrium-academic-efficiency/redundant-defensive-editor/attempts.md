@@ -1,6 +1,6 @@
 # 提交记录
 
-当前状态：v1.0.1 attempt `156177` 最终 5/100；v1.0.2 attempt `156927` 最终 **71.08/100**（`scoreIsFinal=true`），较 v1 **+66.08**，成为当前冠军，保守配额 2/5。通用摘要无分项证据，本阶段不自动提交 v3，保留反馈修正机会。以下保留历史记录。
+当前状态：v1.0.1 attempt `156177` 最终 5/100；v1.0.2 attempt `156927` 最终 **71.08/100**（`scoreIsFinal=true`），较 v1 **+66.08**，仍是当前冠军，保守配额 2/5。v3 / v1.0.3 已从 v2 冠军包完成本地单变量候选，计划 tag `redundant-defensive-editor-v1.0.3`；未 Git、未提交，无 v3 attempt。通用摘要无分项证据，本阶段不自动提交 v3，保留反馈修正机会。以下保留历史记录。
 
 ## 调研状态
 
@@ -61,3 +61,12 @@
 - 本地合成 smoke test `status=success`、`missing_contract_fields=[]`；不代表官方分数。
 - 回执 `submitted / queued`，竞赛配额 2/5；等待真实最终分数，不准备 v3。
 - 2026-12-12 18:06 最终刷新：`scored / completed`，`displayScore=71.08`、`scoreIsFinal=true`、`harbor_reward=0.7108`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 较 v1=5 **+66.08**，v1.0.2 成为冠军。通用摘要不能证明具体语义机制；保留剩余 3 次中的反馈修正机会，本阶段不自动提交 v3。
+
+## v3 / v1.0.3 本地候选（非 attempt，2026-12-13）
+
+- 实现起点：从 `outputs/v2/submission/` 完整复制到 `outputs/v3/submission/`；唯一语义变量为必要科学限定保护。`scripts/finalize.py` 与 v2 字节一致。
+- 保护范围：因果强度、适用范围、样本/条件、统计不确定性、相关非因果、探索性与已证实边界；保留 v2 有效删除规则、原文事实/数字和授权范围，不新增风格目标。
+- 聚焦合成回归 **9/9 通过**：六组完整/差异反例及 finalize、partial/坏输入、v2 完整性均通过；证据 `work/selftest-v3/results.json`、`work/v3-验证记录.md`。
+- 共享 preflight-smoke：`ok=true`，0 error / 0 warning，9 个文本文件 / 26,244 bytes，smoke 退出码 0；证据 `work/preflight-v3.json`。
+- 当前 trace：Playground CLI **22/22 usable、valid=true**；证据 `work/traces/v3.jsonl`、`work/trace-validation-v3.json`。
+- 计划 tag：`redundant-defensive-editor-v1.0.3`。本轮未 Git、未发布、未 dry-run、未提交，无 v3 attempt id；冠军仍为 v2 attempt `156927`，保守配额 **2/5**。

@@ -11,7 +11,6 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from contract import load_json, write_json
-from paper_coverage import assess_paper_coverage, write_coverage_outputs
 
 EXACT_UNITS = {
     "M": "M", "m": "m", "mV": "mV", "V": "V", "uV": "uV", "µV": "uV", "μV": "uV",
@@ -343,24 +342,17 @@ def main(argv=None):
     parser.add_argument("--output", required=True)
     parser.add_argument("--input-dir")
     args = parser.parse_args(argv)
-    plan, coverage = {}, None
     try:
         plan, evidence_index = load_json(args.plan), load_json(args.evidence_index)
         figure_manifest = load_json(Path(args.evidence_index).parent / "figure_manifest.json")
         input_dir = Path(args.input_dir) if args.input_dir else infer_input_dir(args.plan, args.evidence_index)
         errors, warnings, mapping = validate_plan(plan, evidence_index, input_dir, figure_manifest)
-        coverage = assess_paper_coverage(plan, evidence_index)
-        warnings = warnings + coverage["warnings"]
     except Exception as exc:
         errors, warnings, mapping = [f"{type(exc).__name__}: {exc}"], [], []
-    if coverage is not None:
-        coverage = write_coverage_outputs(Path(args.output).parent,
-                                          str(plan.get("case_id") or "unknown-case"), coverage)
     write_json(args.output, {"ok": not errors, "validation_mode": "v1-evidence-card-claim-gate",
-                             "errors": errors, "warnings": warnings, "evidence_map": mapping,
-                             "paper_coverage": coverage})
-    print(json.dumps({"ok": not errors, "errors": errors, "warnings": warnings, "pages": len(mapping),
-                      "paper_coverage_blocking": False}, ensure_ascii=False, indent=2))
+                             "errors": errors, "warnings": warnings, "evidence_map": mapping})
+    print(json.dumps({"ok": not errors, "errors": errors, "warnings": warnings, "pages": len(mapping)},
+                     ensure_ascii=False, indent=2))
     return 0 if not errors else 1
 
 

@@ -1,6 +1,6 @@
 # Synthetic examples
 
-`make_paper.py` creates a two-page synthetic research PDF and its real synthetic Figure 1 PNG; `make_template.py` creates an editable synthetic template. `case.example.json`, `deck_plan.example.json`, and `edit.example.json` demonstrate the evidence-card, non-blocking four-section `paper_coverage`, and local-edit interfaces. These are implementation fixtures only—not official cases, whiteboards, source-paper answers, or pre-generated runtime outputs.
+`make_paper.py` creates a two-page synthetic research PDF and its real synthetic Figure 1 PNG; `make_template.py` creates an editable synthetic template. `case.example.json`, `deck_plan.example.json`, and `edit.example.json` demonstrate the evidence-card and local-edit interfaces. These are implementation fixtures only—not official cases, whiteboards, source-paper answers, or pre-generated runtime outputs.
 
 Example generation:
 

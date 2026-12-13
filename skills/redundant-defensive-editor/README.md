@@ -1,10 +1,12 @@
-# redundant-defensive-editor v1.0.2
+# redundant-defensive-editor v1.0.3
 
 An evidence-bound Skill for editing a complete scientific discussion into a direct final version while preserving necessary limitations, negative results, design boundaries, numbers, units, comparisons, author recommendations, and locked text.
 
-## What changed in v1.0.2
+## What changed in v1.0.3
 
-The official v1.0.1 attempt `156177` scored 5/100 with the summary that the grader did not find a complete, genuinely-derived solution. v1.0.2 changes one architectural variable: the Skill now performs direct complete editing and lightweight finalization instead of requiring the calling agent to author a complex validation plan.
+v1.0.2 attempt `156927` is the champion at 71.08/100. v1.0.3 changes one semantic variable: while removing stacked metadiscourse and repeated defensive wording, it explicitly conserves qualifiers that alter causal strength, applicability, sample or study conditions, statistical uncertainty, correlation-versus-causation, and exploratory versus established status. A tentative deletion must leave the scientific proposition unchanged; otherwise the minimum supported qualifier remains.
+
+The v2 direct-editing workflow and `scripts/finalize.py` are retained. No general style objective, automatic rewriting rule, caution-word blacklist, or new hard semantic gate was added. Dual-path script calls and the marked package smoke provide delivery compatibility only.
 
 ## Requirements
 
@@ -14,13 +16,13 @@ The official v1.0.1 attempt `156177` scored 5/100 with the summary that the grad
 
 ## Use
 
-1. Load `SKILL.md`.
-2. Inspect inputs with `python3 scripts/finalize.py inspect --case /input/case.json --materials /input/materials`.
-3. Read all materials, edit the complete discussion, and write the change log.
+1. Load `SKILL.md`; set `SKILL_DIR=/skills/weekly-skill`, falling back to `/app/submission` when needed.
+2. Inspect inputs with `python3 "$SKILL_DIR/scripts/finalize.py" inspect --case /input/case.json --materials /input/materials`.
+3. Read all materials and `references/editing-workflow.md`. Conserve operative scientific qualifiers before deleting redundant metadiscourse; edit the complete discussion and write the change log.
 4. Run:
 
    ```bash
-   python3 scripts/finalize.py build \
+   python3 "$SKILL_DIR/scripts/finalize.py" build \
      --case /input/case.json \
      --materials /input/materials \
      --revised /app/work/revised.md \
@@ -39,4 +41,4 @@ The official v1.0.1 attempt `156177` scored 5/100 with the summary that the grad
 
 ## Boundaries
 
-The Skill does not invent scientific facts, rewrite beyond the authorized scope, delete necessary qualifiers, or claim official scores. Local synthetic checks verify software behavior only.
+The Skill does not invent scientific facts, rewrite beyond the authorized scope, delete necessary qualifiers, or make propositions absolute to reduce AI-like phrasing. Absence of evidence is not evidence of absence. Zero changes remains valid. Local synthetic checks verify fixture assertions and software behavior, not official hidden-case performance. The tag in `GITHUB_URL.txt` is the planned v1.0.3 release identifier until published by the release process.

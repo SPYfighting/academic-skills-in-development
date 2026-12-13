@@ -1,5 +1,12 @@
 {
-  "case_id": "synthetic-export-001",
+  "case_id": "representative-data-derived-001",
+  "data_source_type": "synthetic representative implementation fixture; not experimental or official data",
+  "data_file": "raw_data.csv",
+  "data_snapshot": "source_data.csv",
+  "editable_source": "example.source.svg",
+  "derived_statistics": "derived_statistics.csv",
+  "data_mapping": {"x": "time_h", "y": "response_au", "series": "condition", "replicate": "replicate"},
+  "statistic": "arithmetic mean; sample SD (ddof=1); error bars = SEM = sample SD / sqrt(n)",
   "file_name": "example.tiff",
   "format": "TIFF",
   "physical_size": {"width": 6.4, "height": 3.6, "unit": "in"},
@@ -11,6 +18,6 @@
   "require_render": true,
   "max_file_size_bytes": 2000000,
   "output_contract": {
-    "required_result_fields": ["case_id", "status", "output_file", "outputs", "preflight", "all_pass", "limitations", "custom_required_field"]
+    "required_result_fields": ["case_id", "status", "output_file", "outputs", "artifacts", "inputs", "lineage", "preflight", "all_pass", "limitations", "custom_required_field"]
   }
 }

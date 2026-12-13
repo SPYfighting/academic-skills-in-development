@@ -35,6 +35,15 @@
 - Transparency: EPS has no native alpha; requested transparency must be flattened and recorded.
 - Render: Ghostscript only when actually installed and run.
 
+## Derivation, editability, and hashes
+
+- Declared `data_file` is resolved relative to the requirements JSON and copied byte-for-byte; SHA-256 is calculated from file contents, not from a filename or requirement value.
+- `figure.derived_statistics` is written exactly as computed by the supplied plotting script. The exporter does not substitute its own scientific analysis.
+- The editable SVG and requested TIFF/PDF/EPS are saved from the same Figure. SVG uses `svg.fonttype=none`, retaining text elements; XML text/vector counts establish structure, not scientific correctness.
+- `result.json.artifacts` records each current output path, byte count, and SHA-256 after generation. `inputs` rechecks original hashes; `lineage.chain` orders raw data, figure generation, optional statistics, editable source, requested export, and preflight.
+- `result.json` is excluded from its own artifact list to avoid recursive self-hashing. A hash proves byte identity, not scientific validity.
+- A changed input must be rerun through the script; a pre-generated figure with an unrelated input is invalid even if its format passes.
+
 ## Truthfulness
 
 - A requirement value is never a measurement.

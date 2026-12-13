@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — scientific-figure-label-layout-v1.2.0 — 2026-12-13
+
+- Changed only deterministic raster execution: added built-in local-font text rendering for nonrotated RGB/RGBA PNG inside explicit user target rectangles. The v1 label contract and v2 SVG render path remain unchanged; three SVG manifests/layouts and the representative rendered SVG bytes matched v2.
+- Added optional `font.path` plus font SHA-256 binding, Unicode cmap coverage checks for exact target codepoints, actual glyph-bounds checks, and transparent per-language tiles that clip antialiasing to the target box.
+- Preserved PNG dimensions and encoded RGB/RGBA color mode. Independent decoded-pixel comparison requires zero changes outside target boxes; mode conversion now fails.
+- Added an explicit JPEG refusal policy: ordinary lossy re-encoding cannot establish unchanged non-target pixels, so neither rendering nor audit claims a JPEG pixel lock.
+- Added pinned `Pillow==9.2.0` in `requirements-raster.txt`; SVG remains standard-library-only. Missing Pillow/font/file/glyph, unsupported mode/rotation, and missing official visual transcription fail honestly.
+- Focused synthetic regression: 13/13 tests passed. RGB compared 263,800 outside-target pixels with 0 changes; RGBA compared 199,000 with 0 changes; an injected outside-target change detected exactly 1 pixel. Repeat rendering was byte-identical. Both positive images were opened for visual inspection. No official v3 effect or score is claimed.
+- v2 attempt `159322` is the official 97/100 champion baseline; v1 attempt `158510` scored 96/100. v3 was not submitted and no Git operation was performed in this round.
+
 ## 1.1.0 — scientific-figure-label-layout-v1.1.0 — 2026-12-13
 
 - Changed only the execution strategy from generative whole-image editing to canvas-locked local text rendering; retained the v1 per-label ID/target/language contract and layout unchanged.

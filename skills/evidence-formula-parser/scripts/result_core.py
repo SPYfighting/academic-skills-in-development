@@ -10,7 +10,8 @@ def required_fields(contract):
     return contract_fields(contract)
 
 
-def build_result(case_id, profile, plan, formulas, variables, derivations, numeric_checks, claims, artifacts, uncertainties, qa_checks, errors):
+def build_result(case_id, profile, plan, formulas, variables, derivations, numeric_checks, claims, artifacts, uncertainties, qa_checks, errors, recomputation_witnesses=None):
+    recomputation_witnesses = list(recomputation_witnesses or [])
     evidence = []
     for formula in formulas:
         evidence.append({"type": "formula", "id": formula.get("id") or formula.get("source_id"), "source_id": formula.get("source_id"), "source": formula.get("source"), "location": formula.get("evidence", {}), "reading_type": "direct_from_mathml"})
@@ -20,6 +21,8 @@ def build_result(case_id, profile, plan, formulas, variables, derivations, numer
         evidence.append({"type": "derivation", "id": step.get("id"), "location": step.get("evidence", {})})
     for check in numeric_checks:
         evidence.append({"type": "numeric_check", "id": check.get("id"), "location": check.get("evidence", {})})
+    for witness in recomputation_witnesses:
+        evidence.append({"type": "recomputation_witness", "id": witness.get("id"), "numeric_check_id": witness.get("numeric_check_id"), "formula_id": witness.get("formula_id"), "reading_type": "deterministic_recomputation"})
     result = {
         "case_id": case_id,
         "status": "partial",
@@ -28,17 +31,18 @@ def build_result(case_id, profile, plan, formulas, variables, derivations, numer
         "variables": variables,
         "derivations": derivations,
         "numeric_checks": numeric_checks,
+        "recomputation_witnesses": recomputation_witnesses,
         "claims": claims,
         "evidence": evidence,
         "sources": profile.get("files", []),
         "uncertainties": uncertainties,
-        "change_records": [{"version": "v1.0.2", "action": "generated_from_formula_plan", "method": "mathml_structure_plus_agent_semantics_plus_deterministic_checks"}],
+        "change_records": [{"version": "v1.0.4", "action": "generated_from_formula_plan_with_executable_recomputation_witnesses", "method": "mathml_structure_plus_agent_semantics_plus_deterministic_checks_plus_witnesses"}],
         "qa": {"status": "passed" if not errors and all(c.get("status") == "passed" for c in qa_checks) else "failed", "checks": qa_checks},
         "artifacts": artifacts,
         "errors": errors,
         "output_contract": profile.get("output_contract", {}),
     }
-    aliases = {"variable_table": result["variables"], "derivation_steps": result["derivations"], "numeric_results": result["numeric_checks"], "qa_report": result["qa"]}
+    aliases = {"variable_table": result["variables"], "derivation_steps": result["derivations"], "numeric_results": result["numeric_checks"], "recomputation_results": result["recomputation_witnesses"], "qa_report": result["qa"]}
     contract_values = plan.get("contract_values", {})
     unresolved = []
     for field in required_fields(profile.get("output_contract", {})):
@@ -73,6 +77,9 @@ def validate_result(result):
     add("no_errors", not result.get("errors"), "errors: %s" % result.get("errors"))
     add("qa_present", isinstance(result.get("qa"), dict), "qa must be present")
     add("artifacts_present", bool(result.get("artifacts")), "artifacts must be recorded")
+    witnesses = result.get("recomputation_witnesses", [])
+    add("recomputation_witness_count", len(witnesses) == len(result.get("numeric_checks", [])), "one executable witness is required per numeric check")
+    add("recomputation_scope_honest", all(witness.get("experimental_validation") is False and witness.get("scope_note") for witness in witnesses), "witnesses must not claim experimental validation")
     if result.get("status") == "success":
         add("success_has_formulas_or_claims", bool(result.get("formulas") or result.get("claims")), "success requires formulas or checked claims")
         add("success_has_evidence", bool(result.get("evidence")), "success requires evidence")

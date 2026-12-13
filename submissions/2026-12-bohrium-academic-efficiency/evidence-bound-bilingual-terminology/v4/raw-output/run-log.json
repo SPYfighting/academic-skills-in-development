@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C02-single-cell-integration-annotation-v1",
+  "mode": "C02",
+  "skill_slug": "evidence-bound-bilingual-terminology",
+  "script_version": "1.0.0",
+  "library_version": "1.0.0",
+  "input_sha256": "9b65ce9d210bd4ad9ef9a880bc2ddaed037ad8d9bc22b86a3060f4a46b0eb416",
+  "input_frozen_on": "2026-12-12",
+  "curation_sha256": "086fff7b7e92dd9a8b75c44cf0c3f327fab66fee28b1da4ef68d70a026dcb1d5",
+  "curation_role": "Agent semantic intermediate without revisions; not part of the source-only public input",
+  "revision_requests_sha256": null,
+  "run_stage": "first_agent_build_before_revision_review",
+  "command": "terminology.py --input input.json --curation curation.json --output raw-output",
+  "started_at": "2026-12-12T17:04:28+00:00",
+  "finished_at": "2026-12-12T17:04:28+00:00",
+  "duration_seconds": 0.063,
+  "python": "3.9.13",
+  "dependencies": "Python standard library only",
+  "actual_tools": [
+    "scripts/terminology.py",
+    "scripts/qa.py"
+  ],
+  "evidence_collection_tools": [
+    "paper_search",
+    "web_search",
+    "web_fetch"
+  ],
+  "network_access": "none during replay; embedded excerpts only",
+  "revisions_applied": false,
+  "raw_output_preserved": "raw-output",
+  "limitations": [
+    "Semantic judgments are preserved in the input/curation snapshots; the script does not perform autonomous literature discovery.",
+    "Pending candidates and partial source reading remain explicit."
+  ],
+  "unfinished": [
+    "SCTI-T007"
+  ],
+  "qa": {
+    "ok": true,
+    "error_count": 0,
+    "warning_count": 1
+  }
+}

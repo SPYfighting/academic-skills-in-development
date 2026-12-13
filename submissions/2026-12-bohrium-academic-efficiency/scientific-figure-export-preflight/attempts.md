@@ -26,3 +26,10 @@ ARMI：`ARMI:2612.000029v1`
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
 - 最终评分：`status=scored`、`execStatus=completed`、`displayScore=0`、`scoreIsFinal=true`、`harbor_reward=0`；摘要 `The grader did not find a complete, genuinely-derived solution`。
 
+## v2 本地分支（2026-12-13，未提交）
+
+- 基线：attempt `156831` 的 v1；目录 `outputs/v2/submission`；计划 tag `scientific-figure-export-preflight-v1.1.0`。
+- 唯一变量：补齐原始 CSV → 统计/Figure → 可编辑 SVG → TIFF/PDF/EPS → 带 SHA-256 的 result 链；保留 v1 格式探针与 QA。
+- 实际验证：自验 12/12；独立复算 25/25；trace 62/62 usable，CLI 0.1.61 `valid=true`；共享 preflight 5/5、0 error。真实产物在 `outputs/v2/validation/`。
+- 本轮不 Git、不 dry-run、不提交、不增加配额；没有新官方分数，不能把本地通过写成官方提升。
+

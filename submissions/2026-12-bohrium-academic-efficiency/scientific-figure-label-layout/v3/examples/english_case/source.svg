@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+  <rect width="1000" height="600" fill="white"/>
+  <g id="N_AXES" stroke="#222" fill="none"><path d="M120 480 H900 M120 100 V480"/><path d="M250 480 v10 M400 480 v10 M550 480 v10 M700 480 v10 M850 480 v10"/></g>
+  <path id="N_BLUE_CURVE" d="M120 480 C300 420 480 300 850 180" stroke="#1677b8" stroke-width="5" fill="none"/>
+  <path id="N_ORANGE_CURVE" d="M120 480 C300 380 480 220 850 120" stroke="#e8832a" stroke-width="5" stroke-dasharray="12 8" fill="none"/>
+  <text x="500" y="55" text-anchor="middle" font-size="30">Dose response</text>
+  <text x="55" y="320" text-anchor="middle" font-size="26" transform="rotate(-90 55 320)">Response (uM)</text>
+  <text x="510" y="540" text-anchor="middle" font-size="24">Time (min)</text>
+  <text x="760" y="90" font-size="20">Control</text>
+  <text x="760" y="120" font-size="20">Treated</text>
+</svg>

@@ -52,12 +52,6 @@
       "layout_index": 1
     }
   ],
-  "paper_coverage": {
-    "question": {"source_present": true, "source_evidence_ids": ["EV1"]},
-    "method": {"source_present": true, "source_evidence_ids": ["EV2"]},
-    "result": {"source_present": true, "source_evidence_ids": ["EV3", "EV4"]},
-    "limitation": {"source_present": true, "source_evidence_ids": ["EV5", "EV6"]}
-  },
   "evidence": [
     {"id": "EV1", "source": "paper.pdf", "page": 1, "locator": "Abstract", "type": "text", "quote": "We tested whether pathway X improves response."},
     {"id": "EV2", "source": "paper.pdf", "page": 1, "locator": "Abstract", "type": "text", "quote": "The method uses a 2 stage calibration."},

@@ -12,6 +12,7 @@ from discover import discover_case
 from formula_core import check_claim, check_numeric, validate_derivations
 from mathml_core import discover_mathml
 from result_core import build_result, validate_result
+from witness_core import build_unable_witness, build_witness, formula_recomputation
 
 
 def write_json(path, value):
@@ -242,9 +243,11 @@ def run(input_dir, output_dir, work_dir, plan_path=None):
             errors.append("derivation %s evidence invalid: %s" % (step.get("id"), "; ".join(validation["issues"])))
             uncertainties.append("derivation %s evidence could not be resolved" % step.get("id"))
     numeric_checks = []
-    for item in plan.get("numeric_checks", []):
+    for index, item in enumerate(plan.get("numeric_checks", []), 1):
         try:
             checked = check_numeric(item)
+            checked["formula_id"] = item.get("formula_id")
+            checked["recomputation_witness"] = build_witness(item, checked, index)
             validation = resolver.validate(item.get("source"), item.get("evidence"), default_evidence_source)
             checked["evidence_validation"] = validation
             if not validation["resolved"]:
@@ -254,8 +257,38 @@ def run(input_dir, output_dir, work_dir, plan_path=None):
                 uncertainties.append("%s evidence could not be resolved" % item.get("id", "numeric-check"))
             numeric_checks.append(checked)
         except Exception as exc:
-            numeric_checks.append({"id": item.get("id", "numeric-check"), "status": "unable_to_determine", "reason": str(exc), "evidence": item.get("evidence", {})})
+            checked = {"id": item.get("id", "numeric-check"), "formula_id": item.get("formula_id"), "status": "unable_to_determine", "reason": str(exc), "evidence": item.get("evidence", {})}
+            checked["recomputation_witness"] = build_unable_witness(item, exc, index)
+            numeric_checks.append(checked)
             errors.append("%s: %s" % (item.get("id", "numeric-check"), exc))
+    recomputation_witnesses = [check["recomputation_witness"] for check in numeric_checks]
+    formula_ids = {formula.get("id") for formula in formulas}
+    for witness in recomputation_witnesses:
+        formula_id = witness.get("formula_id")
+        if formula_id is None:
+            witness["formula_link_status"] = "not_declared"
+        elif formula_id in formula_ids:
+            witness["formula_link_status"] = "resolved"
+        else:
+            witness["formula_link_status"] = "unresolved"
+            uncertainties.append("numeric check %s refers to missing formula_id %s" % (witness.get("numeric_check_id"), formula_id))
+    for formula in formulas:
+        linked = [witness for witness in recomputation_witnesses if witness.get("formula_id") == formula.get("id")]
+        extra = semantics.get(formula.get("id")) or semantics.get(formula.get("source_id")) or {}
+        formula["recomputation"] = formula_recomputation(formula, linked, extra.get("recomputation"))
+    qa_checks.append({
+        "name": "recomputation_witnesses",
+        "status": "passed" if len(recomputation_witnesses) == len(numeric_checks) and all(witness.get("formula_link_status") != "unresolved" for witness in recomputation_witnesses) else "failed",
+        "detail": "%d witnesses for %d numeric checks; unresolved formula links: %d" % (
+            len(recomputation_witnesses), len(numeric_checks),
+            len([witness for witness in recomputation_witnesses if witness.get("formula_link_status") == "unresolved"]),
+        ),
+    })
+    qa_checks.append({
+        "name": "formula_recomputation_coverage",
+        "status": "passed" if all(formula.get("recomputation", {}).get("reason") for formula in formulas) else "failed",
+        "detail": "every formula has a linked witness or an explicit non-recomputation reason",
+    })
     claims = []
     for item in plan.get("claims", []):
         checked = check_claim(item)
@@ -285,8 +318,8 @@ def run(input_dir, output_dir, work_dir, plan_path=None):
         qa_checks.append({"name": "claims", "status": "passed" if all(c.get("status") == "passed" for c in claims) else "failed", "detail": "%d claims" % len(claims)})
     if derivations:
         qa_checks.append({"name": "derivations", "status": "passed" if all(d.get("status") == "passed" for d in derivations) else "failed", "detail": "%d derivation steps" % len(derivations)})
-    artifacts = {"formulas_json": "formulas.json", "formulas_tex": "formulas.tex", "variables_json": "variables.json", "derivations_json": "derivations.json", "numeric_checks_json": "numeric_checks.json", "claims_json": "claims.json", "evidence_json": "evidence.json", "qa_json": "qa.json", "result_json": "result.json"}
-    result = build_result(case_id, profile, plan, formulas, variables, derivations, numeric_checks, claims, artifacts, uncertainties, qa_checks, errors)
+    artifacts = {"formulas_json": "formulas.json", "formulas_tex": "formulas.tex", "variables_json": "variables.json", "derivations_json": "derivations.json", "numeric_checks_json": "numeric_checks.json", "recomputation_witnesses_json": "recomputation_witnesses.json", "claims_json": "claims.json", "evidence_json": "evidence.json", "qa_json": "qa.json", "result_json": "result.json"}
+    result = build_result(case_id, profile, plan, formulas, variables, derivations, numeric_checks, claims, artifacts, uncertainties, qa_checks, errors, recomputation_witnesses=recomputation_witnesses)
     result["qa"]["checks"].extend(validate_result(result))
     result["qa"]["status"] = "passed" if all(c.get("status") == "passed" for c in result["qa"]["checks"]) else "failed"
     if result["qa"]["status"] != "passed" and result["status"] == "success":
@@ -295,6 +328,7 @@ def run(input_dir, output_dir, work_dir, plan_path=None):
     write_json(output_dir / "variables.json", variables)
     write_json(output_dir / "derivations.json", derivations)
     write_json(output_dir / "numeric_checks.json", numeric_checks)
+    write_json(output_dir / "recomputation_witnesses.json", recomputation_witnesses)
     write_json(output_dir / "claims.json", claims)
     write_json(output_dir / "evidence.json", result["evidence"])
     write_json(output_dir / "qa.json", result["qa"])
@@ -307,7 +341,7 @@ def run(input_dir, output_dir, work_dir, plan_path=None):
         else:
             tex.append("%% unsupported MathML retained in formulas.json: %s" % formula.get("warning", ""))
     (output_dir / "formulas.tex").write_text("\n".join(tex) + "\n", encoding="utf-8")
-    summary = {"case_id": case_id, "status": result["status"], "formulas": len(formulas), "supported_formulas": len(supported_formulas), "variables": len(variables), "derivations": len(derivations), "numeric_checks": len(numeric_checks), "claims": len(claims), "errors": errors, "uncertainties": uncertainties, "qa": result["qa"]["status"]}
+    summary = {"case_id": case_id, "status": result["status"], "formulas": len(formulas), "supported_formulas": len(supported_formulas), "variables": len(variables), "derivations": len(derivations), "numeric_checks": len(numeric_checks), "recomputation_witnesses": len(recomputation_witnesses), "witness_status_counts": {status: len([witness for witness in recomputation_witnesses if witness.get("status") == status]) for status in ("passed", "failed", "unable_to_determine")}, "claims": len(claims), "errors": errors, "uncertainties": uncertainties, "qa": result["qa"]["status"]}
     write_json(work_dir / "run_summary.json", summary)
     print(json.dumps(summary, ensure_ascii=False))
     return 0

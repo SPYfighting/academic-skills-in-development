@@ -7,7 +7,8 @@ The official tool name and parameter schema are environment-specific. Discover t
 - Operation: edit/correct/re-layout the supplied relationship diagram.
 - Source image: the actual case image, not only its filename.
 - Graph manifest: every node ID/label and edge ID/source/target/arrow type/label.
-- Layout plan: target orientation, node positions, connector endpoints, and allowed changes.
+- Layout plan: target orientation, current node geometry, connector routes, and per-edge `source_port`/`target_port` (stable ID, bound node ID, side, normalized offset, x/y), plus allowed changes.
+- Topology synchronization: after moving/resizing a node, resolve each incident port from its side/offset against the new geometry and update the route's first/last point. Never change the manifest source/target. Moving a label leaves both ports unchanged. Recheck every intermediate segment for node/canvas collisions.
 - Preservation rules: no deleted nodes/labels/relations; no invented science; exact text.
 - Output: one complete modified image at the requested path.
 

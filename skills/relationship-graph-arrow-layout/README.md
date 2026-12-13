@@ -1,4 +1,4 @@
-# Graph-first relationship editor v1.1.0
+# Graph-first relationship editor v1.2.0
 
 A text-only Skill package for correcting arrow endpoints/directions and re-laying out an existing scientific relationship diagram while preserving every supplied node, label, and relation.
 
@@ -32,7 +32,7 @@ A text-only Skill package for correcting arrow endpoints/directions and re-layin
 
 6. Supply any unrecognised mandatory result fields with `--field`. Missing fields are explicitly null and partial; dotted fields are nested and authoritative generated fields cannot be overridden.
 
-`layout_plan.json` assigns canvas-bounded, node-avoiding routes for self-loops, multihop, feedback, same-level, and parallel edges, plus shared label positions/bounding boxes. Bidirectional start markers are reversed. Label-overlap warnings do not block QA but still require visual review.
+`layout_plan.json` assigns canvas-bounded, node-avoiding routes for self-loops, multihop, feedback, same-level, and parallel edges, plus shared label positions/bounding boxes. Every route is explicitly bound to `source_port` and `target_port` on the original source/target nodes; port side/offset can be resolved against changed node geometry with `graph_geometry.synchronize_ports`, and validation rejects stale or detached endpoints. Label-only moves do not change ports. Bidirectional start markers are reversed. Label-overlap warnings do not block QA but still require visual review.
 
 ## Outputs
 

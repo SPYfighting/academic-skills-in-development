@@ -7,7 +7,7 @@ The Agent creates this file from actual source material. It supplies semantics a
   "case_id": "copy-from-case.json",
   "summary": "Evidence-bound summary",
   "formula_semantics": [
-    {"id": "source-formula-id", "evidence": {"page": 1, "section": "Methods", "xml_id": "source-formula-id"}, "notes": []}
+    {"id": "source-formula-id", "evidence": {"page": 1, "section": "Methods", "xml_id": "source-formula-id"}, "notes": [], "recomputation": {"status": "symbolic_only", "reason": "Only when no numerical recomputation is supported; state the source-bound reason."}}
   ],
   "variables": [
     {
@@ -37,6 +37,7 @@ The Agent creates this file from actual source material. It supplies semantics a
   "numeric_checks": [
     {
       "id": "numeric-1",
+      "formula_id": "source-formula-id",
       "expression": "i * r",
       "variables": {
         "i": {"value": 2, "unit": "mA"},
@@ -74,9 +75,24 @@ Every variable, derivation, numeric check and claim must point to a real input s
 
 If `range` is empty, set `range_status` to `not_applicable` and give a non-empty `range_reason`. If the plan omits both, v1 explicitly annotates `range_status=not_applicable` with the reason “No range supplied in the formula plan; not inferred.” and marks `range_auto_not_applicable=true`; it never invents a range. Variable `evidence` must contain a real source location.
 
-## Numeric expressions
+## Numeric expressions and executable witnesses
 
 Allowed syntax: numeric constants, variable names, `+ - * / **`, parentheses, unary signs, and `sqrt`, `exp`, `log`, `ln`, `sin`, `cos`, `tan`. No attribute access, indexing, comprehensions or arbitrary calls. `expected_unit` is mandatory; the actual inferred unit is never borrowed as the expected unit.
+
+`formula_id` is optional but should be supplied when the check recomputes a discovered formula. It must equal the real stable formula ID. An unknown ID is marked `unresolved`, adds an uncertainty and forces partial/QA failure. A numeric check without `formula_id` still receives a witness but is not silently attached to a formula.
+
+Each numeric check produces `recomputation_witness` and a matching top-level entry in `recomputation_witnesses`:
+
+- `inputs`: original value/unit, SI value, scale, dimensional normalized unit and readable conversion step;
+- `substitution`: original expression and SI-valued expression, rendered without a second evaluation;
+- `calculation_steps`: the evaluator's real intermediate values and units;
+- `result`: actual/expected SI values and units, or `null` when evaluation cannot complete;
+- `checks.dimension` and `checks.tolerance`: explicit `passed`, `failed` or `unable_to_determine` status, error, tolerance, comparison and units;
+- `reason_code`, `reason`, `formula_link_status` and `experimental_validation=false`.
+
+Absolute error/tolerance uses the SI unit corresponding to `expected_unit`. Relative error/tolerance is dimensionless and uses `abs(actual-expected)/max(abs(expected),1e-30)`. Division by zero, invalid real domains, missing inputs, unknown units and in-expression dimensional inconsistencies produce `unable_to_determine`; they never receive a fabricated numeric result. A completed check whose dimensions or tolerance fail has status `failed`, while retaining its real computed result.
+
+Every formula also receives `recomputation`: linked witness IDs and aggregate status when checks exist, otherwise `not_recomputed` with a default reason. A source-reading Agent may instead declare `symbolic_only`, `insufficient_data` or `not_recomputed` and a reason in `formula_semantics[].recomputation`. These annotations do not turn symbolic parsing or simplification into experimental validation.
 
 ## Units
 

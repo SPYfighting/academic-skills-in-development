@@ -46,3 +46,11 @@
 - 回执 `submitted / queued`，配额 2/5；`displayScore=null`、`scoreIsFinal=false`，不是零分。摘要见 `work/v2-submit.json`；等待最终分，不提交 v3。
 - 2026-12-12 18:06 最终刷新：`scored / completed`，`displayScore=67.6667`、`scoreIsFinal=true`、`harbor_reward=0.67666667`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 较 v1=65 **+2.6667**，v2 成为冠军。摘要无分项，不能把提升归因于某个具体语义规则；本阶段不继续消耗提交次数。
 
+## v3 本地候选（2026-12-13，非 attempt）
+
+- 从 `outputs/v2/submission` 复制到 `outputs/v3/submission`，Skill 递增为 v1.2.0；计划 tag `ai-feature-context-judge-v1.2.0`。
+- 唯一变量为语境敏感的处理动作校准：在既有 `handling_direction` 内标注 `保留 / 微调 / 重写 / 需证据`，按学术语域、受众、作者意图、局部/全局与保真约束选择最小必要动作；其他规则与输出契约不变。
+- 最终合成回归 **28/28**；包体 **13 文件、70,149 bytes、0 error**；共享 preflight smoke 通过；`work/traces/v3.jsonl` CLI **7/7 valid**。详见 `work/v3-假设卡.md` 与 `work/v3-验证记录.md`。
+- 按用户要求未执行 Git、未发布 tag、未 dry-run 提交、未正式提交、未进行多轮审核；无新 attempt，保守配额仍为 **2/5**。P01/M02 缺口不变。
+
+

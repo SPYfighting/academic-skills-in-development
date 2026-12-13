@@ -10,7 +10,6 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches, Pt
 
 
@@ -30,39 +29,6 @@ def figure(path):
 
 def add_notes(slide, page):
     slide.notes_slide.notes_text_frame.text = f"Speaker note page {page}: retain the transition and source boundary; synthetic fixture only."
-
-
-def set_runs(paragraph, parts):
-    """Create visible text plus local scientific/emphasis formatting for the fixture."""
-    paragraph.clear()
-    for part in parts:
-        run = paragraph.add_run()
-        run.text = part["text"]
-        run.font.bold = part.get("bold")
-        run.font.italic = part.get("italic")
-        run.font.underline = part.get("underline")
-        if part.get("baseline") is not None:
-            run._r.get_or_add_rPr().set("baseline", str(part["baseline"]))
-        if part.get("symbol"):
-            symbol = OxmlElement("a:sym")
-            symbol.set("typeface", part["symbol"])
-            run._r.get_or_add_rPr().append(symbol)
-
-
-def apply_conflicting_source_style(slide):
-    """Deliberately conflict with the target theme so normalization is observable."""
-    for shape in slide.shapes:
-        if not getattr(shape, "has_text_frame", False):
-            continue
-        is_title = getattr(shape, "is_placeholder", False) and shape.placeholder_format.type.name in {"TITLE", "CENTER_TITLE"}
-        for paragraph in shape.text_frame.paragraphs:
-            paragraph.font.name = "Arial"
-            paragraph.font.size = Pt(26 if is_title else 18)
-            paragraph.font.color.rgb = RGBColor(180, 30, 30)
-            for run in paragraph.runs:
-                run.font.name = "Arial"
-                run.font.size = Pt(26 if is_title else 18)
-                run.font.color.rgb = RGBColor(180, 30, 30)
 
 
 def make_source(path, figure_path):
@@ -88,23 +54,27 @@ def make_source(path, figure_path):
             slide.placeholders[1].text = body
             if index == 4:
                 slide.shapes.add_picture(str(figure_path), Inches(5.4), Inches(1.55), width=Inches(4.1))
+            if index == 3:
+                body_shape = slide.placeholders[1]
+                body_shape.height = Inches(2.7)
+                table_shape = slide.shapes.add_table(3, 3, Inches(0.7), Inches(4.65), Inches(8.6), Inches(1.35))
+                values = [["Condition", "Response", "n"], ["A", "10.0%", "3"], ["B", "12.5%", "3"]]
+                for row, row_values in zip(table_shape.table.rows, values):
+                    for cell, value in zip(row.cells, row_values):
+                        cell.text = value
+            if index == 6:
+                footer = slide.shapes.add_textbox(Inches(0.7), Inches(6.75), Inches(8.0), Inches(0.3))
+                footer.text = "Local source footer | exact coordinates | page 6/6"
+                footer.text_frame.paragraphs[0].font.size = Pt(10)
+        for shape in slide.placeholders:
+            if not getattr(shape, "has_text_frame", False):
+                continue
+            for paragraph in shape.text_frame.paragraphs:
+                for run in paragraph.runs:
+                    run.font.name = "Arial"
+                    run.font.color.rgb = RGBColor(180, 30, 30)
         if index == 2:
-            set_runs(slide.placeholders[1].text_frame.paragraphs[0], [
-                {"text": "Does the synthetic response change under "},
-                {"text": "condition B", "bold": True, "italic": True, "underline": True},
-                {"text": "?"},
-            ])
-        if index == 5:
-            paragraph = slide.placeholders[1].text_frame.add_paragraph()
-            set_runs(paragraph, [
-                {"text": "Formatted notation: H"}, {"text": "2", "baseline": -25000}, {"text": "O and E = mc"},
-                {"text": "2", "baseline": 30000}, {"text": "; "}, {"text": "bold emphasis", "bold": True},
-                {"text": "; symbol "}, {"text": "∑", "symbol": "Symbol"}, {"text": "."},
-            ])
-        if index == 6:
-            local = slide.shapes.add_textbox(Inches(0.6), Inches(6.55), Inches(8.6), Inches(0.35))
-            local.text = "Local source textbox: direct red Arial must inherit target theme."
-        apply_conflicting_source_style(slide)
+            slide.placeholders[1].text_frame.paragraphs[0].runs[0].font.bold = True
         add_notes(slide, index)
     prs.save(path)
 

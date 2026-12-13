@@ -58,3 +58,10 @@
 - 回执 `submitted / queued`，配额 2/5；`displayScore=null`、`scoreIsFinal=false`，不是零分。原始摘要见 `work/v2-submit.json`；等待最终分，不提交 v3。
 - 2026-12-12 18:06 最终刷新：`scored / completed`，`displayScore=65.6667`、`scoreIsFinal=true`、`harbor_reward=0.65666667`；摘要 `Received and graded in full. Solid — refine for a more complete and rigorous solution.` 较 v1=67 **−1.3333**，v2 回退，冠军保持 v1。摘要无分项，不能把回退归因于某个具体科学规则；本阶段不继续消耗提交次数。
 
+## v1.2.0（v3）本地准备（2026-12-13，未提交）
+
+- 直接由 v1 冠军包 `outputs/v1/submission`（发布 commit `e145c63`）分支到 `outputs/v3/submission`，不沿用 v2 回退改动；假设卡为 `work/v3-假设卡.md`。
+- 唯一功能变量：查询目标驱动的直接证据 locator、决定性证据覆盖与置信度校准排序；保留题录/raw、去重、输出顶层与记录字段、评分公式结构、稳定同分和 v1 CLI 异常语义。
+- 聚焦合成自验 **17/17** 通过（0 failures / 0 errors）；共享 preflight --smoke `ok=true`，11 文件 / 73,521 bytes / max 37,435 bytes / 0 errors / 0 warnings；当前 trace `work/traces/v3.jsonl` **9/9 valid**。详见 `work/v3-验证记录.md`、`work/selftest-v3-result.json`、`work/preflight-v3.json`。
+- `GITHUB_URL.txt` 计划 tag `literature-screening-ranking-v1.2.0`。按本轮授权未 Git、未发布 tag、未匿名核验新链接、未 dry-run、未平台提交；没有 v3 attempt 或官方分数，保守配额仍 **2/5**，冠军仍为 **v1=67**。
+

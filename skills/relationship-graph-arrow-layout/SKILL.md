@@ -21,7 +21,7 @@ Produce an actual modified image. The graph manifest, layout plan, model call, v
 2. **Preserve content.** Do not delete a node, label, or relation to make the layout fit.
 3. **Actually call the image tool.** Resolve the real Harness image-generation/edit tool and call it with the source image and graph contract. A prompt or deterministic mock is not an official model call.
 4. **Use the returned image.** Inspect the actual returned file; do not mark success from a tool request alone.
-5. **Review every edge.** Confirm source, target, arrow type, and label against the manifest, then confirm every node label and the target orientation.
+5. **Review every edge.** Confirm source, target, arrow type, and label against the manifest, then confirm every node label and the target orientation. The rendered start/end must touch the declared source/target ports on those same nodes.
 6. **Truthful status.** Missing tools, unresolved visual errors, or contract gaps produce `partial`/`failed` with explicit limits.
 
 ## Procedure
@@ -53,7 +53,9 @@ Before any model call, verify:
 - target orientation and allowed modifications are recorded;
 - the source image path is real.
 
-The layout plan now carries `route_kind`, nondegenerate `points`, and a shared `label_position`/`label_bbox`. Self-loops must remain visible loops with distinct start/end tangents; multihop, feedback, same-level, and parallel edges use their assigned canvas-bounded channel instead of crossing intermediate nodes. Bidirectional edges need arrowheads facing both endpoint nodes (a reversed start marker). Fixed canvases are never enlarged; if no node-avoiding route exists, record failure rather than clipping or reverting to a crossing route. Label-overlap warnings are non-blocking but require actual visual review.
+The layout plan carries `route_kind`, nondegenerate `points`, a shared `label_position`/`label_bbox`, and explicit `source_port`/`target_port` objects. Each port has a stable ID, the original endpoint node ID, a side, a normalized offset, and current x/y coordinates. The first/last route point must equal the corresponding port. After any node move/resize, rerun `prepare` (preferred) or resolve every incident port from its side/offset against the new node geometry and update the route endpoint with `graph_geometry.synchronize_ports`; then rerun geometry review. Never silently repair a stale output during validation. Moving a label does not alter ports.
+
+Self-loops must remain visible loops between distinct ports with distinct start/end tangents; multihop, feedback, same-level, and parallel edges use their assigned canvas-bounded channel instead of crossing intermediate nodes. Bidirectional edges need arrowheads facing both endpoint nodes (a reversed start marker). Fixed canvases are never enlarged; if no node-avoiding route exists, record failure rather than clipping or reverting to a crossing route. Label-overlap warnings are non-blocking but require actual visual review.
 
 ### 2. Call the real image tool
 
@@ -110,7 +112,8 @@ Confirm:
 
 - the modified image exists, is nonempty, and opens;
 - all node/edge IDs and exact labels match the manifest;
-- arrow endpoints and directions match the input;
+- every route start/end equals the declared port on the original source/target node, with no stale coordinates or isolated endpoints;
+- arrow directions match the input: one-way end marker at the target; bidirectional markers face both endpoint nodes;
 - target orientation is satisfied;
 - no label/arrow overlap or edge clipping is visible;
 - `modification_notes.md`, `visual_review.json`, `qa.json`, and `result.json` exist;
@@ -154,7 +157,7 @@ python3 -c 'import json; from pathlib import Path; p=Path("/tmp/work_test/output
 ## Package resources
 
 - `scripts/graph_skill.py`: case preparation, local mock, output validation, result assembly.
-- `scripts/graph_geometry.py`: deterministic canvas-bounded routes, node-avoidance checks, label positions, and non-blocking overlap warnings.
+- `scripts/graph_geometry.py`: deterministic canvas-bounded routes, source/target port binding and synchronization, detached/stale endpoint checks, node-avoidance checks, label positions, and non-blocking overlap warnings.
 - `scripts/contract.py`: case id, artifact, and dynamic result-contract helpers.
 - `scripts/package_qa.py`: text-package, frontmatter, size, path, credential, and cache audit.
 - `schemas/graph-manifest.schema.json`: canonical node/edge manifest.

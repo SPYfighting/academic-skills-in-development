@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Canvas-locked deterministic SVG rendering and independent SVG/PNG audits."""
+"""Canvas-locked SVG rendering, local-font PNG rendering, and independent audits."""
 from __future__ import annotations
 
 import base64
@@ -211,6 +211,18 @@ def _png_rgba(path):
     return width, height, rgba
 
 
+def _png_color_mode(path):
+    """Return the PNG's encoded color mode without normalizing it to RGBA."""
+    data = Path(path).read_bytes()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) < 29 or data[12:16] != b"IHDR":
+        raise CanvasError("not a readable PNG header")
+    color = data[25]
+    modes = {0: "L", 2: "RGB", 3: "P", 4: "LA", 6: "RGBA"}
+    if color not in modes:
+        raise CanvasError("unknown PNG color type: %d" % color)
+    return modes[color]
+
+
 def _outside_intervals(width, y, boxes):
     active = []
     for box in boxes:
@@ -231,8 +243,14 @@ def _audit_png(manifest, image):
     source = Path(manifest["source_image"])
     report = {"method": "decoded-png-pixel-diff", "source_sha256": sha256(source),
               "image_sha256": sha256(image), "canvas_locked": False,
-              "non_target_pixels_preserved": False, "errors": []}
+              "color_mode_preserved": False, "non_target_pixels_preserved": False, "errors": []}
     try:
+        report["source_color_mode"] = _png_color_mode(source)
+        report["output_color_mode"] = _png_color_mode(image)
+        report["color_mode_preserved"] = report["source_color_mode"] == report["output_color_mode"]
+        if not report["color_mode_preserved"]:
+            report["errors"].append("PNG color mode changed: %s -> %s" %
+                                    (report["source_color_mode"], report["output_color_mode"]))
         sw, sh, source_pixels = _png_rgba(source)
         ow, oh, output_pixels = _png_rgba(image)
         report["source_size"], report["output_size"] = [sw, sh], [ow, oh]
@@ -260,7 +278,7 @@ def _audit_png(manifest, image):
         report["non_target_pixels_preserved"] = not any("non-target" in error for error in report["errors"])
     except Exception as exc:
         report["errors"].append("PNG canvas/pixel audit failed: " + str(exc))
-    report["canvas_locked"] = not any("canvas" in error for error in report["errors"])
+    report["canvas_locked"] = not any("canvas" in error or "color mode" in error for error in report["errors"])
     report["pass"] = not report["errors"]
     return report
 
@@ -272,6 +290,12 @@ def audit_canvas(manifest, image):
         return _audit_svg(manifest, image)
     if source.suffix.lower() == ".png" and image.suffix.lower() == ".png":
         return _audit_png(manifest, image)
+    if source.suffix.lower() in {".jpg", ".jpeg"} or image.suffix.lower() in {".jpg", ".jpeg"}:
+        return {"method": "jpeg-lossy-reencoding-refused", "source_sha256": sha256(source),
+                "image_sha256": sha256(image), "source_size": None, "output_size": None,
+                "canvas_locked": False, "color_mode_preserved": None,
+                "non_target_pixels_preserved": False, "pass": False,
+                "errors": ["JPEG pixel lock is not claimed: ordinary lossy re-encoding can change non-target pixels; use a lossless source or a separately audited lossless JPEG workflow"]}
     return {"method": "unsupported-source-output-pair", "source_sha256": sha256(source),
             "image_sha256": sha256(image), "source_size": None, "output_size": None,
             "canvas_locked": False, "pass": False,
@@ -299,13 +323,264 @@ def _target_element(root, item, wrap_segments):
     return element
 
 
+def _raster_box(box, width, height):
+    values = [float(box[key]) for key in ("x", "y", "width", "height")]
+    if not all(math.isfinite(value) for value in values):
+        raise CanvasError("raster target box contains a non-finite coordinate")
+    x, y, box_width, box_height = values
+    left, top = math.floor(x), math.floor(y)
+    right, bottom = math.ceil(x + box_width), math.ceil(y + box_height)
+    if left < 0 or top < 0 or right > width or bottom > height or right <= left or bottom <= top:
+        raise CanvasError("raster target box is outside the source canvas: %s" % box)
+    return left, top, right, bottom
+
+
+def _font_supported_codepoints(path, wanted):
+    """Read the selected font's Unicode cmap so missing glyphs fail before drawing."""
+    data = Path(path).read_bytes()
+    wanted = set(wanted)
+    if len(data) < 12:
+        raise CanvasError("local font is too small to be valid: " + str(path))
+    font_offset = 0
+    if data[:4] == b"ttcf":
+        if len(data) < 16:
+            raise CanvasError("invalid TTC font header")
+        font_offset = struct.unpack_from(">I", data, 12)[0]
+    if font_offset + 12 > len(data):
+        raise CanvasError("invalid SFNT font offset")
+    table_count = struct.unpack_from(">H", data, font_offset + 4)[0]
+    cmap_offset = None
+    for index in range(table_count):
+        record = font_offset + 12 + index * 16
+        if record + 16 > len(data):
+            raise CanvasError("invalid SFNT table directory")
+        if data[record:record + 4] == b"cmap":
+            cmap_offset = struct.unpack_from(">I", data, record + 8)[0]
+            break
+    if cmap_offset is None or cmap_offset + 4 > len(data):
+        raise CanvasError("local font has no readable cmap table")
+    record_count = struct.unpack_from(">H", data, cmap_offset + 2)[0]
+    subtables = []
+    for index in range(record_count):
+        record = cmap_offset + 4 + index * 8
+        if record + 8 > len(data):
+            raise CanvasError("invalid cmap encoding record")
+        platform, encoding, relative = struct.unpack_from(">HHI", data, record)
+        if platform == 0 or (platform == 3 and encoding in {1, 10}):
+            subtables.append(cmap_offset + relative)
+    if not subtables:
+        raise CanvasError("local font has no Unicode cmap; choose a font with explicit glyph coverage")
+    supported = set()
+    for subtable in set(subtables):
+        if subtable + 2 > len(data):
+            raise CanvasError("invalid cmap subtable offset")
+        form = struct.unpack_from(">H", data, subtable)[0]
+        if form == 12:
+            if subtable + 16 > len(data):
+                raise CanvasError("truncated cmap format 12")
+            groups = struct.unpack_from(">I", data, subtable + 12)[0]
+            for index in range(groups):
+                record = subtable + 16 + index * 12
+                start, end, glyph = struct.unpack_from(">III", data, record)
+                for codepoint in wanted:
+                    if start <= codepoint <= min(end, 0x10ffff) and glyph + codepoint - start:
+                        supported.add(codepoint)
+        elif form == 4:
+            if subtable + 14 > len(data):
+                raise CanvasError("truncated cmap format 4")
+            segments = struct.unpack_from(">H", data, subtable + 6)[0] // 2
+            ends_at = subtable + 14
+            starts_at = ends_at + segments * 2 + 2
+            deltas_at = starts_at + segments * 2
+            ranges_at = deltas_at + segments * 2
+            for index in range(segments):
+                end = struct.unpack_from(">H", data, ends_at + index * 2)[0]
+                start = struct.unpack_from(">H", data, starts_at + index * 2)[0]
+                delta = struct.unpack_from(">H", data, deltas_at + index * 2)[0]
+                range_offset = struct.unpack_from(">H", data, ranges_at + index * 2)[0]
+                for codepoint in wanted:
+                    if not (start <= codepoint <= min(end, 0xffff)) or codepoint == 0xffff:
+                        continue
+                    if range_offset == 0:
+                        glyph = (codepoint + delta) & 0xffff
+                    else:
+                        address = ranges_at + index * 2 + range_offset + (codepoint - start) * 2
+                        if address + 2 > len(data):
+                            raise CanvasError("cmap glyph offset exceeds font data")
+                        glyph = struct.unpack_from(">H", data, address)[0]
+                        if glyph:
+                            glyph = (glyph + delta) & 0xffff
+                    if glyph:
+                        supported.add(codepoint)
+        elif form == 6:
+            first, count = struct.unpack_from(">HH", data, subtable + 6)
+            for codepoint in wanted:
+                if first <= codepoint < first + count and struct.unpack_from(">H", data, subtable + 10 + (codepoint - first) * 2)[0]:
+                    supported.add(codepoint)
+        elif form == 0:
+            for codepoint in wanted & set(range(256)):
+                if data[subtable + 6 + codepoint]:
+                    supported.add(codepoint)
+    return supported
+
+
+def _assert_font_coverage(path, text, binding):
+    wanted = {ord(char) for char in text if char not in "\r\n"}
+    supported = _font_supported_codepoints(path, wanted)
+    missing = sorted(wanted - supported)
+    if missing:
+        raise CanvasError("local font lacks required glyphs for %s: %s" %
+                          (binding, ", ".join("U+%04X" % codepoint for codepoint in missing)))
+
+
+def _render_png_local(manifest, layout, args, wrap_segments):
+    """Draw exact text with a local font, clipped to each explicit target box."""
+    if args.inject != "none":
+        raise CanvasError("SVG fault injections are not valid for raster rendering")
+    try:
+        from PIL import Image, ImageColor, ImageDraw, ImageFont
+    except (ImportError, ModuleNotFoundError) as exc:
+        raise CanvasError("Pillow is unavailable; install the pinned requirements-raster.txt dependency or remain failed/partial: " + str(exc))
+
+    source = Path(manifest["source_image"])
+    out = Path(args.output_dir)
+    image = output_path(out, manifest["output_file"])
+    if image.suffix.lower() != ".png":
+        raise CanvasError("PNG source requires a .png output_file; format replacement is forbidden")
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        with Image.open(source) as opened:
+            opened.load()
+            if opened.format != "PNG":
+                raise CanvasError("source extension/content mismatch: expected PNG")
+            if opened.mode not in {"RGB", "RGBA"}:
+                raise CanvasError("built-in raster rendering supports only RGB/RGBA PNG; source mode is " + opened.mode)
+            canvas = opened.copy()
+    except CanvasError:
+        raise
+    except Exception as exc:
+        raise CanvasError("Pillow could not decode the source PNG: " + str(exc))
+
+    width, height = canvas.size
+    if manifest.get("source_size") and list(canvas.size) != list(manifest["source_size"]):
+        raise CanvasError("decoded PNG size differs from the prepared manifest")
+    labels = {label["label_id"]: label for label in manifest["labels"]}
+    integer_regions = {}
+    for label in manifest["labels"]:
+        if not label["font"].get("path"):
+            raise CanvasError("PNG label %s requires an explicit readable local font.path" % label["label_id"])
+        font_path = Path(label["font"]["path"])
+        if not font_path.is_file():
+            raise CanvasError("local font is unavailable: " + str(font_path))
+        if label["font"].get("sha256") != sha256(font_path):
+            raise CanvasError("local font hash changed after prepare: " + label["label_id"])
+        if label["rotation"]:
+            raise CanvasError("built-in PNG rendering currently rejects nonzero rotation: " + label["label_id"])
+        integer_regions[label["label_id"]] = _raster_box(label["region"], width, height)
+
+    # Erase old target glyphs only inside the user-declared boxes. The rest of the
+    # decoded canvas remains in its original mode and is never regenerated.
+    background_draw = ImageDraw.Draw(canvas)
+    for label in manifest["labels"]:
+        color = ImageColor.getrgb(label["background"])
+        if canvas.mode == "RGBA" and len(color) == 3:
+            color = color + (255,)
+        elif canvas.mode == "RGB":
+            color = color[:3]
+        left, top, right, bottom = integer_regions[label["label_id"]]
+        background_draw.rectangle((left, top, right - 1, bottom - 1), fill=color)
+
+    records = []
+    for item in layout["items"]:
+        label = labels[item["label_id"]]
+        box = item["available_box"]
+        left, top, right, bottom = _raster_box(box, width, height)
+        tile = Image.new("RGBA", (right - left, bottom - top), (0, 0, 0, 0))
+        tile_draw = ImageDraw.Draw(tile)
+        size = int(round(item["font_size_used"]))
+        if size <= 0:
+            raise CanvasError("raster font size rounds to zero: " + item["label_id"])
+        try:
+            font = ImageFont.truetype(label["font"]["path"], size=size)
+        except Exception as exc:
+            raise CanvasError("local font could not be loaded for %s: %s" % (item["label_id"], exc))
+        _assert_font_coverage(label["font"]["path"], item["target_text"],
+                              item["label_id"] + "/" + item["language"])
+        available_width = box["height"] if abs(item["rotation"] % 180) == 90 else box["width"]
+        segments = wrap_segments(item["target_text"], item["font_size_used"], available_width)
+        line_height = item["font_size_used"] * 1.25
+        for line_index, segment in enumerate(segments):
+            position = (3, line_index * line_height)
+            bounds = tile_draw.textbbox(position, segment["text"], font=font, anchor="lt")
+            if bounds[0] < 0 or bounds[1] < 0 or bounds[2] > tile.width or bounds[3] > tile.height:
+                raise CanvasError("actual local-font glyph bounds overflow target box: %s/%s" %
+                                  (item["label_id"], item["language"]))
+            if segment["text"]:
+                tile_draw.text(position, segment["text"], font=font, fill=(17, 17, 17, 255), anchor="lt")
+        # Pasting through the tile's alpha mask clips all antialiasing to this box.
+        canvas.paste(tile, (left, top), tile)
+        records.append({"label_id": item["label_id"], "language": item["language"],
+                        "actual_text": item["target_text"]})
+
+    try:
+        canvas.save(image, format="PNG", optimize=False, compress_level=9)
+    except Exception as exc:
+        raise CanvasError("could not save the locally rendered PNG: " + str(exc))
+    digest = sha256(image)
+    canvas_report = audit_canvas(manifest, image)
+    write_json(out / "canvas_audit.json", canvas_report)
+    write_json(out / "rendered_labels.json", {
+        "image_sha256": digest, "method": "deterministic-raster-command", "records": records,
+        "non_target_records": [], "unexpected_text_records": [],
+        "note": "Exact render-command binding, not OCR or visual transcription. Official delivery requires opening the image and replacing this method with agent-visual-transcription.",
+    })
+    synthetic = getattr(args, "execution_mode", "synthetic") != "official"
+    write_json(out / "generation_runs.json", {"runs": [{
+        "tool": "label_layout.py local-render (Pillow local font)", "tool_type": "deterministic-raster",
+        "operation": "boxed-local-png-text-render", "synthetic": synthetic,
+        "source_sha256": manifest["source_sha256"], "output_sha256": digest,
+        "font_sha256": {label["label_id"]: label["font"]["sha256"] for label in manifest["labels"]},
+        "whole_image_replacement": False,
+    }], "synthetic": synthetic})
+    write_json(out / "visual_review.json", {
+        "synthetic": synthetic, "reviewer": "deterministic-local-raster-fixture" if synthetic else "unreviewed",
+        "status": ("passed" if canvas_report["pass"] else "failed") if synthetic else "unreviewed",
+        "image_sha256": digest, "label_ids": [x["label_id"] for x in manifest["labels"]],
+        "protected_element_ids": manifest["protected_element_ids"],
+        "non_target_preserved": canvas_report["pass"], "overflow_free": True, "overlap_free": True,
+        "injected_error": args.inject,
+        "notes": "Synthetic raster implementation fixture; render-command text is not visual transcription and no official case or score is claimed." if synthetic else
+                 "Open the actual final image, inspect text/layout/graphics, replace render-command records with observed visual transcription, and replace this unreviewed record.",
+    })
+    (out / "modification_notes.md").write_text(
+        "# Canvas-locked local PNG text render\n\nOnly explicit user target boxes were erased and redrawn with hash-bound local fonts. "
+        "Canvas dimensions and RGB/RGBA color mode were retained. No generative whole-image replacement was used. "
+        "Independent source/final outside-target pixel audit: `%s`. Synthetic fixture: `%s`.\n" %
+        (canvas_report["pass"], synthetic), encoding="utf-8")
+    write_json(out / "label_manifest.json", manifest)
+    write_json(out / "layout_plan.json", layout)
+    print(json.dumps({"ok": True, "synthetic": synthetic, "partial_required": synthetic,
+                      "image": str(image), "canvas_locked": canvas_report["canvas_locked"],
+                      "color_mode_preserved": canvas_report.get("color_mode_preserved"),
+                      "non_target_preserved": canvas_report["pass"], "injected_error": args.inject},
+                     ensure_ascii=False, indent=2))
+    return 0
+
+
 def render_local(args, wrap_segments):
-    """Replace only source SVG text objects; never regenerate the source canvas."""
+    """Render only target SVG objects or boxed raster text; never regenerate the canvas."""
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     layout = json.loads(Path(args.layout).read_text(encoding="utf-8"))
     source = Path(manifest["source_image"])
-    if source.suffix.lower() != ".svg":
-        raise CanvasError("built-in local-render supports SVG; use an available deterministic raster editor for PNG")
+    suffix = source.suffix.lower()
+    if suffix in {".jpg", ".jpeg"}:
+        raise CanvasError("JPEG local-render refused: ordinary lossy re-encoding cannot guarantee unchanged non-target pixels; use a lossless PNG source or an audited lossless JPEG patch workflow")
+    if suffix == ".png":
+        if sha256(source) != manifest["source_sha256"]:
+            raise CanvasError("source hash changed after prepare")
+        return _render_png_local(manifest, layout, args, wrap_segments)
+    if suffix != ".svg":
+        raise CanvasError("built-in local-render supports SVG and RGB/RGBA PNG; other raster formats fail closed")
     if sha256(source) != manifest["source_sha256"]:
         raise CanvasError("source hash changed after prepare")
     out = Path(args.output_dir)

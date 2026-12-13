@@ -392,8 +392,88 @@
       "supports": [
         "zh_name"
       ]
+    },
+    {
+      "evidence_id": "E007A",
+      "term_ids": [
+        "SCTI-T007"
+      ],
+      "source_id": "SRC-ZENG-2025",
+      "excerpt_id": "ZENG-ABS-MAP",
+      "quote": "mapping user-defined names to established Cell Ontology and Cell Taxonomy identifiers",
+      "locator": "Same-titled author preprint Abstract, sentence 3 (indexed record)",
+      "read_scope": "Complete indexed preprint Abstract read; publisher DOI/title metadata checked; Wiley full article not read because landing pages were access-blocked.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "en_name",
+        "definition",
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E007B",
+      "term_ids": [
+        "SCTI-T007"
+      ],
+      "source_id": "SRC-ZENG-2025",
+      "excerpt_id": "ZENG-CN-MAP",
+      "quote": "将用户自定义的细胞名称映射至标准化的本体标识",
+      "locator": "Official iMetaOmics Chinese companion PDF, 背景介绍, framework sentence",
+      "read_scope": "Complete official Chinese companion PDF read; layout spacing normalized in excerpt. This supports Chinese mapping context, not an exact full canonical Chinese-name occurrence.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "zh_context",
+        "definition",
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E007C",
+      "term_ids": [
+        "SCTI-T007"
+      ],
+      "source_id": "SRC-TAN-2026",
+      "excerpt_id": "TAN-INTRO-ID",
+      "quote": "ontologies provide unambiguous identifiers",
+      "locator": "Introduction, FAIR data annotation paragraph",
+      "read_scope": "Publisher HTML Introduction FAIR paragraph read in full, including attached definitions/names/synonyms sentences.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "definition"
+      ]
+    },
+    {
+      "evidence_id": "E007D",
+      "term_ids": [
+        "SCTI-T007"
+      ],
+      "source_id": "SRC-TAN-2026",
+      "excerpt_id": "TAN-FIG1-CL",
+      "quote": "In the Cell Ontology this term (CL:0002063) is defined as",
+      "locator": "Fig. 1 caption, AT2 Cell Ontology definition sentence",
+      "read_scope": "Publisher HTML Fig. 1 caption and The Cell Ontology subsection read; CL:0002063 example checked in both locations.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "definition",
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E007E",
+      "term_ids": [
+        "SCTI-T007"
+      ],
+      "source_id": "SRC-TAN-2026",
+      "excerpt_id": "TAN-FUTURE-STABLE",
+      "quote": "By providing stable identifiers with machine readable axiomatization",
+      "locator": "Future prospects, paragraph beginning 'CL is a critical resource'",
+      "read_scope": "Publisher HTML Future prospects paragraph read in full.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "definition"
+      ]
     }
   ],
-  "evidence_count": 25,
+  "evidence_count": 30,
   "evidence_note": "abstract_direct and full_text_direct identify the actually read material; definitions are source-backed paraphrases, not quotations."
 }

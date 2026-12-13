@@ -349,6 +349,82 @@
       ]
     },
     {
+      "access_status": "read",
+      "retrieval_date": "2026-12-13",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch",
+        "read",
+        "grep"
+      ],
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "source_id": "SRC-TAN-2026",
+      "title": "The Cell Ontology in the age of single-cell omics",
+      "authors": [
+        "Shawn Zheng Kai Tan",
+        "Aleix Puig-Barbe",
+        "Damien Goutte-Gattat",
+        "Caroline Eastwood",
+        "Brian Aevermann",
+        "Alida Avola",
+        "James P. Balhoff",
+        "Ismail Ugur Bayindir",
+        "Jasmine Belfiore",
+        "Anita Reane Caron",
+        "David S. Fischer",
+        "Nancy George",
+        "Benjamin M. Gyori",
+        "Melissa A. Haendel",
+        "Charles Tapley Hoyt",
+        "Huseyin Kir",
+        "Tiago Lubiana",
+        "Nicolas Matentzoglu",
+        "James A. Overton",
+        "Beverly Peng",
+        "Bjoern Peters",
+        "Ellen M. Quardokus",
+        "Patrick L. Ray",
+        "Paola Roncaglia",
+        "Andrea D. Rivera",
+        "Ray Stefancsik",
+        "Wei Kheng Teh",
+        "Sabrina Toro",
+        "Nicole Vasilevsky",
+        "Chuan Xu",
+        "Yun Zhang",
+        "Richard H. Scheuermann",
+        "Christopher J. Mungall",
+        "Alexander D. Diehl",
+        "David Osumi-Sutherland"
+      ],
+      "year": 2026,
+      "journal": "Scientific Data",
+      "doi": "10.1038/s41597-026-07173-8",
+      "doi_url": "https://doi.org/10.1038/s41597-026-07173-8",
+      "url": "https://www.nature.com/articles/s41597-026-07173-8",
+      "source_type": "authoritative_review",
+      "language": "en",
+      "read_scope": "Publisher HTML Abstract; Introduction paragraphs 8–11; Fig. 1 caption; The Cell Ontology subsection; Future prospects paragraph beginning 'CL is a critical resource'. Citation-link markup is removed from stored excerpts without changing wording.",
+      "excerpts": [
+        {
+          "excerpt_id": "TAN-INTRO-ID",
+          "locator": "Introduction, FAIR data annotation paragraph",
+          "text": "In the context of single cell data, ontologies provide unambiguous identifiers for consistent annotation of cell type, tissue, developmental stage, and disease. Referenced textual definitions attached to these identifiers ensure that the meaning of ontology terms is clear, while attached names and synonyms support searching with a wide range of commonly used names."
+        },
+        {
+          "excerpt_id": "TAN-FIG1-CL",
+          "locator": "Fig. 1 caption, AT2 Cell Ontology definition sentence",
+          "text": "In the Cell Ontology this term (CL:0002063) is defined as “A pulmonary alveolar epithelial cell that modulates the fluid surrounding the alveolar epithelium by secreting and recycling surfactants via specialized organelles called alveolar lamellar bodies…"
+        },
+        {
+          "excerpt_id": "TAN-FUTURE-STABLE",
+          "locator": "Future prospects, paragraph beginning 'CL is a critical resource'",
+          "text": "By providing stable identifiers with machine readable axiomatization, CL provides the underpinnings for semantic data products that can be reliably reused, combined, and queried."
+        }
+      ]
+    },
+    {
       "source_type": "original_research",
       "access_status": "read",
       "retrieval_date": "2026-12-13",
@@ -423,9 +499,55 @@
           "text": "细胞类型注释是单细胞RNA测序(scRNA-Seq)分析的基本任务。"
         }
       ]
+    },
+    {
+      "access_status": "read",
+      "retrieval_date": "2026-12-13",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch",
+        "read",
+        "grep"
+      ],
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "source_id": "SRC-ZENG-2025",
+      "title": "CellOntologyMapper: Consensus mapping of cell type annotation / CellOntologyMapper：细胞类型注释的共识映射",
+      "authors": [
+        "Zehua Zeng / 曾泽华",
+        "Xuehai Wang / 王学海",
+        "Hongwu Du / 杜宏武",
+        "Cencan Xing / 幸岑璨"
+      ],
+      "year": 2025,
+      "journal": "iMetaOmics",
+      "article_number": "e70064",
+      "doi": "10.1002/imo2.70064",
+      "doi_url": "https://doi.org/10.1002/imo2.70064",
+      "url": "https://doi.org/10.1002/imo2.70064",
+      "source_type": "original_research",
+      "language": "en+zh",
+      "read_scope": "Complete English Abstract of the same-titled author preprint record indexed by paper_search; publisher DOI/title metadata found by web_search; complete official iMetaOmics Chinese companion PDF read through web_fetch (69 extracted lines). Wiley full text and PDF landing pages were access-blocked by security verification and were not read. Stored English quotation is from the indexed preprint Abstract; stored Chinese quotation is from the official Chinese companion. PDF line-break/layout spacing is normalized without changing wording.",
+      "reading_url": "https://www.biorxiv.org/content/10.1101/2025.06.10.658951v1.full",
+      "entry_aliases": [
+        "http://www.imeta.science/imetaomics/iMetaOmics/Papers/10Slide/imo2.70064cn.pdf",
+        "https://www.biorxiv.org/content/10.1101/2025.06.10.658951v1.full"
+      ],
+      "excerpts": [
+        {
+          "excerpt_id": "ZENG-ABS-MAP",
+          "locator": "Same-titled author preprint Abstract, sentence 3 (indexed record)",
+          "text": "Here, we present CellOntologyMapper, an automated framework that standardizes cell type annotations by intelligently mapping user-defined names to established Cell Ontology and Cell Taxonomy identifiers."
+        },
+        {
+          "excerpt_id": "ZENG-CN-MAP",
+          "locator": "Official iMetaOmics Chinese companion PDF, 背景介绍, framework sentence",
+          "text": "CellOntologyMapper，能够将用户自定义的细胞名称映射至标准化的本体标识，可有效处理缩写、同义词及组织来源等语境信息。"
+        }
+      ]
     }
   ],
-  "source_count": 9,
-  "independent_work_count": 9,
+  "source_count": 11,
+  "independent_work_count": 11,
   "source_note": "Multiple entrances to one DOI are merged and are not independent evidence."
 }

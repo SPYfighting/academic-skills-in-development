@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns="http://www.w3.org/1998/Math/MathML">
+  <body>
+    <p>Synthetic example only.</p>
+    <math id="eq-ohm" display="block">
+      <mrow><mi>V</mi><mo>=</mo><mi>I</mi><mi>R</mi></mrow>
+    </math>
+    <math id="eq-power" display="block">
+      <mrow><mi>P</mi><mo>=</mo><mfrac><msup><mi>V</mi><mn>2</mn></msup><mi>R</mi></mfrac></mrow>
+    </math>
+  </body>
+</article>

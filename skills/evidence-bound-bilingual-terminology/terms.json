@@ -159,8 +159,37 @@
       "origin": "new_C02_agent_initial",
       "merged_term_ids": [],
       "chinese_name_status": "direct_chinese_usage"
+    },
+    {
+      "term_id": "SCTI-T007",
+      "zh": "细胞本体标识符",
+      "en": "Cell Ontology identifier",
+      "subfield": "注释标准化扩展",
+      "definition": "细胞本体（Cell Ontology，CL）中用于一致标注并无歧义、稳定地指代细胞类型术语的标识符；它指向附有文本定义、名称、同义词及关系的本体术语。用户自定义细胞名称可经映射解析到相应标识符，例如肺泡2型细胞术语为 CL:0002063。",
+      "usage_boundary": "标识符不是自由文本细胞名称本身，也不是聚类、表达相似性或标签迁移算法的同义词；只有经过名称—本体术语映射并核对具体 CL 术语后才能赋予。CellOntologyMapper 同时映射 CL 与 Cell Taxonomy，因此不能把任意本体或分类标识都写成 CL 标识符；自动映射仍需结合缩写、同义词和组织来源语境核对。",
+      "aliases": [
+        "细胞类型本体标识符",
+        "cell type ontology identifier",
+        "本体标识",
+        "CL identifier",
+        "CL ID"
+      ],
+      "evidence_ids": [
+        "E007A",
+        "E007B",
+        "E007C",
+        "E007D",
+        "E007E"
+      ],
+      "collection_status": "collected",
+      "review_status": "agent_semantically_reviewed",
+      "definition_basis": "source_backed_paraphrase",
+      "chinese_name_basis": "工作译名：依据中文材料中的‘细胞本体’与‘本体标识’形成规范名；E007B直接支持中文映射语境，但没有逐字出现完整规范名‘细胞本体标识符’，不标为direct_chinese_usage。英文名依据E007A的Cell Ontology identifiers。",
+      "origin": "new_C02_agent_initial",
+      "merged_term_ids": [],
+      "chinese_name_status": "working_translation"
     }
   ],
-  "term_count": 6,
+  "term_count": 7,
   "status_note": "collected is the curator's collection state, not an external review verdict"
 }

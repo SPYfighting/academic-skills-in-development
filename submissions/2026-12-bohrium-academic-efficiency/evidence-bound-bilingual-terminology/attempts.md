@@ -3,9 +3,9 @@
 ## 当前状态
 
 - 题目：`challenge-4ca18f1d`，`ARMI:2612.000035v8`。
-- v3 attempt `159605`、job `129766` 已于 2026-12-13 正式提交，配额 **3/5**，当前 `submitted / queued`、`scoreIsFinal=false`；回滚冠军为 v2=81。
-- 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `evidence-bound-bilingual-terminology-v1.0.0`；trace 20/20 valid，dry-run 通过，匿名链接 HTTP 200。
-- bundle SHA-256 `a23cbf1971dcdf065e7fe3ca38f422540a66e2a6aea5f9e5e42a548e9743a313`，已归档；真实 C02 成果为 6 collected、1 pending、5 来源、21 证据。
+- v3 attempt `159605`、job `129766` 已于 2026-12-13 获得 **84，final**，较 v2=81 **+3**，成为当前冠军；v1=80，配额 **3/5**。v4 从该冠军本地分支，尚未提交。
+- v3 发布 commit `2a2f8d37980b5945747908a687bd48762d1ad464`，tag `evidence-bound-bilingual-terminology-v1.2.0`；bundle SHA-256 `af19c6ff0761d001b9887a67abc0310a682e09d746434f0ba04b1b2796c2ce30`，真实 C02 成果为 6 collected、1 pending、9 来源、25 证据。
+- v1 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `evidence-bound-bilingual-terminology-v1.0.0`；trace 20/20 valid，dry-run 通过，匿名链接 HTTP 200。
 
 ## 实际提交日志
 
@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2026-12-13 01:41 +08 | `158516` / job `128693` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `a23cbf1971dcdf065e7fe3ca38f422540a66e2a6aea5f9e5e42a548e9743a313` | **80，final** | 无分项摘要 | 证据优先、稳定 ID 的真实术语建表与维护链 | 作为 v2 回滚基线 |
 | 2 | 2026-12-13 14:54 +08 | `159328` / job `129500` | v1.1.0 / `63337de2ce2452c374f43e68d104814ccaa6d0f1` | `1adf450e12f15a49fd59162181ae7d7e568a99033b989a70fafed40b442ad2fb` | **81，final** | 无分项摘要；较 v1 **+1** | Agent 独立维护决策、首次 raw 与 raw 后修订 | 当前冠军，v3 回滚基线 |
-| 3 | 2026-12-13 18:00 +08 | `159605` / job `129766` | v1.2.0 / `2a2f8d37980b5945747908a687bd48762d1ad464` | `af19c6ff0761d001b9887a67abc0310a682e09d746434f0ba04b1b2796c2ce30` | submitted / queued；未出分 | — | 六个 collected 中文规范名的直接中文文献证据 | 等待最终分，不提交 v4 |
+| 3 | 2026-12-13 18:00 +08 | `159605` / job `129766` | v1.2.0 / `2a2f8d37980b5945747908a687bd48762d1ad464` | `af19c6ff0761d001b9887a67abc0310a682e09d746434f0ba04b1b2796c2ce30` | **84，final** | 无分项摘要；较 v2 **+3**，当前冠军 | 六个 collected 中文规范名的直接中文文献证据 | 从冠军分支 v4，仅处理 T007 证据缺口；不提交 |
 
 此表只登记真实平台提交；本地样例、参考项目历史结果和预测不得填入。
 
@@ -41,5 +41,5 @@
 - 无 Vouch session，Wenyon 数据未下载且不重试；主办方公开案例/common原始材料未落盘，自建C01/C03不冒充其身份。
 - C03是自建软件夹具，预置outcome/merges只证明执行器，不证明独立Agent维护能力。
 - 无公平A/B，不作任何质量、效率或稳定性增益主张。
-- 官方 CLI trace validate、匿名公开 URL 和 dry-run 均已通过；平台尚未返回最终评分。
-- `SCTI-T007` 缺本体定义/映射证据，仍为pending/missing；局部文献阅读和结构QA不等于全文或专家语义核验。
+- v3 官方 CLI trace validate、匿名公开 URL 和 dry-run 均已通过；v3=84 已 final，v4 尚未平台提交。
+- `SCTI-T007` 在 v3 缺本体定义/映射证据；v4 已以真实中英文来源补齐定义、映射和 `CL:0002063` 实例，根 C02 转为 collected，中文名明确标为工作译名。C01/C03 历史维护决策不变；局部阅读和结构 QA 不等于全文或专家语义核验。

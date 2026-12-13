@@ -20,6 +20,17 @@
           "label_id": {"type": "string", "minLength": 1},
           "languages": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["en", "zh"]}},
           "region": {"type": "object", "required": ["x", "y", "width", "height"]},
+          "font": {
+            "type": "object",
+            "required": ["family", "size", "min_size"],
+            "properties": {
+              "family": {"type": "string"},
+              "size": {"type": "number", "exclusiveMinimum": 0},
+              "min_size": {"type": "number", "exclusiveMinimum": 0},
+              "path": {"type": "string", "description": "Explicit local TTF/OTF/TTC path; required by built-in PNG rendering."},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            }
+          },
           "required_substrings": {"type": "object"}
         }
       }

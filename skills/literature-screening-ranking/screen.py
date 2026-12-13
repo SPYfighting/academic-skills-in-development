@@ -21,7 +21,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 DEFAULT_LABELS = {
     "include_direct": 0,
     "include_indirect": 1,
@@ -365,6 +365,28 @@ def evidence_field_text(candidate: dict[str, Any], field: str) -> str:
     return ""
 
 
+def input_evidence_locator(
+    candidate: dict[str, Any], field: str, quote: str, valid: bool
+) -> dict[str, Any] | None:
+    """Derive an input-owned locator; never trust model-supplied offsets."""
+    if not valid:
+        return None
+    source_text = evidence_field_text(candidate, field)
+    starts: list[int] = []
+    start = source_text.find(quote)
+    while start >= 0:
+        starts.append(start)
+        start = source_text.find(quote, start + 1)
+    return {
+        "record_id": candidate["record_id"],
+        "field": field,
+        "start": starts[0],
+        "end": starts[0] + len(quote),
+        "all_starts": starts,
+        "unit": "unicode_codepoint",
+    }
+
+
 def validate_assessment(
     candidate: dict[str, Any],
     assessment: dict[str, Any] | None,
@@ -445,7 +467,7 @@ def validate_assessment(
                     "criterion_id": criterion["id"],
                     "type": criterion["type"],
                     "status": "uncertain",
-                    "evidence": {"field": "", "quote": "", "field_known": False, "valid": False},
+                    "evidence": {"field": "", "quote": "", "field_known": False, "valid": False, "locator": None},
                     "note": "no assessment supplied",
                 }
             )
@@ -470,7 +492,13 @@ def validate_assessment(
                 "criterion_id": criterion["id"],
                 "type": criterion["type"],
                 "status": status,
-                "evidence": {"field": field, "quote": quote, "field_known": field_known, "valid": valid},
+                "evidence": {
+                    "field": field,
+                    "quote": quote,
+                    "field_known": field_known,
+                    "valid": valid,
+                    "locator": input_evidence_locator(candidate, field, quote, valid),
+                },
                 "note": as_text(item.get("note") or ""),
             }
         )
@@ -489,10 +517,22 @@ def validate_assessment(
     if semantic_role == "include_indirect" and hard_not_met:
         errors.append("inclusion label conflicts with a hard criterion not met")
         downgrade_to_uncertain()
-    if semantic_role == "exclude" and hard and hard_not_met == 0:
-        errors.append("exclusion label lacks a hard criterion not met")
+    if semantic_role == "exclude" and (not hard or hard_not_met == 0):
+        errors.append("exclusion requires direct evidence for at least one hard criterion not met")
         downgrade_to_uncertain()
-    evidence_count = sum(x["evidence"]["valid"] for x in assessed)
+    # Coverage measures criterion decisions supported by exact direct evidence.
+    # Quotes attached to uncertain criteria remain review context, not coverage.
+    hard_decisive = sum(
+        x["status"] in {"met", "not_met"} and x["evidence"]["valid"] for x in hard
+    )
+    evidence_count = sum(
+        x["status"] in {"met", "not_met"} and x["evidence"]["valid"] for x in assessed
+    )
+    hard_coverage = round(hard_decisive / len(hard), 6) if hard else 0.0
+    evidence_completeness = round(evidence_count / len(assessed), 6) if assessed else 0.0
+    # A high self-reported model confidence cannot compensate for missing evidence.
+    coverage_basis = hard_coverage if hard else evidence_completeness
+    confidence = round(confidence * coverage_basis, 6)
     result = {
         "record_id": candidate["record_id"],
         "label": label,
@@ -501,10 +541,11 @@ def validate_assessment(
         "confidence": round(confidence, 6),
         "reason": reason,
         "criteria": assessed,
-        "hard_coverage": round(hard_met / len(hard), 6) if hard else 0.0,
+        "hard_coverage": hard_coverage,
         "soft_coverage": round(soft_met / len(soft), 6) if soft else 0.0,
-        "evidence_completeness": round(evidence_count / len(assessed), 6) if assessed else 0.0,
-        "uncertainty": [w for w in warnings if "missing" in w or "no structured" in w],
+        "evidence_completeness": evidence_completeness,
+        "uncertainty": [w for w in warnings if "missing" in w or "no structured" in w]
+        + [f"{x['criterion_id']} remains uncertain" for x in assessed if x["status"] == "uncertain"],
     }
     return result, errors, warnings
 
@@ -838,12 +879,6 @@ def run(case: dict[str, Any], assessments_raw: Any) -> dict[str, Any]:
         warnings.append("output_contract fields filled as null: " + ", ".join(missing_contract))
     if errors or warnings or missing_contract:
         result["status"] = "partial"
-        result["uncertainty"].append({
-            "scope": "run",
-            "errors": list(errors),
-            "warnings": list(warnings),
-            "missing_contract_fields": list(missing_contract),
-        })
     elif not records:
         result["status"] = "empty"
     result["qa"]["missing_contract_fields"] = missing_contract
@@ -863,24 +898,20 @@ def main() -> int:
         if not isinstance(case, dict):
             raise ValueError("case JSON must be an object")
     except Exception as exc:
-        message = f"{type(exc).__name__}: {exc}"
         result = {
             "case_id": "unknown",
             "schema_version": "literature-screening-result-v1",
             "skill_version": VERSION,
             "status": "failed",
-            "error": message,
+            "error": f"{type(exc).__name__}: {exc}",
             "records": [],
             "ranking": [],
-            "sources": [],
-            "uncertainty": [{"scope": "run", "errors": [message], "warnings": []}],
+            "uncertainty": [],
             "change_log": [],
-            "qa": {"errors": [message], "warnings": [], "missing_contract_fields": []},
         }
         write_json(output, result)
-        write_json(output.with_name("qa.json"), result["qa"])
-        export_csv(output.with_name("screening.csv"), [], {})
-        return 0
+        write_json(output.with_name("qa.json"), result)
+        return 2
     assessments = None
     if args.assessments:
         try:
@@ -889,43 +920,15 @@ def main() -> int:
             assessments = None
             case = dict(case)
             case["_assessment_load_error"] = f"{type(exc).__name__}: {exc}"
-    try:
-        result = run(case, assessments)
-    except Exception as exc:
-        message = f"{type(exc).__name__}: {exc}"
-        result = {
-            "case_id": str(case.get("case_id") or case.get("id") or "unknown"),
-            "schema_version": "literature-screening-result-v1",
-            "skill_version": VERSION,
-            "status": "failed",
-            "error": message,
-            "records": [],
-            "ranking": [],
-            "sources": [],
-            "uncertainty": [{"scope": "run", "errors": [message], "warnings": []}],
-            "change_log": [],
-            "qa": {"errors": [message], "warnings": [], "missing_contract_fields": []},
-        }
-        missing_contract = ensure_contract_fields(result, contract_fields(case))
-        result["qa"]["missing_contract_fields"] = missing_contract
-        if missing_contract:
-            result["uncertainty"].append({
-                "scope": "output_contract", "errors": [],
-                "warnings": ["unavailable after run failure: " + ", ".join(missing_contract)],
-                "missing_contract_fields": list(missing_contract),
-            })
+    result = run(case, assessments)
     if case.get("_assessment_load_error"):
-        if result["status"] != "failed":
-            result["status"] = "partial"
+        result["status"] = "partial"
         result["qa"]["errors"].append(case["_assessment_load_error"])
-        result.setdefault("uncertainty", []).append({
-            "scope": "run", "errors": [case["_assessment_load_error"]], "warnings": [],
-        })
     write_json(output, result)
     write_json(output.with_name("qa.json"), result["qa"])
     rank_by_id = {item["record_id"]: item["rank"] for item in result["ranking"]}
     export_csv(output.with_name("screening.csv"), result["records"], rank_by_id)
-    return 0
+    return 0 if result["status"] in {"success", "empty"} else 1
 
 
 if __name__ == "__main__":

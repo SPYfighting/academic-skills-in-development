@@ -122,7 +122,7 @@ QA fails on dangling term/evidence/source links, malformed or duplicate stable I
 - `references/evidence-rules.md`: semantic review and evidence-strength rules.
 - Root source-only `input.json`: frozen public C02 task with no answer table.
 - Root `curation.json`: the Agent's independent first-pass semantic intermediate, without revisions.
-- Root `revision-requests.json`: the original three post-raw semantic revisions plus the v3 hash-bound Chinese-evidence augmentation (four sources, four evidence records, two evidence-scope corrections and six term-status revisions), bound to the exact input, curation and raw artifacts.
+- Root `revision-requests.json`: the original three post-raw semantic revisions, the v3 hash-bound Chinese-evidence augmentation, and the v4 T007-only completion (two additional sources, five evidence records and one pending→collected revision), all bound to the exact unchanged input, curation and raw artifacts. T007's Chinese canonical name remains an explicitly marked working translation.
 - `raw-output/`: actual first Agent C02 build with no revisions and no skip flag.
 - `cases/C01/`: frozen self-created audit input and actual output.
 - `cases/C03/input.json`: immutable legacy/sources/evidence and six requests without final answers; `cases/C03/output/`: post-review final.

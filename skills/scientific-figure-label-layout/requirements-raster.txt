@@ -1,0 +1,3 @@
+# Optional, only for built-in RGB/RGBA PNG local-font rendering.
+# The v3 validation environment used this exact version; SVG remains stdlib-only.
+Pillow==9.2.0

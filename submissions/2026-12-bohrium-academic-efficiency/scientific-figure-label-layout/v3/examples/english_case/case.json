@@ -1,0 +1,34 @@
+{
+  "case_id": "synthetic-en-001",
+  "source_image": "source.svg",
+  "output_language": "en",
+  "output_file": "corrected.svg",
+  "labels": [
+    {
+      "label_id": "L_TITLE",
+      "source_text": "Dose response",
+      "target_text": "Dose–response (p < 0.05)",
+      "region": {"x": 240, "y": 20, "width": 520, "height": 70},
+      "font": {"family": "sans-serif", "size": 30, "min_size": 18},
+      "required_substrings": ["(p < 0.05)"]
+    },
+    {
+      "label_id": "L_Y",
+      "source_text": "Response (uM)",
+      "target_text": "Concentration (µM)",
+      "region": {"x": 20, "y": 180, "width": 70, "height": 280},
+      "rotation": -90,
+      "font": {"family": "sans-serif", "size": 26, "min_size": 16}
+    }
+  ],
+  "non_target_text": [
+    {"id": "N_X", "text": "Time (min)", "language": "en"},
+    {"id": "N_CONTROL", "text": "Control", "language": "en"},
+    {"id": "N_TREATED", "text": "Treated", "language": "en"}
+  ],
+  "protected_elements": ["N_AXES", "N_BLUE_CURVE", "N_ORANGE_CURVE"],
+  "output_contract": {
+    "required_files": ["corrected.svg", "label_audit.json", "visual_review.json", "result.json"],
+    "required_result_fields": ["case_id", "status", "image_file", "outputs", "label_audit", "limitations"]
+  }
+}

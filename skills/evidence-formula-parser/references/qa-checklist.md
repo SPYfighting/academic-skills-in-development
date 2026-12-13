@@ -21,6 +21,10 @@
 - [ ] Input values are converted to SI before evaluation.
 - [ ] Dimensional mismatches, division by zero, non-finite results and tolerance failures are reported.
 - [ ] Intermediate values and evidence locations are retained.
+- [ ] Every numeric check has one executable recomputation witness with original inputs/units, SI conversions, an explicit substitution, calculation steps when evaluation completes, result, tolerance and pass status.
+- [ ] `formula_id` links resolve to real formulas; unlinked symbolic formulas state `not_recomputed`, `symbolic_only` or `insufficient_data` with a reason.
+- [ ] Division by zero, domain errors, missing values and dimensional inconsistencies never acquire fabricated numeric results or passing checks.
+- [ ] Witnesses explicitly state that deterministic recomputation is not experimental validation.
 - [ ] Missing formulas/data are not filled with zero or guessed.
 - [ ] `result.json` contains `case_id` and every real `output_contract` field.
 - [ ] QA passed for `success`; otherwise status is `partial` with reasons.

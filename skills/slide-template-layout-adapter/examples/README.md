@@ -1,6 +1,6 @@
 # Synthetic example (not an official case)
 
-`make_examples.py` creates `source_deck.pptx`, `target_template.pptx`, `synthetic_figure.png`, and `case.json` in a runtime work directory. The six-slide source has a cover, long title, numeric/unit text, figure and caption, limitations, final slide, per-slide sources, uncertainty statements, and distinct speaker notes. It deliberately uses direct red Arial formatting against a different target layout style, plus bold/italic/underline, H2O subscript, E = mc2 superscript, a Symbol-font exception, and an auxiliary plain text box. All scientific-looking content is explicitly synthetic.
+`make_examples.py` creates `source_deck.pptx`, `target_template.pptx`, `synthetic_figure.png`, and `case.json` in a runtime work directory. The six-slide source has a cover, long title, a 3×3 editable table with numeric values, a native picture and caption, direct Arial/red formatting, limitations, a final-slide local footer, per-slide sources, uncertainty statements, and distinct speaker notes. The source is 10×7.5 inches while the target is wider, making implicit object rescaling observable. All scientific-looking content is explicitly synthetic.
 
 The binary files are generated locally and are **not** included in the text-only submission package.
 

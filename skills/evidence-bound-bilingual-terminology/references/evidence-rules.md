@@ -25,7 +25,7 @@
 - **细胞聚类 / cell clustering**：计算分组不自动等于已验证细胞类型；SC3 默认不进行归一化或批次校正。
 - **标记基因 / marker gene**：SC3 阈值是方法设定而非通用标准；候选 cluster marker 不自动成为跨组织通用谱系标记。
 - **细胞类型注释 / cell type annotation**：与无标签聚类不同；参考注释依赖参考数据覆盖与特性，未知类型不应被强行分配。
-- **细胞类型本体标识符 / cell type ontology identifier**：本任务来源没有提供定义和映射证据，保留 pending/missing。
+- **细胞本体标识符 / Cell Ontology identifier**：v4 根 C02 已有原始映射论文、官方中文配套材料及权威综述支持，含 `CL:0002063` 实例，转 collected；中文规范名是工作译名，E007B 只支持 `zh_context`。它不同于自由文本名称、聚类或标签迁移；CL 与 Cell Taxonomy 标识不得混称。C01/C03 的历史输入仍保留原 pending 决策。
 
 ## 4. 修订与维护
 

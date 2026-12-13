@@ -7,7 +7,7 @@
       "verdict": "应保留",
       "contextual_function": "界定研究概念与观察边界",
       "evidence": ["original.md#L1-L1"],
-      "handling_direction": "保护定义内容及其可观察边界，不作改写"
+      "handling_direction": "保留：保护定义内容及其可观察边界，不作改写"
     },
     {
       "candidate_id": "LOCAL-2",
@@ -16,7 +16,7 @@
       "verdict": "应修改",
       "contextual_function": "当前语境中未承担证据或结论边界功能",
       "evidence": ["original.md#L2-L2"],
-      "handling_direction": "仅清理空泛强调，不补写新的结论或证据"
+      "handling_direction": "微调：仅清理空泛强调，不补写新的结论、证据或改变原有语气"
     }
   ],
   "status": "success",

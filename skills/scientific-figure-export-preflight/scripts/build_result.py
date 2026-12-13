@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from contract import field_value, get_case_id, get_output_contract, load_json, required_result_fields, write_json
+from lineage import result_payload
 
 
 def parse_overrides(items):
@@ -36,14 +37,8 @@ def main(argv=None):
     preflight_path = output_dir / "preflight.json"
     preflight = load_json(preflight_path) if preflight_path.is_file() else {"all_pass": False, "metrics": [], "limitations": ["preflight.json missing"]}
     overrides = parse_overrides(args.field)
-    limitations = list(args.limitation) + list(preflight.get("limitations", []))
-    status = "success" if preflight.get("all_pass") and not limitations else "partial"
-    result = {
-        "case_id": get_case_id(case), "status": status,
-        "output_file": preflight.get("file"), "outputs": [preflight.get("file"), "preflight.json", "result.json"],
-        "preflight": "preflight.json", "all_pass": bool(preflight.get("all_pass")),
-        "limitations": limitations,
-    }
+    result = result_payload(get_case_id(case), output_dir, preflight, args.limitation)
+    limitations = result["limitations"]
     missing = []
     for field in required_result_fields(get_output_contract(case)):
         _, present = field_value(result, field)

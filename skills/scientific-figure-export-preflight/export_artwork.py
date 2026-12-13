@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path, PurePosixPath
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
+from lineage import result_payload, resolve_input_file, write_run_manifest
 from preflight import requirement_view, run_preflight
 
 
@@ -112,6 +115,41 @@ def configure_figure(figure, req):
         matplotlib.rcParams["ps.fonttype"] = 42
 
 
+def export_editable_svg(figure, output_path):
+    """Save the same Figure as text-preserving, independently editable SVG."""
+    import matplotlib
+
+    output_path = Path(output_path)
+    if output_path.suffix.lower() != ".svg":
+        raise ValueError("editable_source must use the .svg extension")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    previous = matplotlib.rcParams["svg.fonttype"]
+    try:
+        matplotlib.rcParams["svg.fonttype"] = "none"
+        figure.savefig(output_path, format="svg", metadata={"Date": None})
+    finally:
+        matplotlib.rcParams["svg.fonttype"] = previous
+
+
+def export_derived_statistics(figure, output_path):
+    """Persist statistics supplied by the plotting script, never recompute them here."""
+    rows = getattr(figure, "derived_statistics", None)
+    if rows is None:
+        return False
+    if not isinstance(rows, list) or not rows or not all(isinstance(row, dict) for row in rows):
+        raise ValueError("figure.derived_statistics must be a non-empty list of dictionaries")
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fields = list(rows[0])
+    if any(list(row) != fields for row in rows):
+        raise ValueError("derived_statistics rows must have identical columns")
+    with output_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    return True
+
+
 def export_figure(figure, output_path, req, raw):
     import matplotlib
 
@@ -162,7 +200,7 @@ def main(argv=None):
         return 1
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / req["file_name"]
+    output_path = safe_output_path(output_dir, req["file_name"])
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -171,16 +209,33 @@ def main(argv=None):
             raise ValueError("plotting script must define make_figure()")
         figure = module.make_figure()
         configure_figure(figure, req)
+
+        # A declared raw-data input is hashed and copied byte-for-byte before export.
+        raw_data = resolve_input_file(args.requirements, req.get("data_file"))
+        raw_snapshot = None
+        if raw_data is not None:
+            suffix = raw_data.suffix.lower() or ".csv"
+            raw_snapshot = req.get("data_snapshot") or ("source_data" + suffix)
+            snapshot_path = safe_output_path(output_dir, raw_snapshot)
+            snapshot_path.parent.mkdir(parents=True, exist_ok=True)
+            if raw_data != snapshot_path.resolve():
+                shutil.copyfile(raw_data, snapshot_path)
+
+        # Both editable source and delivery export come from this exact Figure object.
+        editable_source = req.get("editable_source") or (output_path.stem + ".source.svg")
+        editable_path = safe_output_path(output_dir, editable_source)
+        export_editable_svg(figure, editable_path)
+        derived_statistics = req.get("derived_statistics") or "derived_statistics.csv"
+        derived_path = safe_output_path(output_dir, derived_statistics)
+        if not export_derived_statistics(figure, derived_path):
+            derived_statistics = None
         export_figure(figure, output_path, req, raw)
+        write_run_manifest(output_dir, args.requirements, args.plotting_script, raw_data,
+                           raw_snapshot, editable_source, derived_statistics, req["file_name"])
         preflight = run_preflight(output_path, raw)
         write_json(output_dir / "preflight.json", preflight)
-        result = {
-            "case_id": str(raw.get("case_id", raw.get("caseId", "unknown-case"))),
-            "status": "success" if preflight["all_pass"] else "partial",
-            "output_file": req["file_name"], "outputs": [req["file_name"], "preflight.json", "result.json"],
-            "preflight": "preflight.json", "all_pass": preflight["all_pass"],
-            "limitations": preflight.get("limitations", []),
-        }
+        result = result_payload(raw.get("case_id", raw.get("caseId", "unknown-case")),
+                                output_dir, preflight)
         write_json(output_dir / "result.json", result)
         print(json.dumps({"ok": True, "output": str(output_path), "all_pass": preflight["all_pass"],
                           "failed_metrics": [item["name"] for item in preflight["metrics"] if not item["pass"]]},

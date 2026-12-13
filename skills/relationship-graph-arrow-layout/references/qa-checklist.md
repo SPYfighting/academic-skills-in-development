@@ -18,6 +18,9 @@
 - Target orientation is satisfied.
 - Every node and label is inside the canvas.
 - Arrowheads/T-bars are visible and touch the intended node.
+- Every route start equals its `source_port` on the original source node; every route end equals its `target_port` on the original target node. Port side/offset and coordinates agree with current node geometry; no stale, orphaned, or swapped endpoint is accepted.
+- After a node move/resize, all incident port coordinates and route endpoints move with it; a label-only move leaves both endpoints unchanged. Self-loop source/target ports are distinct.
+- For SVG, node geometry and polyline points match the layout; one-way arrows have only an end marker, while bidirectional routes have correctly oriented start and end markers.
 - Connectors do not pass through labels or unrelated nodes.
 - Multihop, feedback, same-level, and parallel edges stay in their assigned lanes inside the canvas; no route point or segment enters a node interior.
 - Edge labels use the shared `label_position`/`label_bbox`; overlap warnings remain non-blocking but must be visually resolved or disclosed.

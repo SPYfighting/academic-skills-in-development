@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Prepare, canvas-lock locally render, and validate exact figure label edits.
 
-The v1 per-label contract is unchanged. The only v2 intervention is replacing
-whole-image generative editing with deterministic local text/vector rendering.
-Every final image must pass an independent canvas and non-target audit.
+The v1 per-label contract and v2 SVG path are unchanged. The only v3 intervention
+is deterministic local-font text drawing inside explicit raster target boxes.
+Every final image must pass an independent canvas, color-mode, and non-target audit.
 """
 from __future__ import annotations
 
@@ -105,6 +105,23 @@ def _source(case, input_dir):
     return path
 
 
+def _local_font(value, input_dir, label_id):
+    """Resolve an explicitly supplied local font; never download or substitute one."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise LabelError("label " + label_id + " font path must be a nonempty string")
+    path = Path(value)
+    if not path.is_absolute():
+        path = Path(input_dir) / path
+    path = path.resolve()
+    if not path.is_file() or path.stat().st_size == 0:
+        raise LabelError("label " + label_id + " local font is missing or empty: " + value)
+    if path.suffix.lower() not in {".ttf", ".otf", ".ttc"}:
+        raise LabelError("label " + label_id + " local font must be TTF, OTF, or TTC")
+    return str(path)
+
+
 def _image_size(path):
     data = path.read_bytes()
     if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
@@ -204,6 +221,13 @@ def normalize_case(case, input_dir):
             "rotation": rotation, "background": str(raw.get("background", "#ffffff")),
             "required_substrings": required,
         }
+        font_path = _local_font(_first(font, ("path", "file", "font_path"), raw.get("font_path")),
+                                input_dir, label_id)
+        if font_path is not None:
+            # Optional raster-only field: existing SVG manifests remain byte-for-byte
+            # equivalent after normalization when no local font path was supplied.
+            record["font"]["path"] = font_path
+            record["font"]["sha256"] = sha256(Path(font_path))
         labels.append(record)
         for lang in selected:
             text = target if isinstance(target, str) else target.get(lang)
@@ -399,7 +423,7 @@ def prepare(args):
         "case_id": manifest["case_id"], "source_image": manifest["source_image"],
         "source_sha256": manifest["source_sha256"], "output_file": manifest["output_file"],
         "prompt_file": "generation_prompt.md", "output_language": manifest["output_language"],
-        "tool_contract": "Use deterministic local text/vector rendering on the locked source canvas. SVG is built in; raster requires an available deterministic editor. Reject whole-image generation/replacement. Record final deterministic tool and source/output hashes; validate independently checks canvas dimensions and non-target SVG objects or PNG pixels.",
+        "tool_contract": "Use deterministic local text/vector rendering on the locked source canvas. SVG is built in. RGB/RGBA PNG is built in when Pillow and an explicit readable local TTF/OTF/TTC font path are available; only declared target boxes may change and source color mode is preserved. JPEG is refused because ordinary re-encoding cannot guarantee unchanged non-target pixels. Reject whole-image generation/replacement. Record final deterministic tool, font/source/output hashes; validate independently checks canvas dimensions, color mode, and non-target SVG objects or PNG pixels.",
         "budget": {"max_model_requests": 64, "max_seconds": 900, "max_tokens_per_response": 16384},
     })
     print(json.dumps({"ok": True, "case_id": manifest["case_id"], "labels": len(manifest["labels"]),
@@ -695,7 +719,7 @@ def _validate_provenance(manifest, runs_path, digest, synthetic):
     generative_final = [run for run in runs if isinstance(run, dict) and run.get("synthetic") is False and
                         run.get("tool_type") == "harness-image" and run.get("output_sha256") == digest]
     if generative_final:
-        errors.append("generative whole-image output cannot be the final v2 artifact")
+        errors.append("generative whole-image output cannot be the final artifact")
     if not matching:
         errors.append("no deterministic final local-render run binds source/final hashes and forbids whole-image replacement")
     return errors, matching
@@ -800,7 +824,11 @@ def validate(args):
                     errors.append("non-target sidecar differs from actual SVG text nodes: " + sidecar_key)
         records = svg_records
     elif digest and sidecar and sidecar.get("method") != "agent-visual-transcription":
-        errors.append("raster labels require agent-visual-transcription after opening the actual image")
+        # A synthetic fixture may validate its exact render-command binding. An
+        # official raster result still requires inspection and visual transcription;
+        # renderer-supplied expected text must never masquerade as observed OCR.
+        if not (synthetic and sidecar.get("method") == "deterministic-raster-command"):
+            errors.append("official raster labels require agent-visual-transcription after opening the actual image")
     if not digest:
         records = []  # Never accept a stale sidecar when no actual image can be hashed.
 
@@ -811,7 +839,7 @@ def validate(args):
 
     gate_enabled = not args.disable_label_gate
     non_target_audit = {
-        "method": "actual-svg-dom" if digest and svg_records is not None else ("agent-visual-review" if digest else "unavailable"),
+        "method": "actual-svg-dom" if digest and svg_records is not None else ("outside-target-pixel-diff" if digest else "unavailable"),
         "pass": (not non_target_errors) if digest and svg_records is not None else None,
         "records": non_target_audits, "unexpected_records": non_target_svg["unexpected_records"] if digest and svg_records is not None else [],
         "errors": non_target_errors,
@@ -820,7 +848,7 @@ def validate(args):
         label_errors, audits = compare_labels(manifest, records)
         errors.extend(label_errors)
         audit = {"gate_enabled": True,
-                 "method": "actual-svg-dom" if digest and svg_records is not None else ("agent-visual-transcription" if digest else "unavailable"),
+                 "method": "actual-svg-dom" if digest and svg_records is not None else ((sidecar or {}).get("method") if digest else "unavailable"),
                  "image_sha256": digest, "pass": not label_errors and not non_target_errors, "records": audits,
                  "errors": label_errors + non_target_errors, "non_target_text": non_target_audit}
     else:

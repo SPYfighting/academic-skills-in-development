@@ -8,7 +8,7 @@
   "change_log": [
     {
       "action": "validated assessments, grouped duplicates, ranked canonical records",
-      "version": "1.1.0"
+      "version": "1.2.0"
     }
   ],
   "criteria": [
@@ -95,29 +95,29 @@
       "label": "include_indirect",
       "rank": 2,
       "record_id": "demo-2",
-      "score": 99.0,
+      "score": 90.33333,
       "score_components": {
-        "confidence": 0.8,
-        "evidence_completeness": 1.0,
+        "confidence": 0.4,
+        "evidence_completeness": 0.333333,
         "hard_coverage": 0.5,
         "soft_coverage": 0.0,
         "tier": 1
       },
-      "tie_group": "26d4a3284897"
+      "tie_group": "bc82aca09349"
     },
     {
       "label": "exclude",
       "rank": 3,
       "record_id": "demo-3",
-      "score": 49.9,
+      "score": 56.56667,
       "score_components": {
         "confidence": 0.98,
-        "evidence_completeness": 1.0,
-        "hard_coverage": 0.5,
+        "evidence_completeness": 0.666667,
+        "hard_coverage": 1.0,
         "soft_coverage": 0.0,
         "tier": 3
       },
-      "tie_group": "580ab95ec7e6"
+      "tie_group": "beb9a1cd1916"
     }
   ],
   "records": [
@@ -134,6 +134,16 @@
           "evidence": {
             "field": "abstract",
             "field_known": true,
+            "locator": {
+              "all_starts": [
+                12
+              ],
+              "end": 35,
+              "field": "abstract",
+              "record_id": "demo-1",
+              "start": 12,
+              "unit": "unicode_codepoint"
+            },
             "quote": "adults with condition X",
             "valid": true
           },
@@ -146,6 +156,16 @@
           "evidence": {
             "field": "abstract",
             "field_known": true,
+            "locator": {
+              "all_starts": [
+                49
+              ],
+              "end": 79,
+              "field": "abstract",
+              "record_id": "demo-1",
+              "start": 49,
+              "unit": "unicode_codepoint"
+            },
             "quote": "outcome Y after intervention A",
             "valid": true
           },
@@ -158,6 +178,16 @@
           "evidence": {
             "field": "title",
             "field_known": true,
+            "locator": {
+              "all_starts": [
+                2
+              ],
+              "end": 18,
+              "field": "title",
+              "record_id": "demo-1",
+              "start": 2,
+              "unit": "unicode_codepoint"
+            },
             "quote": "controlled study",
             "valid": true
           },
@@ -222,13 +252,23 @@
         "Example Bob"
       ],
       "canonical": true,
-      "confidence": 0.8,
+      "confidence": 0.4,
       "criteria": [
         {
           "criterion_id": "C1",
           "evidence": {
             "field": "abstract",
             "field_known": true,
+            "locator": {
+              "all_starts": [
+                63
+              ],
+              "end": 74,
+              "field": "abstract",
+              "record_id": "demo-2",
+              "start": 63,
+              "unit": "unicode_codepoint"
+            },
             "quote": "condition X",
             "valid": true
           },
@@ -241,6 +281,16 @@
           "evidence": {
             "field": "abstract",
             "field_known": true,
+            "locator": {
+              "all_starts": [
+                23
+              ],
+              "end": 37,
+              "field": "abstract",
+              "record_id": "demo-2",
+              "start": 23,
+              "unit": "unicode_codepoint"
+            },
             "quote": "intervention A",
             "valid": true
           },
@@ -253,6 +303,16 @@
           "evidence": {
             "field": "title",
             "field_known": true,
+            "locator": {
+              "all_starts": [
+                0
+              ],
+              "end": 6,
+              "field": "title",
+              "record_id": "demo-2",
+              "start": 0,
+              "unit": "unicode_codepoint"
+            },
             "quote": "Review",
             "valid": true
           },
@@ -262,7 +322,7 @@
         }
       ],
       "doi": "10.0000/demo2",
-      "evidence_completeness": 1.0,
+      "evidence_completeness": 0.333333,
       "hard_coverage": 0.5,
       "input_index": 2,
       "label": "include_indirect",
@@ -293,10 +353,10 @@
       },
       "reason": "Relevant background review, not a primary study of the specified population.",
       "record_id": "demo-2",
-      "score": 99.0,
+      "score": 90.33333,
       "score_components": {
-        "confidence": 0.8,
-        "evidence_completeness": 1.0,
+        "confidence": 0.4,
+        "evidence_completeness": 0.333333,
         "hard_coverage": 0.5,
         "soft_coverage": 0.0,
         "tier": 1
@@ -304,11 +364,14 @@
       "semantic_role": "include_indirect",
       "soft_coverage": 0.0,
       "source": "synthetic",
-      "tie_group": "26d4a3284897",
+      "tie_group": "bc82aca09349",
       "tier": 1,
       "title": "Review of interventions for condition X",
       "type": "",
-      "uncertainty": [],
+      "uncertainty": [
+        "C1 remains uncertain",
+        "S1 remains uncertain"
+      ],
       "year": 2023
     },
     {
@@ -324,6 +387,16 @@
           "evidence": {
             "field": "abstract",
             "field_known": true,
+            "locator": {
+              "all_starts": [
+                0
+              ],
+              "end": 16,
+              "field": "abstract",
+              "record_id": "demo-3",
+              "start": 0,
+              "unit": "unicode_codepoint"
+            },
             "quote": "Neonatal animals",
             "valid": true
           },
@@ -336,6 +409,16 @@
           "evidence": {
             "field": "abstract",
             "field_known": true,
+            "locator": {
+              "all_starts": [
+                26
+              ],
+              "end": 40,
+              "field": "abstract",
+              "record_id": "demo-3",
+              "start": 26,
+              "unit": "unicode_codepoint"
+            },
             "quote": "intervention A",
             "valid": true
           },
@@ -348,6 +431,16 @@
           "evidence": {
             "field": "title",
             "field_known": true,
+            "locator": {
+              "all_starts": [
+                18
+              ],
+              "end": 34,
+              "field": "title",
+              "record_id": "demo-3",
+              "start": 18,
+              "unit": "unicode_codepoint"
+            },
             "quote": "neonatal animals",
             "valid": true
           },
@@ -357,8 +450,8 @@
         }
       ],
       "doi": "10.0000/demo3",
-      "evidence_completeness": 1.0,
-      "hard_coverage": 0.5,
+      "evidence_completeness": 0.666667,
+      "hard_coverage": 1.0,
       "input_index": 3,
       "label": "exclude",
       "metadata_limitations": [],
@@ -388,28 +481,30 @@
       },
       "reason": "Population is neonatal animals, not adults with condition X.",
       "record_id": "demo-3",
-      "score": 49.9,
+      "score": 56.56667,
       "score_components": {
         "confidence": 0.98,
-        "evidence_completeness": 1.0,
-        "hard_coverage": 0.5,
+        "evidence_completeness": 0.666667,
+        "hard_coverage": 1.0,
         "soft_coverage": 0.0,
         "tier": 3
       },
       "semantic_role": "exclude",
       "soft_coverage": 0.0,
       "source": "synthetic",
-      "tie_group": "580ab95ec7e6",
+      "tie_group": "beb9a1cd1916",
       "tier": 3,
       "title": "Intervention A in neonatal animals",
       "type": "",
-      "uncertainty": [],
+      "uncertainty": [
+        "S1 remains uncertain"
+      ],
       "year": 2024
     }
   ],
   "research_question": "In adults with condition X, does intervention A improve outcome Y?",
   "schema_version": "literature-screening-result-v1",
-  "skill_version": "1.1.0",
+  "skill_version": "1.2.0",
   "sources": [
     "synthetic"
   ],
@@ -433,16 +528,30 @@
       "label": "include_indirect",
       "rank": 2,
       "record_id": "demo-2",
-      "score": 99.0,
+      "score": 90.33333,
       "score_components": {
-        "confidence": 0.8,
-        "evidence_completeness": 1.0,
+        "confidence": 0.4,
+        "evidence_completeness": 0.333333,
         "hard_coverage": 0.5,
         "soft_coverage": 0.0,
         "tier": 1
       },
-      "tie_group": "26d4a3284897"
+      "tie_group": "bc82aca09349"
     }
   ],
-  "uncertainty": []
+  "uncertainty": [
+    {
+      "reasons": [
+        "C1 remains uncertain",
+        "S1 remains uncertain"
+      ],
+      "record_id": "demo-2"
+    },
+    {
+      "reasons": [
+        "S1 remains uncertain"
+      ],
+      "record_id": "demo-3"
+    }
+  ]
 }

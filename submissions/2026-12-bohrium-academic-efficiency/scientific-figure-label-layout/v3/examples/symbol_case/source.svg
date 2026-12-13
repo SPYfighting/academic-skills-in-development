@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+  <rect width="1000" height="560" fill="white"/>
+  <text x="500" y="30" text-anchor="middle" font-size="18">Synthetic symbols</text>
+  <rect x="100" y="45" width="800" height="440" fill="#fafcff" stroke="#456" stroke-width="2"/>
+  <text x="500" y="100" text-anchor="middle" font-size="30">alpha = 0.05; beta = 0.20</text>
+  <text x="500" y="270" text-anchor="middle" font-size="30">ug m-2 s-1 at 25 C</text>
+  <text x="500" y="440" text-anchor="middle" font-size="30">H2O; 10-6 mol L-1</text>
+</svg>

@@ -13,13 +13,15 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from contract import load_json, write_json
 from deck_plan import infer_input_dir, validate_plan
-from paper_coverage import assess_paper_coverage, write_coverage_outputs
 from pptx import Presentation
-from pptx.enum.shapes import PP_PLACEHOLDER
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE, PP_PLACEHOLDER
+from pptx.enum.text import MSO_ANCHOR
 from pptx.util import Pt
 
 SLUG = "evidence-guided-academic-slides"
-TAG = "evidence-guided-academic-slides-v1.2.0"
+TAG = "evidence-guided-academic-slides-v1.3.0"
+CLAIM_SHAPE_NAME = "EvidenceClaim"
 
 
 def _placeholder_types(shape):
@@ -92,6 +94,75 @@ def _add_textbox(slide, left, top, width, height, text, size=24):
     return box
 
 
+def _estimated_lines(texts, width_pt, font_size):
+    chars_per_line = max(1, int(width_pt / (font_size * 0.48)))
+    return sum(max(1, math.ceil(len(str(text)) / chars_per_line)) for text in texts)
+
+
+def _fit_font_size(texts, width, height, preferred=22, minimum=12, paragraph_space=4):
+    """Choose a readable size without dropping or rewriting any source text."""
+    width_pt, height_pt = max(1.0, width / 12700.0), max(1.0, height / 12700.0)
+    for size in range(int(preferred), int(minimum) - 1, -1):
+        lines = _estimated_lines(texts, width_pt, size)
+        required = lines * size * 1.2 + max(0, len(texts) - 1) * paragraph_space
+        if required <= height_pt:
+            return size
+    return int(minimum)
+
+
+def _format_text_shape(shape, texts, style=None, preferred=22, minimum=12, bold=None, color=None):
+    style = style or {}
+    size = _fit_font_size(texts, shape.width, shape.height, preferred, minimum)
+    text_frame = shape.text_frame
+    text_frame.word_wrap = True
+    text_frame.margin_left = text_frame.margin_right = Pt(7)
+    text_frame.margin_top = text_frame.margin_bottom = Pt(5)
+    for paragraph in text_frame.paragraphs:
+        paragraph.space_after = Pt(4)
+        paragraph.line_spacing = 1.05
+        for run in paragraph.runs:
+            run.font.name = style.get("name")
+            run.font.size = Pt(size)
+            run.font.bold = style.get("bold") if bold is None else bold
+            run.font.italic = style.get("italic")
+            if color is not None:
+                run.font.color.rgb = color
+    return size
+
+
+def _set_claim(shape, text):
+    """Keep the visible conclusion synchronized during v1-compatible local edits."""
+    style = _capture_style(shape)
+    shape.text_frame.text = str(text)
+    _apply_style(shape, style)
+    return style
+
+
+def _add_claim_band(slide, page, left, top, width, height, style, preferred_size):
+    band = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, top, width, height)
+    band.name = CLAIM_SHAPE_NAME
+    band.fill.solid()
+    band.fill.fore_color.rgb = RGBColor(234, 242, 248)
+    band.line.color.rgb = RGBColor(184, 207, 224)
+    band.line.width = Pt(0.8)
+    band.text_frame.text = page["claim"]
+    band.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    size = _format_text_shape(band, [page["claim"]], style, preferred=preferred_size,
+                              minimum=15, bold=True, color=RGBColor(25, 55, 78))
+    return band, size
+
+
+def _density_profile(page):
+    bullets = [str(item) for item in page["bullets"]]
+    return {
+        "claim_characters": len(page["claim"]),
+        "bullet_characters": sum(len(item) for item in bullets),
+        "bullet_count": len(bullets),
+        "explicit_line_breaks": sum(item.count("\n") for item in bullets),
+        "has_source_figure": bool(page.get("figure_path")),
+    }
+
+
 def _layout_for(prs, page, template_mode):
     layouts = prs.slide_layouts
     if page.get("figure_path"):
@@ -138,15 +209,25 @@ def _fit_source_picture(picture, image_path, left, top, width, height):
 
 
 def _fill_slide(slide, page, prs, template_mode, page_number, warnings, template_styles=None):
+    """Organize one unchanged evidence-backed page as conclusion / key values / source figure."""
     template_styles = template_styles or {}
+    density = _density_profile(page)
     title_shape = next((shape for shape in slide.shapes if _is_title(shape)), None)
     body_shape = next((shape for shape in slide.shapes if _is_body(shape)), None)
     picture_shape = next((shape for shape in slide.shapes if _is_picture(shape)), None)
+    width, height = prs.slide_width, prs.slide_height
+    left, content_width = int(width * 0.065), int(width * 0.87)
+    title_top, title_height = int(height * 0.05), int(height * 0.115)
+    claim_top = int(height * 0.19)
+    claim_fraction = 0.105 if density["claim_characters"] <= 85 else 0.135 if density["claim_characters"] <= 180 else 0.17
+    claim_height = int(height * claim_fraction)
+    content_top = claim_top + claim_height + int(height * 0.035)
+    content_height = int(height * 0.91) - content_top
+
     if title_shape is None:
         warnings.append({"type": "placeholder_fallback", "placeholder": "title", "page": page_number,
                          "fallback": "editable textbox; template compliance partial"})
-        title_shape = _add_textbox(slide, prs.slide_width * 0.08, prs.slide_height * 0.08,
-                                   prs.slide_width * 0.84, prs.slide_height * 0.18, page["title"], 28)
+        title_shape = _add_textbox(slide, left, title_top, content_width, title_height, page["title"], 28)
     else:
         before, after = _set_title(title_shape, page["title"])
         if before is None and template_styles.get("title"):
@@ -154,11 +235,31 @@ def _fill_slide(slide, page, prs, template_mode, page_number, warnings, template
             after = _style_signature(title_shape)
         if before is not None and before != after:
             warnings.append({"type": "typography", "placeholder": "title", "page": page_number})
+    title_shape.left, title_shape.top = left, title_top
+    title_shape.width, title_shape.height = content_width, title_height
+    title_style = template_styles.get("title") or _capture_style(title_shape) or {}
+    title_size = title_style.get("size").pt if title_style.get("size") else 30
+    title_size = _format_text_shape(title_shape, [page["title"]], title_style,
+                                    preferred=min(32, int(title_size)), minimum=20,
+                                    bold=True, color=RGBColor(25, 55, 78))
+
+    body_style = template_styles.get("body") or _capture_style(body_shape) or {}
+    claim_style = dict(body_style)
+    claim_style["bold"] = True
+    claim_preferred = 24 if density["claim_characters"] <= 85 else 21
+    _, claim_size = _add_claim_band(slide, page, left, claim_top, content_width, claim_height,
+                                    claim_style, claim_preferred)
+
+    figure_fraction = 0.0
+    if page.get("figure_path"):
+        figure_fraction = 0.45 if density["bullet_characters"] <= 160 else 0.40 if density["bullet_characters"] <= 340 else 0.35
+    gap = int(width * 0.035)
+    figure_width = int(content_width * figure_fraction)
+    body_width = content_width - figure_width - (gap if figure_width else 0)
     if body_shape is None:
         warnings.append({"type": "placeholder_fallback", "placeholder": "body", "page": page_number,
                          "fallback": "editable textbox; template compliance partial"})
-        body_shape = _add_textbox(slide, prs.slide_width * 0.08, prs.slide_height * 0.32,
-                                  prs.slide_width * 0.84, prs.slide_height * 0.55,
+        body_shape = _add_textbox(slide, left, content_top, body_width, content_height,
                                   "\n".join(str(item) for item in page["bullets"]), 22)
     else:
         before, after = _set_bullets(body_shape, page["bullets"])
@@ -167,22 +268,35 @@ def _fill_slide(slide, page, prs, template_mode, page_number, warnings, template
             after = _style_signature(body_shape)
         if before is not None and before != after:
             warnings.append({"type": "typography", "placeholder": "body", "page": page_number})
-    if page.get("figure_path") and body_shape is not None:
-        body_shape.left, body_shape.top = int(prs.slide_width * 0.08), int(prs.slide_height * 0.32)
-        body_shape.width, body_shape.height = int(prs.slide_width * 0.52), int(prs.slide_height * 0.55)
-        title_shape.left, title_shape.top = int(prs.slide_width * 0.08), int(prs.slide_height * 0.08)
-        title_shape.width, title_shape.height = int(prs.slide_width * 0.84), int(prs.slide_height * 0.22)
+    body_shape.left, body_shape.top = left, content_top
+    body_shape.width, body_shape.height = body_width, content_height
+    body_style = template_styles.get("body") or _capture_style(body_shape) or {}
+    original_body_size = body_style.get("size").pt if body_style.get("size") else 22
+    body_preferred = min(23, int(original_body_size))
+    if density["bullet_characters"] > 340 or density["bullet_count"] > 5:
+        body_preferred = min(body_preferred, 20)
+    body_size = _format_text_shape(body_shape, [str(item) for item in page["bullets"]], body_style,
+                                   preferred=body_preferred, minimum=12, color=RGBColor(35, 47, 56))
+
+    picture_size = None
     if page.get("figure_path"):
-        left, top = int(prs.slide_width * 0.62), int(prs.slide_height * 0.32)
-        width, height = int(prs.slide_width * 0.32), int(prs.slide_height * 0.48)
+        figure_left = left + body_width + gap
+        figure_top, figure_height = content_top, content_height
         if picture_shape is not None:
             picture = picture_shape.insert_picture(str(page["figure_path"]))
         else:
             warnings.append({"type": "placeholder_fallback", "placeholder": "picture", "page": page_number,
                              "fallback": "source image inserted as editable picture; template compliance partial"})
-            picture = slide.shapes.add_picture(str(page["figure_path"]), left, top, width=width)
-        _fit_source_picture(picture, str(page["figure_path"]), left, top, width, height)
+            picture = slide.shapes.add_picture(str(page["figure_path"]), figure_left, figure_top, width=figure_width)
+        _fit_source_picture(picture, str(page["figure_path"]), figure_left, figure_top, figure_width, figure_height)
+        picture_size = {"left": int(picture.left), "top": int(picture.top),
+                        "width": int(picture.width), "height": int(picture.height)}
     slide.notes_slide.notes_text_frame.text = page["notes"]
+    return {"page": page_number, "page_id": page.get("page_id", f"p{page_number}"),
+            "organization": "core_conclusion/key_values/source_figure", "density": density,
+            "title_font_pt": title_size, "claim_font_pt": claim_size, "body_font_pt": body_size,
+            "figure_width_fraction": round(figure_fraction, 3), "figure_bounds": picture_size,
+            "source_text_preserved": True, "evidence_quotes_stacked_on_slide": False}
 
 
 def _shape_bounds_ok(prs):
@@ -221,23 +335,19 @@ def file_sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def evidence_document(case_id, mapping, coverage=None):
-    document = {"schema_version": "page-evidence-cards/v1", "skill": SLUG, "tag": TAG, "case_id": case_id,
-                "claim_gate": "v1-evidence-card-claim-gate", "pages": mapping}
-    if coverage is not None:
-        document["paper_coverage"] = coverage
-        document["coverage_summary"] = coverage.get("summary", {})
-    return document
+def evidence_document(case_id, mapping):
+    return {"schema_version": "page-evidence-cards/v1", "skill": SLUG, "tag": TAG, "case_id": case_id,
+            "claim_gate": "v1-evidence-card-claim-gate", "pages": mapping}
 
 
-def write_evidence_outputs(output_dir, case_id, mapping, evidence_index_path, coverage=None):
+def write_evidence_outputs(output_dir, case_id, mapping, evidence_index_path):
     output_dir = Path(output_dir)
     evidence_index_path = Path(evidence_index_path)
     shutil.copy2(evidence_index_path, output_dir / "evidence_index.json")
     manifest_path = evidence_index_path.parent / "figure_manifest.json"
     if manifest_path.is_file():
         shutil.copy2(manifest_path, output_dir / "figure_manifest.json")
-    write_json(output_dir / "evidence_map.json", evidence_document(case_id, mapping, coverage))
+    write_json(output_dir / "evidence_map.json", evidence_document(case_id, mapping))
     md = ["# Page-level evidence cards", "", "Synthetic or official status is inherited from the input; these cards do not certify scientific quality.", ""]
     for item in mapping:
         md.extend([f"## Page {item['page']} — {item['page_id']}", "", f"Claim: {item['claim']}", "",
@@ -257,19 +367,11 @@ def build(plan_path, evidence_index_path, output_dir, template_path=None, starti
     figure_manifest = load_json(Path(evidence_index_path).parent / "figure_manifest.json")
     input_dir = infer_input_dir(plan_path, evidence_index_path)
     errors, warnings, mapping = validate_plan(plan, evidence_index, input_dir, figure_manifest)
-    coverage = assess_paper_coverage(plan, evidence_index)
-    for page_map in mapping:
-        role = str(page_map.get("slide_role", "")).lower()
-        if role in coverage["sections"]:
-            page_map["paper_section"] = role
-            page_map["coverage_status"] = coverage["sections"][role]["status"]
     write_json(output_dir / "plan_validation.json", {"ok": not errors, "validation_mode": "v1-evidence-card-claim-gate",
-                                                     "errors": errors, "warnings": warnings + coverage["warnings"],
-                                                     "evidence_map": mapping, "paper_coverage": coverage})
+                                                     "errors": errors, "warnings": warnings, "evidence_map": mapping})
     if errors:
         raise ValueError("; ".join(errors))
     authoritative_case_id = str(evidence_index.get("case_id") or plan.get("case_id") or "unknown-case")
-    coverage = write_coverage_outputs(output_dir, authoritative_case_id, coverage)
     if str(plan.get("case_id", "")) != authoritative_case_id:
         warnings.append({"type": "case_id_mismatch", "plan_case_id": plan.get("case_id"),
                          "authoritative_case_id": authoritative_case_id})
@@ -290,19 +392,19 @@ def build(plan_path, evidence_index_path, output_dir, template_path=None, starti
         prs, template_styles = Presentation(), {}
     if starting_deck and len(prs.slides) > len(plan["pages"]):
         raise ValueError("starting deck has more slides than plan; isolate extras before saving")
-    changes = []
+    changes, visual_organization = [], []
     for index, page in enumerate(plan["pages"]):
         if index < len(prs.slides):
             slide, action = prs.slides[index], "edited_existing"
         else:
             slide, action = prs.slides.add_slide(_layout_for(prs, page, template_mode)), "added_from_layout"
-        _fill_slide(slide, page, prs, template_mode, index + 1, warnings, template_styles)
+        visual_organization.append(_fill_slide(slide, page, prs, template_mode, index + 1, warnings, template_styles))
         changes.append({"page": index + 1, "page_id": page.get("page_id", f"p{index+1}"), "action": action})
     if len(prs.slides) != len(plan["pages"]):
         raise ValueError("slide count does not match plan")
     prs.save(str(output_path))
     deck_hash = file_sha256(output_path)
-    write_evidence_outputs(output_dir, authoritative_case_id, mapping, evidence_index_path, coverage)
+    write_evidence_outputs(output_dir, authoritative_case_id, mapping, evidence_index_path)
     write_json(output_dir / "changes.json", {"schema_version": "slide-changes/v1", "version_id": "v1",
                                               "parent_version": None, "template": str(template_path) if template_path else None,
                                               "starting_deck": str(starting_deck) if starting_deck else None,
@@ -321,9 +423,8 @@ def build(plan_path, evidence_index_path, output_dir, template_path=None, starti
               "template_compliance": "partial" if blocking else "passed", "typography_ok": typography_ok,
               "shape_bounds_ok": _shape_bounds_ok(reopened), "text_fit_by_page": text_fit, "text_fit_ok": all(text_fit),
               "notes_count": sum(1 for slide in reopened.slides if slide.has_notes_slide and slide.notes_slide.notes_text_frame.text.strip()),
-              "evidence_index": "evidence_index.json", "evidence_cards": len(mapping), "versions": "versions.json",
-              "paper_coverage": "paper_coverage.json", "paper_coverage_blocking": False,
-              "coverage_summary": coverage.get("summary", {})}
+              "visual_organization": visual_organization,
+              "evidence_index": "evidence_index.json", "evidence_cards": len(mapping), "versions": "versions.json"}
     write_json(output_dir / "deck_build_report.json", report)
     print(json.dumps({"ok": report["ok"], "output": str(output_path), **report}, ensure_ascii=False, indent=2))
     return 0 if report["ok"] else 1

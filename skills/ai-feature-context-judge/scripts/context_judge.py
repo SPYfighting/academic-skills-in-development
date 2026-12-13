@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Callable
 import xml.etree.ElementTree as ET
 
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 TEXT_SUFFIXES = {'.md', '.txt', '.json', '.yaml', '.yml', '.toml', '.csv', '.tex'}
 W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 VERDICTS = {'应修改', '应保留'}

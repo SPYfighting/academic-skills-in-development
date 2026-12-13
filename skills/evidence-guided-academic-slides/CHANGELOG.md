@@ -1,13 +1,12 @@
 # Changelog
 
-## 1.2.0 — 2026-12-13 non-blocking paper-section coverage
+## 1.3.0 — evidence-density-aware page visual organization
 
-- Restarted from the complete v1 `outputs/v1/submission` baseline (task-recorded commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`), not from v2. Historical task record: v1 attempt `158519` scored 67.6667; v2 attempt `159330` scored 65.6667. No official deduction cause is inferred.
-- Added `paper_coverage.json/.md` for question/method/result/limitation: source presence and basis, source/reviewed pages, exact source evidence, slide pages, covered evidence, and uncovered evidence IDs.
-- Added `covered`, `limited`, and `partial` visibility states. Source-reviewed absence warns and preserves the PPTX; present-but-uncovered evidence emits `paper_section_uncovered`; unknown or malformed coverage remains a non-blocking warning.
-- Kept coverage diagnostics out of the unchanged v1 `errors` gate. Coverage alone cannot delete/reject a PPTX or turn a valid core delivery into `failed`; final warnings produce `partial` as appropriate.
-- Retained v1 page evidence cards, numeric/unit/figure/causal checks, figure manifest and actual-byte SHA-256 binding, template/render behavior, and candidate-first local editing.
-- Focused selftest: **7/7 passed** with real complete, limited, uncovered, and locally edited PPTX/PDF/PNG. Wrong-number, evidence-detachment, and image-byte negative controls remained closed. Trace **98/98 usable**, CLI 0.1.61 valid. Shared preflight: **0 errors, 24 files**. No Git operation, dry-run, official-case claim, platform submission, or score prediction was added.
+- Branched directly from the v1 champion (`attempt158519`, 67.6667); did not inherit the v2 hard coverage gate or v3 coverage checklist.
+- Added the sole v4 variable: core-conclusion / key-value / source-figure organization driven by claim and bullet density, with complete source text, readable font sizing, and larger uncropped real-figure regions.
+- Kept `deck_plan.py`, source indexing, image-byte binding, dynamic results, and `render_deck.py` unchanged. Local editing gained only target-page visible-claim, sizing, and color synchronization; non-target comparison and candidate-first versioning remain intact.
+- Passed **6/6** focused tests with real complete, text-dense, figure-rich, and locally edited 4-page PPTX/PDF/PNG artifacts; opened all 16 final page images. v1/v4 evidence pages are equal and the local-edit non-target hash is unchanged.
+- Current trace: **82/82 usable events**, Playground CLI 0.1.61 valid; shared preflight: **0 errors, 23 UTF-8 files**. No Git operation, dry-run, official-case claim, platform submission, or score prediction was added.
 
 ## 1.0.0 — 2026-12-13 first-round verification fixes
 

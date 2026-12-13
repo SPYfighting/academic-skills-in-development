@@ -1,19 +1,15 @@
 # Changelog
 
-## v1.2.0 — 2026-12-13 target-theme text normalization
+## v1.3.0 — 2026-12-13 source-geometry-first adaptation
 
-Tag: `slide-template-layout-adapter-v1.2.0`.
+Tag: `slide-template-layout-adapter-v1.3.0`.
 
-- Restarted from the complete v1 text package at commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`; v1 attempt `158524` remains the 71.6667 champion. v2 attempt `159332` scored 63.3333, so its complex-object XML/OPC changes are not carried forward. No official scoring reason is inferred.
-- Added the sole v3 variable: direct source font family/size/solid-color normalization for safely identified text placeholders and plain text boxes, driven by the real target layout/master/theme inheritance chain.
-- Paragraph/run XML now retains local bold, italic, underline, strike, capitalization, and superscript/subscript baseline. External text links are rebound; internal/unresolved links remain visible text with an explicit exception. Symbol fonts, non-solid fills, and unconfirmed plain-text-box inheritance are disclosed rather than forcibly normalized.
-- Added save/reopen semantic signatures and residual direct-format checks. Theme normalization failure is a core failure and removes accepted-looking PPTX candidates.
-- Focused synthetic validation: **6/6 passed**, including 13 safe text shapes, one Symbol exception, an unconfirmed-`otherStyle` exception, residual-font rejection, native-aspect regression, and v1 code-invariance checks. Six real LibreOffice PDF pages/six PNGs were generated and all six images opened.
-- `map_deck.py` and `render_deck.py` are byte-identical to v1; `clone_related_shape`, `contain`, and `picture_aspect_check` ASTs are unchanged. Current trace `work/traces/v3.jsonl` is CLI-valid **52/52**; shared preflight reports 0 errors. No Git, dry-run, official case, or platform submission was performed.
-
-## v1.1.0 — 2026-12-13 reverted complex-object experiment
-
-- Attempt `159332` scored **63.3333**, versus v1 **71.6667** (−8.3334). The version is retained only as history and is not a v3 code baseline.
+- Rebranched from champion v1 (`attempt 158524 = 71.6667`); v2 complex-object changes and v3 direct font/color clearing are not inherited. The initial copy had 18/18 byte-identical files.
+- Replaced only the adaptation execution path: preserve the source canvas and every object's exact EMU geometry, z-order, content, and direct formatting while attaching real target layout/master/theme/background inheritance.
+- Added one-to-one compatible placeholder confirmation. Source placeholder geometry is materialized before target inheritance; unconfirmed mappings remain editable local shapes with explicit exceptions.
+- Added save/reopen recursive geometry checks at 0 EMU tolerance and top-level z-order checks. Kept champion content/notes/image-hash, native-aspect, cleanup, mapping, renderer, and dynamic-contract algorithms.
+- Expanded the synthetic six-page fixture with a real 3×3 table, a native picture, editable text, direct formatting, and notes. Focused validation: **6/6 passed**, all six adapted previews visually opened. Source page 3 title clipping is preserved and disclosed rather than repaired by reflow.
+- No Git operation, dry-run, platform submission, official-case claim, or new score is asserted.
 
 ## v1.0.0 — 2026-12-13 first-round verification fixes
 

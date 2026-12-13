@@ -1,56 +1,40 @@
-# Layout mapping and overrides
+# Layout mapping, source geometry, and exceptions
 
 ## Real inventory
 
-`map_deck.py` enumerates **all** masters and their layouts. A layout is identified by global `index`, `name`, `layout_partname`, and `master_partname`; each placeholder by actual `idx`, `type`, name, and geometry. The source manifest records each page's paragraphs, numeric/unit tokens, image hashes, and exact notes. No scientific interpretation is generated.
+`map_deck.py` enumerates **all** target masters and layouts. A layout is identified by global `index`, `name`, `layout_partname`, and `master_partname`; each placeholder by actual `idx`, `type`, name, and geometry. The source manifest records each page's paragraphs, table text, numeric/unit tokens, image hashes, and exact notes. No scientific interpretation is generated.
 
-## Automatic choice
+## Automatic page choice
 
-The mapper scores real layouts by cover/section/content/closing role and required title/body/subtitle/picture slots. This is a deterministic layout heuristic, not narrative optimization. Every page receives a map, including the last. An empty source title or body is not invented.
+The champion mapper scores real layouts by cover/section/content/closing role and required title/body/subtitle/picture slots. This deterministic heuristic is unchanged in v4. Every page receives a real target layout map, including the last. The adapter additionally verifies the mapped layout/master/theme part identities after save/reopen.
 
-Each slot contains:
+An optional reviewed override can replace only target layout and slot indices for selected pages. Indices refer to `template_inventory.json`; nonexistent layouts/placeholders and incompatible types are errors. Map SHA-256 values bind it to exact source/template files.
 
-```json
-{
-  "content_role": "body",
-  "source_shape_ids": [3, 4],
-  "target_idx": 2,
-  "target_type": "BODY",
-  "mode": "placeholder",
-  "fallback_reason": null
-}
-```
+## v4 adaptation is not slot-content reflow
 
-When no compatible slot exists, `target_idx` and `target_type` are `null`, `mode` is `editable_fallback`, and the reason is mandatory. The adapter later records the actual shape id and never labels it a placeholder.
+The v1 map's semantic slots remain review metadata, but v4 does **not** merge multiple source objects into a target placeholder. Instead it deep-copies every source object in original order and preserves its exact EMU `left/top/width/height`. The output uses the source slide canvas; target page dimensions never trigger object scaling.
 
-## Reviewed override input
+- Non-placeholder text, tables, pictures, and supported related objects remain local editable objects with their source geometry and formatting.
+- A source placeholder maps only to an unused compatible target placeholder. Exact types match; title/center-title and body/object/text families are treated as compatible. Same `idx` is preferred, then a compatible unused target slot.
+- Before target inheritance is attached, resolved source placeholder geometry is materialized as local `xfrm`. Thus the object does not jump to target layout coordinates.
+- Direct run/paragraph formatting is retained. Target theme font/color appears only where the source does not override it.
+- New blank slides inherit target layout/master background. Source slide background definitions are not copied.
 
-An optional override file can replace only the target layout and slot idx for selected pages:
+## Unconfirmed placeholder exception
+
+If no compatible one-to-one target placeholder exists, v4 removes only the source placeholder marker, preserves the object and its geometry/content/direct formatting, and records:
 
 ```json
 {
-  "pages": [
-    {
-      "page_number": 2,
-      "target_layout_index": 1,
-      "slots": {"title": {"target_idx": 0}, "body": {"target_idx": 1}}
-    }
-  ]
+  "kind": "placeholder_mapping_unconfirmed",
+  "resolution": "source geometry/content retained as editable local shape; no fake placeholder claimed"
 }
 ```
 
-Indices refer to the generated `template_inventory.json`. A nonexistent layout, nonexistent placeholder, or incompatible type is an error. Do not rename a free shape to fake a type. Map hashes bind it to exact source/template files; stale maps are rejected.
-
-## Inheritance and local exceptions
-
-Placeholders retain layout geometry, theme font family/color, and other inherited properties unless a recorded exception is necessary. v1.2.0 copies paragraph/run XML to preserve bold, italic, underline, strike, capitalization, and superscript/subscript baseline, then clears source direct `latin/ea/cs`, `sz`, and `solidFill`. Real placeholders inherit through their mapped target layout/master. Plain fallback or auxiliary text boxes use master `otherStyle` plus theme only when both are structurally confirmed; otherwise source direct formatting remains with a `target_text_inheritance_unconfirmed` exception.
-
-Symbol typefaces and non-solid/no-fill text formatting are preserved as explicit local exceptions because their meaning is not safely reducible to a theme color/font. External text hyperlinks are rebound; internal/unresolved link relationships are not guessed and remain visible text with an exception. Exceptions are listed per page/shape in `adaptation_map.json` and aggregated in `adaptation_report.json`; they do not claim absolute visual uniformity.
-
-Local font size is applied only after estimated overflow: title/subtitle 30→18 pt and body 20→14 pt. At minimum size, unresolved overflow is a warning and `partial`, never deletion or hidden text. Auxiliary objects remain editable local objects when v1's relationship-preserving copy is possible.
-
-Pictures are contained with original aspect ratio and no forced scientific-content crop. A picture fallback reserves a non-overlapping local region. This is object placement, not chart redrawing.
+The page remains technically usable but adaptation status/template compliance is `partial` with a warning. This is the required uncertain-mapping fallback; it is not silent success and not a fabricated placeholder.
 
 ## Verification and limitations
 
-After saving, the adapter checks ZIP integrity, duplicate part names, reopen success, page count, exact layout/master part names, actual placeholder idx/type, paragraph and numeric-token multisets, exact notes, source image hashes, shape bounds, source/target local-semantic signatures, and residual direct font/color/size. Allowed fit sizes and disclosed symbol/non-solid-fill exceptions are distinguished from normalization failures. These checks do not prove semantic mapping choices, visual aesthetics, renderer-specific effective fonts, or scientific validity. Complex chart/OLE/SmartArt/animation parts can require manual repair; any relationship-copy error is explicit.
+After saving, the adapter checks ZIP integrity, duplicate part names, reopen success, page count, exact layout/master/theme part names, actual placeholder idx/type, recursive source geometry at **0 EMU tolerance**, top-level shape-ID z-order, paragraph/table and numeric-token multisets, exact notes, source image hashes, shape bounds, and native/display picture aspect ratio. Geometry/content/z-order failures are core failures and remove the accepted deck.
+
+These checks do not prove aesthetic quality or scientific validity. Existing source overflow/overlap remains by design and must be visually disclosed. Complex chart/OLE/SmartArt/animation parts retain the champion's relationship-copy boundary; failures are explicit. LibreOffice output can differ from Microsoft PowerPoint.

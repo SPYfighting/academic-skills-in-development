@@ -4,7 +4,7 @@
 
 - challenge：`challenge-f2630d48`；ARMI：`ARMI:2612.000023v1`。
 - 第一阶段未参加。
-- v2 attempt `159322` 最终 **97/100**，较 v1=96 **+1**，`scoreIsFinal=true`，成为当前冠军；配额 2/5。无新的低风险单变量假设，本轮停止，不提交 v3。
+- v2 attempt `159322` 最终 **97/100**，较 v1=96 **+1**，`scoreIsFinal=true`，成为当前冠军；配额 2/5。v3 只补齐确定性栅格局部文字渲染，本轮按用户要求不提交。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `scientific-figure-label-layout-v1.0.0`；22/22 合成回归，trace 199/199 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `524437b038de24cc0ec2f128f262d35caeb0500916f374db530cea3a15753365`，已归档；真实 Harness 样例的非目标保护失败仅作风险证据，不是平台成绩。
 
@@ -13,7 +13,8 @@
 | 日期 | 类型 | 版本 / attempt | 状态与证据 | 下一步 |
 |---|---|---|---|---|
 | 2026-12-13 | Harbor v1 | `158510` / job `128687` | 最终 **96/100**，`scoreIsFinal=true`，无分项摘要；bundle `524437b0…3365` | 保留为最佳基线；不归因扣分项 |
-| 2026-12-13 | Harbor v2 | `159322` / job `129494` | submitted / queued；release `63337de2…d0f1`；bundle `aa8c86f8…37bb`；回执 `work/v2-submit.json` | 等待最终分；若回退则回到 v1=96 |
+| 2026-12-13 | Harbor v2 | `159322` / job `129494` | 最终 **97/100**，`scoreIsFinal=true`；release `63337de2…d0f1`；bundle `aa8c86f8…37bb`；回执 `work/v2-submit.json` | 设为 97 分冠军基线；v3 只改栅格确定性局部绘制 |
+| 2026-12-13 | 本地实现 v3 | 无 attempt；计划 `scientific-figure-label-layout-v1.2.0` | 13/13 聚焦测试；RGB/RGBA 正例目标外 0 变化；JPEG 明确拒绝；不 Git、不提交 | 保留 v2=97 冠军；无 v3 官方成绩 |
 | 2026-12-12 | requirements | `requirements-v1` | 已读三份原始资源并建立方案、参考和假设卡；无平台提交 | 检查文档完整性；实现前解决或显式管理资源缺口 |
 | 2026-12-12 | 数据获取 | 无 attempt | task download 已保存 challenge/config/task；Wenyon 数据集因无 Vouch session 失败 | 不重试认证；将案例契约、字体和实际环境标为未知 |
 | 2026-12-12 | 本地实现 v1 | `scientific-figure-label-layout-v1.0.0`；无 attempt | 15/15 合成测试通过；共享 smoke 0 错误；trace 131 事件 valid；真实工具标签核对通过但非目标保护失败 | 不提交、不执行 Git；保留证据与风险，等待后续授权流程 |

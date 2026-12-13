@@ -1,6 +1,6 @@
 {
   "case_id": "C02-single-cell-integration-annotation-v1",
-  "status": "partial",
+  "status": "success",
   "outputs": [
     "terms.json",
     "pending.json",
@@ -18,17 +18,15 @@
   "qa": {
     "ok": true,
     "error_count": 0,
-    "warning_count": 1,
+    "warning_count": 0,
     "errors": [],
-    "warnings": [
-      "1 candidate(s) remain pending; structural QA is not academic completion"
-    ],
+    "warnings": [],
     "metrics": {
-      "collected_terms": 6,
-      "pending_terms": 1,
-      "independent_sources": 9,
-      "evidence_records": 25,
-      "changes": 26,
+      "collected_terms": 7,
+      "pending_terms": 0,
+      "independent_sources": 11,
+      "evidence_records": 30,
+      "changes": 34,
       "input_candidates": 7,
       "merged_terms": 0,
       "merged_source_entrances": 0,

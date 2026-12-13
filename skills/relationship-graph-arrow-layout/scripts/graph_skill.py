@@ -219,6 +219,18 @@ def compare_manifests(expected, actual):
     return errors
 
 
+def compare_layout_topology(manifest, layout):
+    """The movable layout is a view of the manifest, never a new graph."""
+    actual = {
+        "case_id": layout.get("case_id"),
+        "nodes": [{"id": node.get("id"), "label": node.get("label")}
+                  for node in layout.get("nodes", []) if isinstance(node, dict)],
+        "edges": [{key: edge.get(key, "") for key in ("id", "source", "target", "arrow_type", "label")}
+                  for edge in layout.get("edges", []) if isinstance(edge, dict)],
+    }
+    return [message.replace("output manifest", "layout") for message in compare_manifests(manifest, actual)]
+
+
 def compare_layout(case, layout, input_dir):
     errors, warnings = [], []
     try:
@@ -335,7 +347,7 @@ def build_layout(manifest, layout_input):
 
 def generation_prompt(manifest, layout):
     payload = json.dumps({"graph": manifest, "layout": layout}, ensure_ascii=False, indent=2)
-    return f"""Edit the supplied relationship diagram according to the authoritative graph and layout contract below.\n\n{payload}\n\nRules:\n- Preserve every node id, exact label, edge id, source, target, arrow_type, and edge label.\n- Correct wrong endpoints and reversed arrows to match graph.edges exactly.\n- Use the target orientation and node positions as the layout plan; do not delete content to make it fit.\n- For self-loops, draw the complete visible route with distinct start/end tangents. For multihop, feedback, same-level, and parallel edges, follow the assigned channel and lane; do not shortcut through an intermediate node.\n- A bidirectional edge needs arrowheads pointing outward toward both endpoint nodes; use a reversed start marker, not two same-facing markers.\n- Place each edge label at its explicit label_position and keep it inside label_bbox, clear of nodes, connectors, and other labels. Warnings require visual review, not deletion.\n- Keep every connector, arrowhead/T-bar, and label inside the canvas. Do not invent scientific relationships.\n- Return one complete modified image, not advice or a crop.\n"""
+    return f"""Edit the supplied relationship diagram according to the authoritative graph and layout contract below.\n\n{payload}\n\nRules:\n- Preserve every node id, exact label, edge id, source, target, arrow_type, and edge label.\n- Correct wrong endpoints and reversed arrows to match graph.edges exactly.\n- Use the target orientation and node positions as the layout plan; do not delete content to make it fit.\n- Bind every route start to its source_port on the original source node and every route end to its target_port on the original target node. Resolve port side/offset against current node geometry after any move or resize; never leave detached or stale endpoints. Moving a label must not change either port.\n- For self-loops, draw the complete visible route between two distinct ports with distinct start/end tangents. For multihop, feedback, same-level, and parallel edges, follow the assigned channel and lane; do not shortcut through an intermediate node.\n- A bidirectional edge needs arrowheads pointing outward toward both endpoint nodes; use a reversed start marker, not two same-facing markers.\n- Place each edge label at its explicit label_position and keep it inside label_bbox, clear of nodes, connectors, and other labels. Warnings require visual review, not deletion.\n- Keep every connector, arrowhead/T-bar, and label inside the canvas. Do not invent scientific relationships.\n- Return one complete modified image, not advice or a crop.\n"""
 
 
 def prepare(args):
@@ -599,11 +611,13 @@ def _marker_id(value):
     return match.group(1) if match else None
 
 
-def _inspect_svg(path, manifest):
+def _inspect_svg(path, manifest, layout):
     root = ET.parse(path).getroot()
     markers = {element.attrib.get("id"): element for element in root.iter() if _local_name(element.tag) == "marker"}
     node_elements = {el.attrib.get("data-node-id"): el for el in root.iter() if el.attrib.get("data-node-id")}
     edge_elements = {el.attrib.get("data-edge-id"): el for el in root.iter() if el.attrib.get("data-edge-id")}
+    layout_nodes = {node["id"]: node for node in layout.get("nodes", [])}
+    layout_edges = {edge["id"]: edge for edge in layout.get("edges", [])}
     errors = []
     for node in manifest["nodes"]:
         element = node_elements.get(node["id"])
@@ -613,8 +627,18 @@ def _inspect_svg(path, manifest):
         texts = [child for child in element.iter() if _local_name(child.tag) == "text"]
         if not any(node["label"] in "".join(text.itertext()) for text in texts):
             errors.append("SVG label mismatch for node " + node["id"])
-        if not any(_local_name(child.tag) in {"rect", "circle", "ellipse", "polygon"} for child in element.iter()):
+        shapes = [child for child in element.iter() if _local_name(child.tag) in {"rect", "circle", "ellipse", "polygon"}]
+        if not shapes:
             errors.append("SVG node has no visible shape " + node["id"])
+        elif _local_name(shapes[0].tag) == "rect" and node["id"] in layout_nodes:
+            rect, expected = shapes[0], layout_nodes[node["id"]]
+            try:
+                actual_geometry = [float(rect.attrib[key]) for key in ("x", "y", "width", "height")]
+                expected_geometry = [float(expected[key]) for key in ("x", "y", "width", "height")]
+                if any(abs(a - b) > 1e-6 for a, b in zip(actual_geometry, expected_geometry)):
+                    errors.append("SVG node geometry is stale for " + node["id"])
+            except (KeyError, TypeError, ValueError):
+                errors.append("SVG node rectangle geometry is invalid for " + node["id"])
     for edge in manifest["edges"]:
         element = edge_elements.get(edge["id"])
         if element is None:
@@ -629,6 +653,24 @@ def _inspect_svg(path, manifest):
             errors.append("SVG edge has no visible connector " + edge["id"])
             continue
         connector = graphics[0]
+        connector_points = []
+        if _local_name(connector.tag) == "polyline":
+            try:
+                connector_points = [tuple(map(float, item.split(","))) for item in connector.attrib.get("points", "").split()]
+            except (TypeError, ValueError):
+                errors.append("SVG connector points are invalid for edge " + edge["id"])
+            planned = layout_edges.get(edge["id"])
+            if planned is not None:
+                expected_points = [tuple(map(float, point)) for point in planned.get("points", [])]
+                if (len(connector_points) != len(expected_points) or
+                        any(math.dist(a, b) > 1e-6 for a, b in zip(connector_points, expected_points))):
+                    errors.append("SVG connector route does not match layout for edge " + edge["id"])
+                for role, key, index in (("source", "source_port", 0), ("target", "target_port", -1)):
+                    port = planned.get(key, {})
+                    if len(connector_points) < 2 or not all(isinstance(port.get(axis), (int, float)) for axis in ("x", "y")):
+                        errors.append(f"SVG {role} port is missing or detached for edge " + edge["id"])
+                    elif math.dist(connector_points[index], (float(port["x"]), float(port["y"]))) > 1e-6:
+                        errors.append(f"SVG {role} endpoint does not touch its {role} port for edge " + edge["id"])
         kind = _arrow_kind(edge["arrow_type"])
         start_marker = _marker_id(connector.attrib.get("marker-start"))
         end_marker = _marker_id(connector.attrib.get("marker-end"))
@@ -640,8 +682,8 @@ def _inspect_svg(path, manifest):
         elif kind == "bidirectional":
             if start_marker is None or start_marker not in markers or end_marker is None or end_marker not in markers:
                 errors.append("SVG bidirectional markers missing for edge " + edge["id"])
-            elif markers[start_marker].attrib.get("orient") != "auto-start-reverse":
-                errors.append("SVG bidirectional start marker is not reversed for edge " + edge["id"])
+            elif any(markers[marker].attrib.get("orient") != "auto-start-reverse" for marker in (start_marker, end_marker)):
+                errors.append("SVG bidirectional markers are not correctly oriented for edge " + edge["id"])
         elif kind == "inhibition":
             if end_marker is not None or start_marker is not None:
                 errors.append("SVG inhibition edge uses an arrow marker " + edge["id"])
@@ -826,6 +868,8 @@ def validate(args):
     except Exception as exc:
         errors.append("authoritative case manifest could not be normalized: " + str(exc))
     layout_errors, layout_warnings = compare_layout(case, layout, input_dir)
+    if authoritative is not None:
+        layout_errors.extend(compare_layout_topology(authoritative, layout))
     errors.extend(layout_errors)
     warnings.extend(layout_warnings)
     geometry_errors, geometry_warnings = review_spatial_layout(layout)
@@ -844,7 +888,7 @@ def validate(args):
         except Exception:
             image_errors.append("modified image path cannot be resolved")
         if image.suffix.lower() == ".svg":
-            image_errors.extend(_inspect_svg(image, review_manifest))
+            image_errors.extend(_inspect_svg(image, review_manifest, layout))
         elif image.suffix.lower() == ".png":
             image_errors.extend(_inspect_png(image, layout))
         else:

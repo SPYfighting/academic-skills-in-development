@@ -14,7 +14,7 @@
     {"id": "step-1", "statement": "Use V = I R to compute voltage.", "reason": "Direct substitution into Ohm's law.", "assumptions": [], "approximations": [], "boundary_conditions": ["R > 0"], "depends_on": ["eq-ohm"], "evidence": {"page": 1}}
   ],
   "numeric_checks": [
-    {"id": "numeric-1", "expression": "i * r", "variables": {"i": {"value": 2, "unit": "mA"}, "r": {"value": 1000, "unit": "ohm"}}, "expected_value": 2, "expected_unit": "V", "tolerance": 1e-9, "tolerance_type": "absolute", "evidence": {"page": 1}}
+    {"id": "numeric-1", "formula_id": "eq-ohm", "expression": "i * r", "variables": {"i": {"value": 2, "unit": "mA"}, "r": {"value": 1000, "unit": "ohm"}}, "expected_value": 2, "expected_unit": "V", "tolerance": 1e-9, "tolerance_type": "absolute", "evidence": {"page": 1}}
   ],
   "claims": [],
   "contract_values": {},

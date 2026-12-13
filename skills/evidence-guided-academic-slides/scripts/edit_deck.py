@@ -11,12 +11,13 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from build_deck import (_is_body, _is_title, _set_bullets, _set_title, _shape_bounds_ok,
-                        _text_fit_by_page, evidence_document, file_sha256, write_evidence_outputs)
+from build_deck import (CLAIM_SHAPE_NAME, _capture_style, _density_profile, _format_text_shape, _is_body, _is_title,
+                        _set_bullets, _set_claim, _set_title, _shape_bounds_ok, _text_fit_by_page,
+                        evidence_document, file_sha256, write_evidence_outputs)
 from contract import load_json, write_json
 from deck_plan import infer_input_dir, validate_plan
-from paper_coverage import assess_paper_coverage, write_coverage_outputs
 from pptx import Presentation
+from pptx.dml.color import RGBColor
 
 
 def shape_signature(shape):
@@ -69,15 +70,8 @@ def _edit_impl(base_deck, base_plan_path, updated_plan_path, evidence_index_path
     figure_manifest = load_json(Path(evidence_index_path).parent / "figure_manifest.json")
     input_dir = infer_input_dir(updated_plan_path, evidence_index_path)
     errors, warnings, mapping = validate_plan(plan, evidence_index, input_dir, figure_manifest)
-    coverage = assess_paper_coverage(plan, evidence_index)
-    for page_map in mapping:
-        role = str(page_map.get("slide_role", "")).lower()
-        if role in coverage["sections"]:
-            page_map["paper_section"] = role
-            page_map["coverage_status"] = coverage["sections"][role]["status"]
     write_json(output_dir / "plan_validation.json", {"ok": not errors, "validation_mode": "v1-evidence-card-claim-gate",
-                                                     "errors": errors, "warnings": warnings + coverage["warnings"],
-                                                     "evidence_map": mapping, "paper_coverage": coverage})
+                                                     "errors": errors, "warnings": warnings, "evidence_map": mapping})
     if errors:
         raise ValueError("; ".join(errors))
     if len(base_plan.get("pages", [])) != len(plan.get("pages", [])):
@@ -109,7 +103,23 @@ def _edit_impl(base_deck, base_plan_path, updated_plan_path, evidence_index_path
     if title_shape is None or body_shape is None:
         raise ValueError("target title/body shape could not be located; refusing global reconstruction")
     _set_title(title_shape, after["title"])
+    title_style = _capture_style(title_shape)
+    title_font_size = _format_text_shape(title_shape, [after["title"]], title_style,
+                                         preferred=int(title_style["size"].pt) if title_style.get("size") else 30,
+                                         minimum=20, color=RGBColor(25, 55, 78))
     _set_bullets(body_shape, after["bullets"])
+    body_style = _capture_style(body_shape)
+    body_font_size = _format_text_shape(body_shape, [str(item) for item in after["bullets"]], body_style,
+                                        preferred=int(body_style["size"].pt) if body_style.get("size") else 22,
+                                        minimum=12, color=RGBColor(35, 47, 56))
+    claim_shape = next((item for item in slide.shapes if item.name == CLAIM_SHAPE_NAME), None)
+    claim_font_size = None
+    if claim_shape is not None:
+        _set_claim(claim_shape, after["claim"])
+        claim_style = _capture_style(claim_shape)
+        claim_font_size = _format_text_shape(claim_shape, [after["claim"]], claim_style,
+                                             preferred=int(claim_style["size"].pt) if claim_style.get("size") else 22,
+                                             minimum=15, color=RGBColor(25, 55, 78))
     slide.notes_slide.notes_text_frame.text = after["notes"]
     try:
         prs.save(str(temporary))
@@ -134,8 +144,7 @@ def _edit_impl(base_deck, base_plan_path, updated_plan_path, evidence_index_path
     write_json(output_dir / "versions.json", {"schema_version": "deck-versions/v1", "current_version": version_id,
                                                "versions": versions})
     case_id = str(evidence_index.get("case_id") or plan.get("case_id") or "unknown-case")
-    coverage = write_coverage_outputs(output_dir, case_id, coverage)
-    write_evidence_outputs(output_dir, case_id, mapping, evidence_index_path, coverage)
+    write_evidence_outputs(output_dir, case_id, mapping, evidence_index_path)
     base_changes = load_json(base_output / "changes.json") if (base_output / "changes.json").is_file() else {"slides": [], "warnings": []}
     edit_record = {"version_id": version_id, "parent_version": base_versions.get("current_version", "v1"),
                    "page": target_index + 1, "page_id": target_page_id, "action": "local_text_notes_edit",
@@ -153,6 +162,10 @@ def _edit_impl(base_deck, base_plan_path, updated_plan_path, evidence_index_path
                          "slide_count": len(reopened.slides), "expected_slide_count": len(plan["pages"]),
                          "shape_bounds_ok": _shape_bounds_ok(reopened), "text_fit_by_page": text_fit,
                          "text_fit_ok": all(text_fit), "last_action": "local_text_notes_edit"})
+    if isinstance(build_report.get("visual_organization"), list) and target_index < len(build_report["visual_organization"]):
+        build_report["visual_organization"][target_index].update({
+            "density": _density_profile(after), "title_font_pt": title_font_size,
+            "claim_font_pt": claim_font_size, "body_font_pt": body_font_size})
     write_json(output_dir / "deck_build_report.json", build_report)
     report = {"ok": True, "version_id": version_id, "parent_version": base_versions.get("current_version", "v1"),
               "target_page": target_page_id, "evidence_preserved": True, "non_target_unchanged": True,

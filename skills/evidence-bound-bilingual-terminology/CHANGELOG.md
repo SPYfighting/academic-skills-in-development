@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## evidence-bound-bilingual-terminology-v1.3.0 — 2026-12-13
+
+### Changed — SCTI-T007 evidence completion only
+
+- 先更正真实提交记录：v3 attempt `159605` / job `129766` = **84 final**，较 v2=81 **+3**，成为当前冠军；v1=80，配额 3/5。v4 从完整保留的 v3 分支，未 Git、未发布、未平台提交。
+- 唯一变量只处理原 `SCTI-T007` pending 缺口。实际使用 paper_search/web_search/web_fetch 并读取保存文本，新增 [CellOntologyMapper 原始论文](https://doi.org/10.1002/imo2.70064)及期刊官方中文配套材料、[The Cell Ontology in the age of single-cell omics 权威综述](https://doi.org/10.1038/s41597-026-07173-8)。前者直接支持名称到本体标识符的映射，后者支持无歧义/稳定标识符和 `CL:0002063` 实例。
+- T007 规范为“细胞本体标识符 / Cell Ontology identifier”，定义、边界、别名、5 条证据、短引、locator 与阅读范围均落账，转为 collected。中文完整规范名未在已读中文来源中逐字出现，故诚实标为 `working_translation` / 工作译名；E007B 仅为 `zh_context`，没有伪造 `zh_name`。
+- C02 final 为 **7 collected / 0 pending、11 独立来源、30 证据、34 changes**。前六项及六份直接中文名称证据逐值不变；C01/C03 输入、核心输出和六项历史维护决策不变，历史 pending 不被新根库证据静默改写。
+- 公开 C02 `input.json`、首轮 `curation.json` 和全部 `raw-output/` 与 v3 逐字节相同；v4 的 2 个来源、5 条证据及 T007 状态修订只追加到原五哈希绑定的 post-raw 请求，由脚本 1.3.0 实际构建 final，`changes.json` 保留 pending→collected 等前后值。
+- 聚焦 QA、20 项自测、C01/C03 raw/final 回归、23/23 官方 trace validate 和 shared preflight `--smoke` 的最终数字见 `SUBMISSION.md`、`work/v4-验证记录.md`。未做公平 A/B，不声称分数或质量/效率/稳定性增益。
+
 ## evidence-bound-bilingual-terminology-v1.2.0 — 2026-12-13
 
 ### Changed — independent Chinese-name evidence

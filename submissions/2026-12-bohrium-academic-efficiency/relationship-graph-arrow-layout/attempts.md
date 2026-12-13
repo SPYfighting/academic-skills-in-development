@@ -3,12 +3,13 @@
 当前题目：`challenge-1233bebf`  
 ARMI：`ARMI:2612.000019v1`  
 有效提交上限：5 次（12 月赛按保守页面/项目规则执行）  
-当前状态：v1 attempt `156830` 已真实出分 **87/100**（`scoreIsFinal=true`，Harbor 摘要 `Strong submission.`），仍是当前冠军；v1.1.0（v2）attempt `157566`、job `127763` 已受理，`submitted / queued`、`displayScore=null`、`scoreIsFinal=false`，保守配额 2/5。出分前不得提交 v3。
+当前状态：v2（v1.1.0）attempt `157566` 已真实出分 **88/100**（`scoreIsFinal=true`），较 v1 attempt `156830` 的 **87/100** 提升 **+1**，v2 成为当前冠军；保守配额 **2/5**。v3 从 v2 冠军包分支，本轮不提交。
 
 | 时间（Asia/Shanghai） | attempt id | 版本/commit | bundle sha | 分数/状态 | 改了什么 | 失败/提升原因 | 下一步 |
 |---|---|---|---|---|---|---|---|
 | 2026-12-12 | 无 | 调研基线，无提交 commit | 无 | 未提交 | 建档、保存原始题面、阅读官方契约、开源参考、方案地图、v1 假设卡 | 不适用 | 等待实现任务；实现后先本地验证与两轮独立审核，再由 release-steward 提交 |
 | 2026-12-12 | 无 | v1 本地基线 `outputs/v1/submission` | 无 | 未提交 | Graph-first 清单、布局计划、真实工具调用规范、逐边视觉复核、动态 result、QA；9/9 合成测试通过；trace 62/62 可用 | 本地合成验证，不是官方分数 | 等待两轮独立审核；release-steward 更新计划 tag 并决定提交 |
+| 2026-12-13 | 无 | v3 本地版；基线 commit `6b2d3b56633c001222a151108165765e4a73b462`；计划 tag `relationship-graph-arrow-layout-v1.2.0` | 无 | 未提交；配额仍 2/5 | 从 v2 冠军包复制；仅增加边端点端口绑定/同步和拓扑 QA；20/20 合成测试、8 个负例、真实 SVG/PNG 检查通过 | 本地验证，不是 v3 官方分数 | 不 Git、不提交；保留给后续发布决策 |
 
 ## 规则
 
@@ -21,7 +22,7 @@ ARMI：`ARMI:2612.000019v1`
 - challenge `challenge-1233bebf`；attempt `156830`；job `127052`。
 - bundle SHA-256 `96c67959d66c95bee9518e71e9966d5188901ad190182929a94b52ac5a414ab3`；319951 bytes；45 entries。
 - native trace SHA-256 `4b35b50547c028f7f822cb778225b0d1209bfa84380ff46b4a1442416f4beef7`。
-- 回执 `submitted`；当前等待真实最终分数，`displayScore` 未出前不视为零分。
+- 历史回执 `submitted`；当时等待评分。最终分见本条末尾，当前不再处于等待状态。
 - 发布 commit `e145c63`，tag `challenge-1233bebf` 对应技能目录 `skills/relationship-graph-arrow-layout`；匿名链接与 dry-run 已通过。
 - 原始回执：`work/direct-submit.txt`；dry-run：`work/direct-dry-run.txt`。
 - 最终评分：`status=scored`、`execStatus=completed`、`displayScore=87`、`scoreIsFinal=true`、`harbor_reward=0.87`；摘要 `Received and graded in full. Strong submission.`
@@ -33,5 +34,6 @@ ARMI：`ARMI:2612.000019v1`
 - 发布 commit `6b2d3b56633c001222a151108165765e4a73b462`，tag `relationship-graph-arrow-layout-v1.1.0`；匿名 tree、`SKILL.md`、`graph_geometry.py` 均 HTTP 200。
 - 真实 trace `work/traces/v2-selftest.jsonl` 170/170 valid；`--dry-run --no-auto-skills` 通过。
 - attempt `157566`，job `127763`；bundle SHA-256 `06c6577397e38ab7b063bddf02c522941e2604919937bd4f64ed8891d9858f0b`，663,642 bytes，47 entries；native trace SHA-256 `74da078ed2d649835583ba8826b065c0f7468d33f9750a18f777e94f2bf577a6`。
-- 回执与 18:06 刷新均为 `submitted / queued`，配额 2/5；`displayScore=null`、`scoreIsFinal=false`，顶层 `score=0` 不是零分。bundle 已归档为 `bohrium/migration-quarantine/submission-bundles/playground-arm-157566.zip`；等待最终分，不提交 v3。
+- 回执与 18:06 刷新均为 `submitted / queued`，配额 2/5；bundle 已归档为 `bohrium/migration-quarantine/submission-bundles/playground-arm-157566.zip`。
+- 实时最终结果：`displayScore=88`、`scoreIsFinal=true`、`harbor_reward=0.88`；相对 v1 的 87 分 **delta=+1**，v2 设为新冠军。下一版仅从 `outputs/v2/submission` 分支；2026-12-13 的 v3 工作未提交，配额仍为 2/5。
 

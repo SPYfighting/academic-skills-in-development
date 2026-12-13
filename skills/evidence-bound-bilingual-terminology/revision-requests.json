@@ -15,7 +15,10 @@
     "raw SCTI-T006 omits 'type' from both display names although E006D and the SingleR assignment excerpt specifically concern cell type annotation.",
     "v3: 潘多综述只直接支持规范名批次效应和数据整合；其锚点短引只支持别名，图聚类短引不单独冒充规范名证据。",
     "v3: 李春雨等、蒋维康等、许涛等、袁佳欣和刘宏德的中文论文分别直接支持整合锚点、细胞聚类、标记基因和细胞类型注释。",
-    "v3: 6个collected中文名均为direct_chinese_usage；无工作译名，SCTI-T007仍pending/missing；没有A/B或分数增益声明。"
+    "v3: 6个collected中文名均为direct_chinese_usage；无工作译名，SCTI-T007仍pending/missing；没有A/B或分数增益声明。",
+    "v4: CellOntologyMapper原始工作直接支持用户自定义名称到Cell Ontology和Cell Taxonomy标识符的映射；中文官方配套材料支持相同方法的中文映射语境。",
+    "v4: Tan等2026权威综述直接支持无歧义/稳定标识符及CL:0002063实例；普通注释标签不能替代本体标识符。",
+    "v4: T007转为collected，中文名细胞本体标识符为明确标记的工作译名；其他六项direct_chinese_usage及其定义、边界不变。"
   ],
   "revisions": [
     {
@@ -162,6 +165,37 @@
           "E006D",
           "E006E"
         ]
+      }
+    },
+    {
+      "revision_id": "REV-C02-V4-007",
+      "term_id": "SCTI-T007",
+      "reviewed_at": "2026-12-13",
+      "reviewer": "Kimi delegated T007 evidence reviewer",
+      "reason": "v4唯一变量：原始方法论文给出用户名称到Cell Ontology/Cell Taxonomy标识符的真实映射，官方中文配套材料给出中文映射语境，权威综述给出无歧义/稳定标识符定义和CL:0002063实例；定义、映射与边界证据已充分。中文完整规范名未逐字出现，明确保留工作译名状态。",
+      "set": {
+        "zh": "细胞本体标识符",
+        "en": "Cell Ontology identifier",
+        "subfield": "注释标准化扩展",
+        "definition": "细胞本体（Cell Ontology，CL）中用于一致标注并无歧义、稳定地指代细胞类型术语的标识符；它指向附有文本定义、名称、同义词及关系的本体术语。用户自定义细胞名称可经映射解析到相应标识符，例如肺泡2型细胞术语为 CL:0002063。",
+        "usage_boundary": "标识符不是自由文本细胞名称本身，也不是聚类、表达相似性或标签迁移算法的同义词；只有经过名称—本体术语映射并核对具体 CL 术语后才能赋予。CellOntologyMapper 同时映射 CL 与 Cell Taxonomy，因此不能把任意本体或分类标识都写成 CL 标识符；自动映射仍需结合缩写、同义词和组织来源语境核对。",
+        "aliases": [
+          "细胞类型本体标识符",
+          "cell type ontology identifier",
+          "本体标识",
+          "CL identifier",
+          "CL ID"
+        ],
+        "evidence_ids": [
+          "E007A",
+          "E007B",
+          "E007C",
+          "E007D",
+          "E007E"
+        ],
+        "status": "collected",
+        "chinese_name_status": "working_translation",
+        "chinese_name_basis": "工作译名：依据中文材料中的‘细胞本体’与‘本体标识’形成规范名；E007B直接支持中文映射语境，但没有逐字出现完整规范名‘细胞本体标识符’，不标为direct_chinese_usage。英文名依据E007A的Cell Ontology identifiers。"
       }
     }
   ],
@@ -312,6 +346,128 @@
           "text": "细胞类型注释是单细胞RNA测序(scRNA-Seq)分析的基本任务。"
         }
       ]
+    },
+    {
+      "access_status": "read",
+      "retrieval_date": "2026-12-13",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch",
+        "read",
+        "grep"
+      ],
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "source_id": "SRC-ZENG-2025",
+      "title": "CellOntologyMapper: Consensus mapping of cell type annotation / CellOntologyMapper：细胞类型注释的共识映射",
+      "authors": [
+        "Zehua Zeng / 曾泽华",
+        "Xuehai Wang / 王学海",
+        "Hongwu Du / 杜宏武",
+        "Cencan Xing / 幸岑璨"
+      ],
+      "year": 2025,
+      "journal": "iMetaOmics",
+      "article_number": "e70064",
+      "doi": "10.1002/imo2.70064",
+      "doi_url": "https://doi.org/10.1002/imo2.70064",
+      "url": "https://doi.org/10.1002/imo2.70064",
+      "source_type": "original_research",
+      "language": "en+zh",
+      "read_scope": "Complete English Abstract of the same-titled author preprint record indexed by paper_search; publisher DOI/title metadata found by web_search; complete official iMetaOmics Chinese companion PDF read through web_fetch (69 extracted lines). Wiley full text and PDF landing pages were access-blocked by security verification and were not read. Stored English quotation is from the indexed preprint Abstract; stored Chinese quotation is from the official Chinese companion. PDF line-break/layout spacing is normalized without changing wording.",
+      "reading_url": "https://www.biorxiv.org/content/10.1101/2025.06.10.658951v1.full",
+      "entry_aliases": [
+        "http://www.imeta.science/imetaomics/iMetaOmics/Papers/10Slide/imo2.70064cn.pdf",
+        "https://www.biorxiv.org/content/10.1101/2025.06.10.658951v1.full"
+      ],
+      "excerpts": [
+        {
+          "excerpt_id": "ZENG-ABS-MAP",
+          "locator": "Same-titled author preprint Abstract, sentence 3 (indexed record)",
+          "text": "Here, we present CellOntologyMapper, an automated framework that standardizes cell type annotations by intelligently mapping user-defined names to established Cell Ontology and Cell Taxonomy identifiers."
+        },
+        {
+          "excerpt_id": "ZENG-CN-MAP",
+          "locator": "Official iMetaOmics Chinese companion PDF, 背景介绍, framework sentence",
+          "text": "CellOntologyMapper，能够将用户自定义的细胞名称映射至标准化的本体标识，可有效处理缩写、同义词及组织来源等语境信息。"
+        }
+      ]
+    },
+    {
+      "access_status": "read",
+      "retrieval_date": "2026-12-13",
+      "retrieval_tools": [
+        "paper_search",
+        "web_search",
+        "web_fetch",
+        "read",
+        "grep"
+      ],
+      "copyright_note": "Only short excerpts are stored for verification; no full text is redistributed.",
+      "source_id": "SRC-TAN-2026",
+      "title": "The Cell Ontology in the age of single-cell omics",
+      "authors": [
+        "Shawn Zheng Kai Tan",
+        "Aleix Puig-Barbe",
+        "Damien Goutte-Gattat",
+        "Caroline Eastwood",
+        "Brian Aevermann",
+        "Alida Avola",
+        "James P. Balhoff",
+        "Ismail Ugur Bayindir",
+        "Jasmine Belfiore",
+        "Anita Reane Caron",
+        "David S. Fischer",
+        "Nancy George",
+        "Benjamin M. Gyori",
+        "Melissa A. Haendel",
+        "Charles Tapley Hoyt",
+        "Huseyin Kir",
+        "Tiago Lubiana",
+        "Nicolas Matentzoglu",
+        "James A. Overton",
+        "Beverly Peng",
+        "Bjoern Peters",
+        "Ellen M. Quardokus",
+        "Patrick L. Ray",
+        "Paola Roncaglia",
+        "Andrea D. Rivera",
+        "Ray Stefancsik",
+        "Wei Kheng Teh",
+        "Sabrina Toro",
+        "Nicole Vasilevsky",
+        "Chuan Xu",
+        "Yun Zhang",
+        "Richard H. Scheuermann",
+        "Christopher J. Mungall",
+        "Alexander D. Diehl",
+        "David Osumi-Sutherland"
+      ],
+      "year": 2026,
+      "journal": "Scientific Data",
+      "doi": "10.1038/s41597-026-07173-8",
+      "doi_url": "https://doi.org/10.1038/s41597-026-07173-8",
+      "url": "https://www.nature.com/articles/s41597-026-07173-8",
+      "source_type": "authoritative_review",
+      "language": "en",
+      "read_scope": "Publisher HTML Abstract; Introduction paragraphs 8–11; Fig. 1 caption; The Cell Ontology subsection; Future prospects paragraph beginning 'CL is a critical resource'. Citation-link markup is removed from stored excerpts without changing wording.",
+      "excerpts": [
+        {
+          "excerpt_id": "TAN-INTRO-ID",
+          "locator": "Introduction, FAIR data annotation paragraph",
+          "text": "In the context of single cell data, ontologies provide unambiguous identifiers for consistent annotation of cell type, tissue, developmental stage, and disease. Referenced textual definitions attached to these identifiers ensure that the meaning of ontology terms is clear, while attached names and synonyms support searching with a wide range of commonly used names."
+        },
+        {
+          "excerpt_id": "TAN-FIG1-CL",
+          "locator": "Fig. 1 caption, AT2 Cell Ontology definition sentence",
+          "text": "In the Cell Ontology this term (CL:0002063) is defined as “A pulmonary alveolar epithelial cell that modulates the fluid surrounding the alveolar epithelium by secreting and recycling surfactants via specialized organelles called alveolar lamellar bodies…"
+        },
+        {
+          "excerpt_id": "TAN-FUTURE-STABLE",
+          "locator": "Future prospects, paragraph beginning 'CL is a critical resource'",
+          "text": "By providing stable identifiers with machine readable axiomatization, CL provides the underpinnings for semantic data products that can be reliably reused, combined, and queried."
+        }
+      ]
     }
   ],
   "evidence_additions": [
@@ -374,6 +530,86 @@
       "supports": [
         "zh_name"
       ]
+    },
+    {
+      "evidence_id": "E007A",
+      "term_ids": [
+        "SCTI-T007"
+      ],
+      "source_id": "SRC-ZENG-2025",
+      "excerpt_id": "ZENG-ABS-MAP",
+      "quote": "mapping user-defined names to established Cell Ontology and Cell Taxonomy identifiers",
+      "locator": "Same-titled author preprint Abstract, sentence 3 (indexed record)",
+      "read_scope": "Complete indexed preprint Abstract read; publisher DOI/title metadata checked; Wiley full article not read because landing pages were access-blocked.",
+      "evidence_type": "abstract_direct",
+      "supports": [
+        "en_name",
+        "definition",
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E007B",
+      "term_ids": [
+        "SCTI-T007"
+      ],
+      "source_id": "SRC-ZENG-2025",
+      "excerpt_id": "ZENG-CN-MAP",
+      "quote": "将用户自定义的细胞名称映射至标准化的本体标识",
+      "locator": "Official iMetaOmics Chinese companion PDF, 背景介绍, framework sentence",
+      "read_scope": "Complete official Chinese companion PDF read; layout spacing normalized in excerpt. This supports Chinese mapping context, not an exact full canonical Chinese-name occurrence.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "zh_context",
+        "definition",
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E007C",
+      "term_ids": [
+        "SCTI-T007"
+      ],
+      "source_id": "SRC-TAN-2026",
+      "excerpt_id": "TAN-INTRO-ID",
+      "quote": "ontologies provide unambiguous identifiers",
+      "locator": "Introduction, FAIR data annotation paragraph",
+      "read_scope": "Publisher HTML Introduction FAIR paragraph read in full, including attached definitions/names/synonyms sentences.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "definition"
+      ]
+    },
+    {
+      "evidence_id": "E007D",
+      "term_ids": [
+        "SCTI-T007"
+      ],
+      "source_id": "SRC-TAN-2026",
+      "excerpt_id": "TAN-FIG1-CL",
+      "quote": "In the Cell Ontology this term (CL:0002063) is defined as",
+      "locator": "Fig. 1 caption, AT2 Cell Ontology definition sentence",
+      "read_scope": "Publisher HTML Fig. 1 caption and The Cell Ontology subsection read; CL:0002063 example checked in both locations.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "definition",
+        "usage_boundary"
+      ]
+    },
+    {
+      "evidence_id": "E007E",
+      "term_ids": [
+        "SCTI-T007"
+      ],
+      "source_id": "SRC-TAN-2026",
+      "excerpt_id": "TAN-FUTURE-STABLE",
+      "quote": "By providing stable identifiers with machine readable axiomatization",
+      "locator": "Future prospects, paragraph beginning 'CL is a critical resource'",
+      "read_scope": "Publisher HTML Future prospects paragraph read in full.",
+      "evidence_type": "full_text_direct",
+      "supports": [
+        "definition"
+      ]
     }
   ],
   "evidence_revisions": [
@@ -414,6 +650,22 @@
     "terms_added": 0,
     "chinese_names_changed": 0,
     "definitions_or_boundaries_changed": 0,
+    "fair_ab": false
+  },
+  "v4_t007_completion": {
+    "created_on": "2026-12-13",
+    "created_after": "Actual bilingual web research and reading of saved original-paper/official-companion/review extracts, following the preserved v3 raw chain",
+    "variable": "SCTI-T007 evidence completion only",
+    "evidence_summary": "work/v4-检索摘要.md",
+    "source_additions": 2,
+    "evidence_additions": 5,
+    "term_revisions": 1,
+    "terms_added": 1,
+    "pending_resolved": [
+      "SCTI-T007"
+    ],
+    "other_terms_changed": 0,
+    "chinese_name_status": "working_translation",
     "fair_ab": false
   }
 }

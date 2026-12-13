@@ -1,0 +1,13 @@
+{
+  "case_id": "synthetic-formula-example",
+  "output_contract": {
+    "status": {"type": "string", "required": true},
+    "formulas": {"type": "array", "required": true},
+    "variables": {"type": "array", "required": true},
+    "derivations": {"type": "array", "required": true},
+    "numeric_checks": {"type": "array", "required": true},
+    "summary": {"type": "string", "required": true},
+    "qa_report": {"type": "object", "required": true},
+    "evidence": {"type": "array", "required": true}
+  }
+}

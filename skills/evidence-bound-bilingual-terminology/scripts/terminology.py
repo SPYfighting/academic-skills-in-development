@@ -21,7 +21,7 @@ from typing import Any
 
 from qa import compose_case, sha256, validate_case
 
-SCRIPT_VERSION = "1.2.0"
+SCRIPT_VERSION = "1.3.0"
 SLUG = "evidence-bound-bilingual-terminology"
 OUTPUT_FILES = ("terms.json", "pending.json", "sources.json", "evidence.json",
                 "changes.json", "run-log.json", "summary.md")
@@ -140,7 +140,7 @@ def build_documents(case: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"source addition is absent or duplicated: {sid}")
         changes.append({"action": "add_source", "source_id": sid,
                         "new_value": {"doi": source.get("doi"), "title": source.get("title")},
-                        "reason": "post-raw direct Chinese-name evidence augmentation"})
+                        "reason": "post-raw source-backed evidence augmentation"})
     for item in case.get("evidence_additions", []):
         eid = item.get("evidence_id")
         if sum(x.get("evidence_id") == eid for x in evidence) != 1:
@@ -148,7 +148,7 @@ def build_documents(case: dict[str, Any]) -> dict[str, Any]:
         changes.append({"action": "add_evidence", "evidence_id": eid,
                         "new_value": {"term_ids": item.get("term_ids"), "source_id": item.get("source_id"),
                                       "supports": item.get("supports")},
-                        "reason": "direct Chinese usage actually read and recorded with quote/locator/read_scope"})
+                        "reason": "actually read source evidence recorded with quote/locator/read_scope"})
 
     for revision in case.get("evidence_revisions", []):
         target = next(x for x in evidence if x["evidence_id"] == revision["evidence_id"])
@@ -297,14 +297,20 @@ def run(case_path: Path, output_dir: Path, curation_path: Path | None = None,
                         "Pending candidates and partial source reading remain explicit."],
         "unfinished": [x["term_id"] for x in docs["_pending"]],
     }
+    original_status = {x["term_id"]: x.get("status") for x in case.get("candidates", [])}
+    resolved = [{"term_id": revision["term_id"], "revision_id": revision["revision_id"]}
+                for revision in case.get("revisions", [])
+                if original_status.get(revision["term_id"]) == "pending" and revision.get("set", {}).get("status") == "collected"]
+    if resolved:
+        run_log["pending_resolution"] = resolved
     if case.get("source_additions") or case.get("evidence_additions") or case.get("evidence_revisions"):
-        run_log["chinese_name_evidence_augmentation"] = {
+        run_log["evidence_augmentation"] = {
             "stage": "post_raw_hash_bound_evidence_augmentation",
             "source_additions": len(case.get("source_additions", [])),
             "evidence_additions": len(case.get("evidence_additions", [])),
             "evidence_revisions": len(case.get("evidence_revisions", [])),
-            "evidence_summary": "work/中文证据摘要.md",
-            "note": "Online reading preceded this offline replay; additions carry no definition/boundary support unless explicitly declared."
+            "evidence_summaries": ["work/中文证据摘要.md", "work/v4-检索摘要.md"],
+            "note": "Online reading preceded this offline replay; additions carry only their explicitly declared name, context, definition and boundary support."
         }
         run_log["limitations"].append("Direct Chinese-name evidence verifies recorded wording only, not expert consensus or preferred-translation status.")
     if case.get("mode") == "C03":

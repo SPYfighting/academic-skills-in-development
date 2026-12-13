@@ -55,6 +55,118 @@ def route_errors(points, nodes, width, height):
     return errors
 
 
+def _port_coordinates(node, side, offset):
+    """Resolve a stable side/fraction port against the current node geometry."""
+    if side not in {"left", "right", "top", "bottom"}:
+        raise ValueError("port side must be left, right, top, or bottom")
+    if isinstance(offset, bool) or not isinstance(offset, (int, float)) or not 0 <= float(offset) <= 1:
+        raise ValueError("port offset must be a number between 0 and 1")
+    offset = float(offset)
+    x, y = float(node["x"]), float(node["y"])
+    width, height = float(node["width"]), float(node["height"])
+    if width <= 0 or height <= 0:
+        raise ValueError("port node geometry must have positive width and height")
+    if side == "left":
+        return [x, y + height * offset]
+    if side == "right":
+        return [x + width, y + height * offset]
+    if side == "top":
+        return [x + width * offset, y]
+    return [x + width * offset, y + height]
+
+
+def _new_port(edge, role, node, point):
+    distances = {
+        "left": abs(float(point[0]) - node["x"]),
+        "right": abs(float(point[0]) - (node["x"] + node["width"])),
+        "top": abs(float(point[1]) - node["y"]),
+        "bottom": abs(float(point[1]) - (node["y"] + node["height"])),
+    }
+    side = min(distances, key=distances.get)
+    if side in {"left", "right"}:
+        offset = (float(point[1]) - node["y"]) / node["height"]
+    else:
+        offset = (float(point[0]) - node["x"]) / node["width"]
+    coordinates = _port_coordinates(node, side, offset)
+    return {"id": f"{edge['id']}:{role}", "node_id": node["id"], "side": side,
+            "offset": offset, "x": coordinates[0], "y": coordinates[1]}
+
+
+def _attach_ports(route, nodes):
+    points = route["points"]
+    route["source_port"] = _new_port(route, "source", nodes[route["source"]], points[0])
+    route["target_port"] = _new_port(route, "target", nodes[route["target"]], points[-1])
+
+
+def synchronize_ports(layout):
+    """Move route endpoints with their nodes; never change edge source/target.
+
+    Intermediate waypoints and labels are deliberately left unchanged. The caller
+    must still run review_layout so a move that creates a collision cannot pass.
+    """
+    nodes = {node["id"]: node for node in layout.get("nodes", [])}
+    for edge in layout.get("edges", []):
+        points = edge.get("points", [])
+        if len(points) < 2:
+            raise ValueError(f"edge {edge.get('id')}: cannot synchronize a route with fewer than two points")
+        for role, key in (("source", "source_port"), ("target", "target_port")):
+            port = edge.get(key)
+            if not isinstance(port, dict):
+                raise ValueError(f"edge {edge.get('id')}: {key} is missing")
+            expected_node = edge.get(role)
+            if port.get("node_id") != expected_node or expected_node not in nodes:
+                raise ValueError(f"edge {edge.get('id')}: {key} is not bound to {role} node {expected_node}")
+            coordinates = _port_coordinates(nodes[expected_node], port.get("side"), port.get("offset"))
+            port["x"], port["y"] = coordinates
+            points[0 if role == "source" else -1] = list(coordinates)
+        if edge.get("source") == edge.get("target") and points[0] == points[-1]:
+            raise ValueError(f"edge {edge.get('id')}: self-loop source and target ports must be distinct")
+    return layout
+
+
+def _same_point(first, second):
+    return (isinstance(first, (list, tuple)) and isinstance(second, (list, tuple)) and
+            len(first) == 2 and len(second) == 2 and
+            all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in list(first) + list(second)) and
+            math.dist(first, second) <= 1e-6)
+
+
+def _port_errors(edge, nodes):
+    errors = []
+    edge_id = edge.get("id")
+    points = edge.get("points", [])
+    for role, key in (("source", "source_port"), ("target", "target_port")):
+        port = edge.get(key)
+        if not isinstance(port, dict):
+            errors.append(f"edge {edge_id}: {key} is missing")
+            continue
+        expected_node = edge.get(role)
+        if port.get("node_id") != expected_node:
+            errors.append(f"edge {edge_id}: {key} node_id does not match {role} {expected_node}")
+            continue
+        if expected_node not in nodes:
+            errors.append(f"edge {edge_id}: {key} refers to missing {role} node {expected_node}")
+            continue
+        if port.get("id") != f"{edge_id}:{role}":
+            errors.append(f"edge {edge_id}: {key} has an unstable or mismatched port id")
+        try:
+            coordinates = _port_coordinates(nodes[expected_node], port.get("side"), port.get("offset"))
+        except (KeyError, TypeError, ValueError) as exc:
+            errors.append(f"edge {edge_id}: invalid {key}: {exc}")
+            continue
+        stored = [port.get("x"), port.get("y")]
+        if not _same_point(stored, coordinates):
+            errors.append(f"edge {edge_id}: {key} coordinates are stale for node {expected_node}")
+        if len(points) < 2:
+            continue
+        endpoint = points[0] if role == "source" else points[-1]
+        if not _same_point(endpoint, coordinates):
+            errors.append(f"edge {edge_id}: {role} route endpoint is detached from {key}")
+    if edge.get("source") == edge.get("target") and len(points) >= 2 and _same_point(points[0], points[-1]):
+        errors.append(f"edge {edge_id}: self-loop endpoints must use distinct ports")
+    return errors
+
+
 def label_box(position, label):
     width = max(24.0, 8.0 * len(str(label)) + 16.0)
     height = 22.0
@@ -72,6 +184,7 @@ def review_layout(layout):
     errors, warnings = [], []
     width, height = int(layout["canvas"]["width"]), int(layout["canvas"]["height"])
     nodes = layout.get("nodes", [])
+    nodes_by_id = {node.get("id"): node for node in nodes if isinstance(node, dict)}
     for node in nodes:
         if node["x"] < 0 or node["y"] < 0 or node["x"] + node["width"] > width or node["y"] + node["height"] > height:
             errors.append("node is outside the canvas: " + node["id"])
@@ -86,6 +199,7 @@ def review_layout(layout):
         else:
             seen_routes[route_key] = edge.get("id")
         errors.extend(f"edge {edge.get('id')}: {item}" for item in route_errors(points, nodes, width, height))
+        errors.extend(_port_errors(edge, nodes_by_id))
         routes.append((edge.get("id"), points))
         if not edge.get("label"):
             continue
@@ -277,6 +391,7 @@ def build_layout(manifest, layout_input, rank, error_type=ValueError):
         label_position, bbox, label_warning = _place_label(edge, selected, placed_labels, routes, layout_nodes, width, height)
         route = {**edge, "route_kind": selected["route_kind"], "points": selected["points"],
                  "label_position": label_position, "label_bbox": bbox}
+        _attach_ports(route, {node["id"]: node for node in layout_nodes})
         if label_warning:
             route["warnings"] = [label_warning]
         output_edges.append(route)

@@ -18,7 +18,7 @@ Write one UTF-8 JSON object at `/app/work/judgments.json`:
       "verdict": "应保留",
       "contextual_function": "the academic function in this context",
       "evidence": ["manuscript.md#paragraph-3", "research-record.md#L2-L4"],
-      "handling_direction": "what to protect, or what empty object to clean without rewriting"
+      "handling_direction": "保留：what academic function and fidelity constraints to protect; alternatively use 微调：, 重写：, or 需证据： as calibrated in action-calibration.md"
     }
   ],
   "status": "success",
@@ -33,6 +33,7 @@ Rules enforced by `context_judge.py build`:
 - `original_span` must match the normalized candidate anchor and occur in the original material.
 - `verdict` is exactly `应修改` or `应保留`; no third value is accepted.
 - `observed_feature`, `contextual_function`, and `handling_direction` are non-empty.
+- The calling agent starts `handling_direction` with one calibrated action: `保留：`, `微调：`, `重写：`, or `需证据：`. This remains the existing string field; no new action field or blocking prefix validator is introduced.
 - Every evidence locator names a supplied material or `case.json`.
 - Rewrite fields such as `revised_text`, `replacement`, or `rewrite` are rejected.
 - A candidate inside a supplied `locked_spans` entry cannot be marked `应修改`.
@@ -40,7 +41,9 @@ Rules enforced by `context_judge.py build`:
 
 ## Decision guide
 
-A pattern is actionable only when it performs no needed function in the supplied context. Preserve expressions that define terms, order methods, state conditions, negate overreach, calibrate evidence, bound conclusions, or satisfy ethical constraints. When context is insufficient, keep the required binary verdict but state the unresolved issue in `uncertainties` and avoid inventing facts.
+A pattern is actionable only when it performs no needed function in the supplied context or creates a demonstrated contextual problem. Preserve expressions that define terms, order methods, state conditions, negate overreach, calibrate evidence, bound conclusions, satisfy ethical constraints, or provide intended audience guidance. Follow `action-calibration.md`: `保留` for functional or unproven problems, `微调` for local style defects, `重写` only for severe candidate-wide template failure, and `需证据` for verification-dependent factual risk. Necessary scientific qualifiers, facts, causal strength, scope, and tone remain invariant. `重写` never means outputting replacement prose. Missing corroboration alone does not justify `应修改`.
+
+When context is insufficient, keep the required binary verdict but state the unresolved issue in `uncertainties` and avoid inventing facts.
 
 ## Outputs
 

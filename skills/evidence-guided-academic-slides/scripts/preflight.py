@@ -16,7 +16,7 @@ from contract import load_json
 ALLOWED = {".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".csv", ".tex", ".py", ".sh", ".js", ".html", ".css", ".svg"}
 REQUIRED = {"SKILL.md", "SUBMISSION.md", "GITHUB_URL.txt", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE.md"}
 SLUG = "evidence-guided-academic-slides"
-TAG = "evidence-guided-academic-slides-v1.2.0"
+TAG = "evidence-guided-academic-slides-v1.3.0"
 
 
 def audit(root):

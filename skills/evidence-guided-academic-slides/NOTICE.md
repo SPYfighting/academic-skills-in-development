@@ -12,8 +12,6 @@ Reused skeleton areas: actual-PDF discovery, dynamic output-contract helpers, ed
 
 Modified/added areas for `evidence-guided-academic-slides-v1.0.0`: `SKILL.md`, documentation, example identifiers/plan, `scripts/deck_plan.py` (expanded page cards and number/figure/causal gates), `scripts/build_deck.py` (expanded cards and versions), new `scripts/edit_deck.py` (local evidence-preserving edit and semantic locality), `scripts/render_deck.py` (actual command/hashes/pixel measurements), `scripts/build_result.py` (version/edit/core status integration), and new shared `scripts/preflight.py`. No chart-redrawing or template-reconstruction algorithm was added.
 
-Additional modified/added areas for `evidence-guided-academic-slides-v1.2.0`: new `scripts/paper_coverage.py` (non-blocking four-section source/slide/evidence checklist), coverage-only wiring in `deck_plan.py`, `build_deck.py`, `edit_deck.py`, and `build_result.py`, plus documentation and synthetic plan declarations. The v1 claim gate, figure-byte binding, template/render implementation, and local-edit algorithms are retained; no v2 coverage hard gate is included.
-
 API/license references:
 
 - python-pptx: https://github.com/scanny/python-pptx (MIT), API reference only.

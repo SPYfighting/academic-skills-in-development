@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "C02-single-cell-integration-annotation-v1",
+  "library_version": "1.0.0",
+  "domain": {
+    "zh": "单细胞转录组数据整合与细胞类型注释",
+    "en": "Single-cell transcriptome data integration and cell type annotation"
+  },
+  "pending": [],
+  "pending_count": 0
+}

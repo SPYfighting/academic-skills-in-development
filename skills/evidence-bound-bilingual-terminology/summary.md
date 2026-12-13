@@ -2,12 +2,12 @@
 
 - 模式：C02（C01 旧表审核 / C02 新建 / C03 维护）
 - 领域：单细胞转录组数据整合与细胞类型注释 / Single-cell transcriptome data integration and cell type annotation
-- 收录术语：6
-- 待补证：1
-- 独立来源：9
-- 证据记录：25
-- 变化记录：26
-- 结构 QA：0 错误；1 警告
+- 收录术语：7
+- 待补证：0
+- 独立来源：11
+- 证据记录：30
+- 变化记录：34
+- 结构 QA：0 错误；0 警告
 
 ## 实际范围
 
@@ -23,15 +23,16 @@
 - `SCTI-T004`：细胞聚类 / cell clustering；中文名证据 direct_chinese_usage；证据 E004A, E004B, E004C, E004D, E004E。
 - `SCTI-T005`：标记基因 / marker gene；中文名证据 direct_chinese_usage；证据 E005A, E005B, E005C, E005D。
 - `SCTI-T006`：细胞类型注释 / cell type annotation；中文名证据 direct_chinese_usage；证据 E006A, E006B, E006C, E006D, E006E。
+- `SCTI-T007`：细胞本体标识符 / Cell Ontology identifier；中文名证据 working_translation；证据 E007A, E007B, E007C, E007D, E007E。
 
 ## 中文等价名称证据
 
-逐项复核后，6 项为 direct_chinese_usage，0 项为工作译名。直接用法要求完整规范中文名出现在实际读取并保存的中文短引中；新增中文名称证据不承担英文定义或边界的证明责任。
+逐项复核后，6 项为 direct_chinese_usage，1 项为工作译名。直接用法要求完整规范中文名出现在实际读取并保存的中文短引中；新增中文名称证据不承担英文定义或边界的证明责任。
 工作译名必须保留该标记与限制；不得为追求覆盖率改名或编造中文来源。
 
 ## 待补证与限制
 
-- `SCTI-T007`：细胞类型本体标识符 / cell type ontology identifier；missing；五个来源卡中的短摘录支持细胞类型注释，但没有定义细胞类型本体标识符、给出本体标识映射或说明其与标签迁移的边界；不能从 annotation 推断 ontology identifier。
+- 无待补证项；这不等于完成了领域全覆盖。
 - 中文规范名逐项区分 direct_chinese_usage 与工作译名；直接用法只证明中文名称，不自动证明定义、边界或译名偏好已获专家共识。
 - 本流程执行结构、关联、原文短引和记录守恒检查，不替代专家对定义和中英概念对应的语义审查。
 - 本次没有公平 A/B 对照，不声称质量、效率或稳定性增益。

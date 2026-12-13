@@ -1,0 +1,12 @@
+{
+  "case_id": "LOCAL-SMOKE",
+  "candidates": [
+    {"id": "LOCAL-1", "original_span": "本研究将概念界定为可重复观察的关系。", "trigger": "definition-like"},
+    {"id": "LOCAL-2", "original_span": "综上所述，这一表述非常重要。", "trigger": "empty emphasis"}
+  ],
+  "output_contract": {
+    "required_result_fields": ["case_id", "result", "evidence", "status", "uncertainties"]
+  },
+  "synthetic": true,
+  "note": "Local software smoke only; not P01/M02 or an official case."
+}
