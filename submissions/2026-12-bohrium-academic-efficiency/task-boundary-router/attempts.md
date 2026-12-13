@@ -3,7 +3,7 @@
 ## 当前状态
 
 - 题目：`challenge-7817b701`，`ARMI:2612.000031v1`。
-- v2 attempt `159324` 最终 **70/100**，较 v1=76.6667 **−6.6667**，`scoreIsFinal=true`；冠军保持 v1。后续版本必须回滚到 v1，不沿用 v2 主响应改动。
+- v3 attempt `159592`、job `129748` 已消耗第 3 次，平台返回 `evaluation_error`（verifier 125；沙箱轮询 502、无退出码），`displayScore=null`、`scoreIsFinal=false`；冻结重试，冠军仍为 v1=76.6667。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `task-boundary-router-v1.0.0`；trace 22/22 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `5b2094a0654d20c838407cac5eab8db772ef997efafc88ba27849eb63a6d7bc7`，已归档；未运行官方固定案例或真实模型 A/B。
 
@@ -13,6 +13,7 @@
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2026-12-13 01:39 +08 | `158511` / job `128688` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `5b2094a0654d20c838407cac5eab8db772ef997efafc88ba27849eb63a6d7bc7` | **76.6667，final** | 无分项摘要 | 是否加载逐轮逐交付件边界路由 Skill | 作为 v2 回滚基线 |
 | 2 | 2026-12-13 14:52 +08 | `159324` / job `129496` | v1.1.0 / `63337de2ce2452c374f43e68d104814ccaa6d0f1` | `1c65f10b6506442d4b104c09f7cab56402e2b4c9dd7c68ac4633f4ba8266058f` | **70，final** | 无分项摘要；较 v1 **−6.6667** | 用户可见逐交付件执行优先 | 已回退；v3 从 v1 复制，仅增加跨轮紧凑状态继承账本 |
+| 3 | 2026-12-13 17:56 +08 | `159592` / job `129748` | v1.2.0 / `2a2f8d37980b5945747908a687bd48762d1ad464` | `707d735c4e19e98d2890d3f42d36ae6725f50b7f4a9e889a3060201cb12ca690` | evaluation_error；未出分 | verifier 125；sandbox exec 502，无退出码 | 跨轮紧凑状态继承账本 | 冻结重试；保留 v1 冠军 |
 
 此表只登记真实平台行为；不得用本地测试、参考项目历史成绩或预测值填充。
 

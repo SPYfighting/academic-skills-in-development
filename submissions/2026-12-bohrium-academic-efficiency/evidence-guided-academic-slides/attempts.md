@@ -5,7 +5,7 @@
 - challenge id：`ppt-6ad93034`
 - ARMI：`ARMI:2611.000074v3`
 - 第一阶段：未参加。
-- v2 attempt `159330` 最终 **65.6667/100**，较 v1=67.6667 **−2**，`scoreIsFinal=true`；冠军保持 v1。后续版本回滚到 v1，不沿用 v2 覆盖硬门。
+- v3 attempt `159608`、job `129769` 已于 2026-12-13 正式提交，配额 **3/5**，当前 `submitted / queued`、`scoreIsFinal=false`；回滚冠军为 v1=67.6667。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `evidence-guided-academic-slides-v1.0.0`；trace 260/260 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `1b3bc8d6b3e5329527b0fc4072593905d038ac402aee27f4c8f49cec505e9607`，已归档；本地真实 4 页 PPTX/PDF/PNG 不是官方三案成绩。
 
@@ -25,7 +25,8 @@
 | 时间 | attempt id | 版本 / commit | bundle SHA | 状态 / 分数 | 本轮唯一变量 | 证据与问题 | 下一步 |
 |---|---|---|---|---|---|---|---|
 | 2026-12-13 01:42 +08 | `158519` / job `128696` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `1b3bc8d6b3e5329527b0fc4072593905d038ac402aee27f4c8f49cec505e9607` | **67.6667，final** | 页级证据卡＋科研事实主张校验 | 回执 `work/v1-submit.json`；无分项摘要 | 作为 v2 回滚基线 |
-| 2026-12-13 14:55 +08 | `159330` / job `129502` | v1.1.0 / `63337de2ce2452c374f43e68d104814ccaa6d0f1` | `9849c997d02cae872f7e3763a7a64ebf25c2d0e739e333bb766bcb05457668aa` | submitted / queued；未出分 | 论文实际提供部分的完整证据覆盖 | 回执 `work/v2-submit.json`；trace 84/84；dry-run 0 | 等待最终分，不提交 v3 |
+| 2026-12-13 14:55 +08 | `159330` / job `129502` | v1.1.0 / `63337de2ce2452c374f43e68d104814ccaa6d0f1` | `9849c997d02cae872f7e3763a7a64ebf25c2d0e739e333bb766bcb05457668aa` | **65.6667，final**；较 v1 −2 | 论文实际提供部分的完整证据覆盖 | 回执 `work/v2-submit.json`；无分项摘要 | 已回退；v3 从 v1 分支 |
+| 2026-12-13 18:01 +08 | `159608` / job `129769` | v1.2.0 / `2a2f8d37980b5945747908a687bd48762d1ad464` | `ee907aac8218f3299495554c7c45f2800df12624b9f4fb6c1898e4b130d1741d` | submitted / queued；未出分 | 非阻断论文部分覆盖清单 | 回执 `work/v3-submit.json`；trace 98/98；dry-run 0 | 等待最终分，不提交 v4 |
 
 ## 后续每轮必须补充的证据
 

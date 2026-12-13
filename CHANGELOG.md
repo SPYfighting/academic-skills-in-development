@@ -9,6 +9,7 @@
 - v3 单变量：边界增加跨轮紧凑状态继承账本；术语库补全六个 collected 中文规范名的直接中文文献证据；PPT 生成将论文部分覆盖改为非阻断清单；模板适配增加目标主题驱动的整册字体/颜色规范化。
 - 聚焦自验：边界 5/5、术语 20/20、PPT 生成 7/7、模板 6/6；preflight 均 0 error，两道 PPT 均真实渲染。术语 C02 保持 6 collected、1 pending，中文证据增至 9 独立来源、25 条证据。
 - v3 tag：`task-boundary-router-v1.2.0`、`evidence-bound-bilingual-terminology-v1.2.0`、`evidence-guided-academic-slides-v1.2.0`、`slide-template-layout-adapter-v1.2.0`。未出官方分前不声称增益。
+- v3 正式提交：边界 `159592` / job `129748` / bundle `707d735c…a690`，平台随后返回 `evaluation_error`（verifier 125、sandbox exec 502），未出分并冻结重试；术语 `159605` / `129766` / `af19c6ff…ce30`；PPT 生成 `159608` / `129769` / `ee907aac…741d`；模板适配 `159609` / `129770` / `239441c3…b368`。四题配额均 3/5；后三题当前 submitted / queued，`scoreIsFinal=false`，bundle 均已归档。
 
 ## Batch 2 第一轮出分与 v1.1.0 优化 — 2026-12-13
 
