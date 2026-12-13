@@ -7,7 +7,8 @@
 - v1 最终分：局部修改 `158504=100`、文字排版 `158510=96`、边界路由 `158511=76.6667`、术语库 `158516=80`、PPT 生成 `158519=67.6667`、模板适配 `158524=71.6667`，均 `scoreIsFinal=true`。状态接口未提供分项摘要，不将变化归因于未观察到的评分项。
 - 局部修改已满分，封版不提交 v2。其余五题各保留一个变量：文字排版改为画布锁定的确定性局部文字渲染；边界路由改为用户可见逐交付件执行优先；术语库补全 Agent 真实维护链；PPT 生成补齐论文实际提供部分的证据覆盖；模板适配保留复杂对象 XML/OPC 关系。
 - v2 聚焦自验：文字排版 15/15、边界路由 6/6、术语库 20/20、PPT 生成 7/7、模板适配 5/5；共享 preflight 均 0 error。两道 PPT 均完成真实渲染，模板题验证了一种可编辑柱状 chart 的 XML、关系及嵌入工作簿字节保持。
-- 以上均为实现证据，不是官方增益。v2 发布 tag 分别为 `scientific-figure-label-layout-v1.1.0`、`task-boundary-router-v1.1.0`、`evidence-bound-bilingual-terminology-v1.1.0`、`evidence-guided-academic-slides-v1.1.0`、`slide-template-layout-adapter-v1.1.0`。
+- 以上均为实现证据，不是官方增益。v2 发布 tag 分别为 `scientific-figure-label-layout-v1.1.0`、`task-boundary-router-v1.1.0`、`evidence-bound-bilingual-terminology-v1.1.0`、`evidence-guided-academic-slides-v1.1.0`、`slide-template-layout-adapter-v1.1.0`；release commit `63337de2ce2452c374f43e68d104814ccaa6d0f1`。
+- v2 已正式提交：文字排版 `159322` / job `129494` / bundle `aa8c86f8…37bb`；边界路由 `159324` / `129496` / `1c65f10b…058f`；术语库 `159328` / `129500` / `1adf450e…d2fb`；PPT 生成 `159330` / `129502` / `9849c997…68aa`；模板适配 `159332` / `129504` / `233162d4…d56`。配额均 2/5，当前全部 submitted / queued，`scoreIsFinal=false`；bundle 均已归档，未出分前不提交 v3。
 
 ## Batch 2 六题 v1.0.0 — 2026-12-13
 

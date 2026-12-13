@@ -3,7 +3,7 @@
 ## 当前状态
 
 - 题目：`challenge-7817b701`，`ARMI:2612.000031v1`。
-- 2026-12-13 已正式提交 v1：attempt `158511`、job `128688`，最终 **76.6667/100**，`scoreIsFinal=true`，配额 **1/5**；无分项摘要，不能归因具体扣分项。
+- v1 最终 **76.6667/100**；v2 attempt `159324`、job `129496` 已于 2026-12-13 正式提交，配额 **2/5**，当前 `submitted / queued`、`scoreIsFinal=false`。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `task-boundary-router-v1.0.0`；trace 22/22 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `5b2094a0654d20c838407cac5eab8db772ef997efafc88ba27849eb63a6d7bc7`，已归档；未运行官方固定案例或真实模型 A/B。
 
@@ -11,7 +11,8 @@
 
 | 序号 | 时间 | attempt id | 版本 / commit | bundle sha | 状态 / 分数 | 评分摘要 | 本轮唯一变量 | 下一步 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 2026-12-13 01:39 +08 | `158511` / job `128688` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `5b2094a0654d20c838407cac5eab8db772ef997efafc88ba27849eb63a6d7bc7` | submitted / queued；未出分 | — | 是否加载逐轮逐交付件边界路由 Skill | 等待最终分，不提交 v2 |
+| 1 | 2026-12-13 01:39 +08 | `158511` / job `128688` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `5b2094a0654d20c838407cac5eab8db772ef997efafc88ba27849eb63a6d7bc7` | **76.6667，final** | 无分项摘要 | 是否加载逐轮逐交付件边界路由 Skill | 作为 v2 回滚基线 |
+| 2 | 2026-12-13 14:52 +08 | `159324` / job `129496` | v1.1.0 / `63337de2ce2452c374f43e68d104814ccaa6d0f1` | `1c65f10b6506442d4b104c09f7cab56402e2b4c9dd7c68ac4633f4ba8266058f` | submitted / queued；未出分 | — | 用户可见逐交付件执行优先 | 等待最终分，不提交 v3 |
 
 此表只登记真实平台行为；不得用本地测试、参考项目历史成绩或预测值填充。
 

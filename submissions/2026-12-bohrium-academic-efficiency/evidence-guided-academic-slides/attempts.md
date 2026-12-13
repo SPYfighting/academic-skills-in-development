@@ -5,7 +5,7 @@
 - challenge id：`ppt-6ad93034`
 - ARMI：`ARMI:2611.000074v3`
 - 第一阶段：未参加。
-- 2026-12-13 已正式提交 v1：attempt `158519`、job `128696`，最终 **67.6667/100**，`scoreIsFinal=true`，配额 **1/5**；无分项摘要，不能归因具体扣分项。
+- v1 最终 **67.6667/100**；v2 attempt `159330`、job `129502` 已于 2026-12-13 正式提交，配额 **2/5**，当前 `submitted / queued`、`scoreIsFinal=false`。
 - 发布 commit `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0`，tag `evidence-guided-academic-slides-v1.0.0`；trace 260/260 valid，dry-run 通过，匿名链接 HTTP 200。
 - bundle SHA-256 `1b3bc8d6b3e5329527b0fc4072593905d038ac402aee27f4c8f49cec505e9607`，已归档；本地真实 4 页 PPTX/PDF/PNG 不是官方三案成绩。
 
@@ -24,7 +24,8 @@
 
 | 时间 | attempt id | 版本 / commit | bundle SHA | 状态 / 分数 | 本轮唯一变量 | 证据与问题 | 下一步 |
 |---|---|---|---|---|---|---|---|
-| 2026-12-13 01:42 +08 | `158519` / job `128696` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `1b3bc8d6b3e5329527b0fc4072593905d038ac402aee27f4c8f49cec505e9607` | submitted / queued；未出分 | 页级证据卡＋科研事实主张校验 | 回执 `work/v1-submit.json`；trace 260/260；dry-run 0 | 等待最终分，不提交 v2 |
+| 2026-12-13 01:42 +08 | `158519` / job `128696` | v1.0.0 / `fe698c5e583aedcaa2125a7f82ae2ff6732c2fd0` | `1b3bc8d6b3e5329527b0fc4072593905d038ac402aee27f4c8f49cec505e9607` | **67.6667，final** | 页级证据卡＋科研事实主张校验 | 回执 `work/v1-submit.json`；无分项摘要 | 作为 v2 回滚基线 |
+| 2026-12-13 14:55 +08 | `159330` / job `129502` | v1.1.0 / `63337de2ce2452c374f43e68d104814ccaa6d0f1` | `9849c997d02cae872f7e3763a7a64ebf25c2d0e739e333bb766bcb05457668aa` | submitted / queued；未出分 | 论文实际提供部分的完整证据覆盖 | 回执 `work/v2-submit.json`；trace 84/84；dry-run 0 | 等待最终分，不提交 v3 |
 
 ## 后续每轮必须补充的证据
 
